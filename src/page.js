@@ -153,10 +153,6 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     });
   }
 
-  function alertOutdatedVersion() {
-    document.getElementById("outdatedVersion").classList.remove("display-none");
-  }
-
   function onSaveItem() {
     const formData = getFormData();
     clearFormData();
@@ -253,7 +249,6 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     show,
     renderPresentationList,
     renderValueElements,
-    alertOutdatedVersion,
     PAGES,
   };
 }
