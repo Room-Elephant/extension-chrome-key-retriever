@@ -1,4 +1,3 @@
-import versionController from "./handler/versionController.js";
 import appPage from "./page.js";
 import appStore from "./handler/store.js";
 import appManager from "./manager.js";
@@ -11,7 +10,6 @@ const page = appPage({
   storeSet: onSetItemValue,
   refreshValues: onRefreshValues,
 });
-versionController(page);
 
 document.addEventListener("DOMContentLoaded", async function () {
   onStoreUpdate(await store.getItems());
