@@ -68,6 +68,18 @@ test("adding a key goes back to the list without waiting for the values", async 
   expect(state().rows.map((row) => row.item)).toEqual([item(4), item(5)]);
 });
 
+test("an alias is taken by a key of the same type, until that key is deleted", async () => {
+  const { popup, reads } = startPopup(item(1));
+  await expect.poll(() => reads.length).toBe(1);
+
+  expect(popup.isAliasTaken({ type: Type.LOCAL, alias: " ALIAS 1 " })).toBe(true);
+  expect(popup.isAliasTaken({ type: Type.SESSION, alias: "alias 1" })).toBe(false);
+  expect(popup.isAliasTaken({ type: Type.LOCAL, alias: "alias 2" })).toBe(false);
+
+  void popup.deleteKey(1);
+  await expect.poll(() => popup.isAliasTaken({ type: Type.LOCAL, alias: "alias 1" })).toBe(false);
+});
+
 test("keeps the open form and the draft when another window changes the keys", async () => {
   const { popup, state, reads, changeElsewhere } = startPopup(item(1), item(2));
   await expect.poll(() => reads.length).toBe(1);
