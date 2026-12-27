@@ -117,12 +117,12 @@
   </head>
   <body>
     <h1>Key Retriever test page</h1>
-    <p>Add the keys below in Key Retriever, then compare what it shows with this page. Click a name to copy it.</p>
+    <p>Add the entries below in Key Retriever, then compare what it shows with this page. Click a name to copy it.</p>
     <div class="bar">
       <button id="reset">Reset all values</button>
       <button id="change">Change values</button>
       <button id="move"></button>
-      <button id="download">Download these keys</button>
+      <button id="download">Download these entries</button>
       <a href="/blocked">Page without storage</a>
       <output id="note"></output>
     </div>
@@ -131,10 +131,10 @@
     <h2>Things to try</h2>
     <ul class="steps" id="steps"></ul>
 
-    <h2>Add all the keys at once</h2>
+    <h2>Add all the entries at once</h2>
     <p>
-      Click <b>Download these keys</b> above. Then choose <b>Import keys</b> in the menu at the top of Key Retriever,
-      and choose that file.
+      Click <b>Download these entries</b> above. Then choose <b>Import entries</b> in the menu at the top of Key
+      Retriever, and choose that file.
     </p>
 
     <script>
@@ -271,17 +271,17 @@
       ];
       const STEPS = [
         "<b>View and copy:</b> open a value, copy it and paste it somewhere.",
-        "<b>Without a value:</b> those keys have no copy button. The eye still shows their details, and says there is no value.",
+        "<b>Without a value:</b> those entries have no copy button. The eye still shows their details, and says there is no value.",
         "<b>Refresh:</b> click “Change values” here, then refresh in Key Retriever. The first local, session and cookie texts change.",
         "<b>Address:</b> click “Go to /shop”, then refresh. “Cookie path” changes to <code>only shop</code>.",
-        "<b>Edit:</b> open “Parent domain” with “Edit key”. The form is filled in. Change the domain to the app's, and the value follows.",
-        "<b>Edit, then cancel:</b> nothing changes, and “Add key” opens an empty form.",
+        "<b>Edit:</b> open “Parent domain” with “Edit entry”. The form is filled in. Change the domain to the app's, and the value follows.",
+        "<b>Edit, then cancel:</b> nothing changes, and “Add entry” opens an empty form.",
         "<b>Same alias:</b> add a local storage key with the alias “LOCAL TEXT”. It's refused, but works for session storage.",
         "<b>Wrong form:</b> save without a key or an alias, or with the domain “not a domain”. Each shows its own message.",
-        "<b>Keep typing:</b> start setting a value, then delete another key. What you typed is still there.",
+        "<b>Keep typing:</b> start setting a value, then remove another entry. What you typed is still there.",
         "<b>Menu and size:</b> the menu of the last key isn't cut off, and the list scrolls.",
-        "<b>Reopen:</b> close Key Retriever and open it again. All the keys are still there, in the same order.",
-        "<b>Export and import:</b> export your keys, delete one and import the file. Only that one is added, at the end.",
+        "<b>Reopen:</b> close Key Retriever and open it again. All the entries are still there, in the same order.",
+        "<b>Export and import:</b> export your entries, remove one and import the file. Only that one is added, at the end.",
         "<b>No access:</b> open “Page without storage” above, and <code>chrome://extensions</code>. Key Retriever says some values can't be read.",
       ];
       const TITLES = { session: "Session storage", local: "Local storage", cookie: "Cookies" };

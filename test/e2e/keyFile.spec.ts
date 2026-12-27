@@ -69,7 +69,7 @@ test("exports the keys without their values, and imports them again", async ({ c
   await site.evaluate(() => localStorage.setItem("user", '{"token":"secret"}'));
   await popup.openOn(site);
   await popup.page.locator("#menuBtn").click();
-  await expect(popup.page.getByRole("button", { name: "Export keys" })).toBeDisabled();
+  await expect(popup.page.getByRole("button", { name: "Export entries" })).toBeDisabled();
   await popup.page.locator("#menuBtn").click();
   await popup.addKey({ storage: "Local storage", key: "user", subKey: "token", alias: "Token" });
   await popup.addKey({ storage: "Cookies", key: "c", domain: "example.test", alias: "Cookie" });
@@ -77,22 +77,22 @@ test("exports the keys without their values, and imports them again", async ({ c
 
   await popup.page.locator("#menuBtn").click();
   const downloading = popup.page.waitForEvent("download");
-  await popup.page.getByRole("button", { name: "Export keys" }).click();
+  await popup.page.getByRole("button", { name: "Export entries" }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("key-retriever-keys.json");
   const file = await download.path();
   expect(JSON.parse(await readFile(file, "utf8"))).toEqual({ keys: [token, cookie] });
 
-  await popup.chooseAction("Token", "Delete key");
+  await popup.chooseAction("Token", "Remove entry");
   await expect(popup.row("Token")).toHaveCount(0);
   await popup.page.locator("#menuBtn").click();
   const opening = context.waitForEvent("page");
-  await popup.page.getByRole("link", { name: "Import keys" }).click();
+  await popup.page.getByRole("link", { name: "Import entries" }).click();
   const importPage = await opening;
   await importPage.locator("#keyFile").setInputFiles(file);
 
-  await expect(importPage.getByText("1 key was added.")).toBeVisible();
-  await expect(importPage.getByText("you already have keys with these aliases: Cookie.")).toBeVisible();
+  await expect(importPage.getByText("1 entry was added.")).toBeVisible();
+  await expect(importPage.getByText("you already have entries with these aliases: Cookie.")).toBeVisible();
   // The popup that is still open shows it too.
   await expect(popup.row("Token")).toBeVisible();
   await expect(popup.page.locator("#keyList > li")).toHaveCount(2);
@@ -100,6 +100,6 @@ test("exports the keys without their values, and imports them again", async ({ c
   await importPage
     .locator("#keyFile")
     .setInputFiles({ name: "other.json", mimeType: "application/json", buffer: Buffer.from("{}") });
-  await expect(importPage.getByText("This isn't a file with keys")).toBeVisible();
+  await expect(importPage.getByText("This isn't a file with entries")).toBeVisible();
   await expect(importPage.getByText("was added")).toBeHidden();
 });

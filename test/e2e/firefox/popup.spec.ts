@@ -119,7 +119,7 @@ test("exports the keys and imports them again", async ({ site, popup, downloads,
   await expect.poll(() => popup.aliases()).toEqual(["Cookie"]);
   await popup.goTo("import.html");
   await popup.fill("#keyFile", file);
-  await expect.poll(async () => (await popup.find("#added")).getText()).toBe("1 key was added.");
+  await expect.poll(async () => (await popup.find("#added")).getText()).toBe("1 entry was added.");
 
   await popup.openOn(site);
   expect(await popup.aliases()).toEqual(["Cookie", "Local"]);

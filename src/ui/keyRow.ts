@@ -49,13 +49,13 @@ function newKeyRow(id: number, popup: Popup) {
   const editButton = newButton({
     id: `editBtn-${id}`,
     icon: { classNames: "fa-solid fa-pen fa-lg me-2", color: "dark-gray" },
-    label: "Edit key",
+    label: "Edit entry",
     onClick: () => popup.openForm(id),
   });
   const deleteButton = newButton({
     id: `deleteBtn-${id}`,
     icon: { classNames: "fa-solid fa-trash-can fa-lg me-2", color: "dark-gray" },
-    label: "Delete key",
+    label: "Remove entry",
     onClick: () => popup.deleteKey(id),
   });
 

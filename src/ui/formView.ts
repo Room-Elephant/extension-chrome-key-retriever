@@ -4,7 +4,7 @@ import { Form, Popup } from "../core/popup";
 import { StorageType } from "../core/types";
 
 const ALIAS_ERRORS = {
-  missing: "Please choose an alias for your key.",
+  missing: "Please choose an alias for your entry.",
   taken: "You already use this alias for this type of storage.",
 };
 
@@ -40,7 +40,7 @@ function newFormView(popup: Popup) {
     inputs.domain.setCustomValidity(errors?.domain ?? "");
     inputs.alias.setCustomValidity(errors?.alias ?? "");
     getElement("aliasFeedback").textContent = errors?.alias ? ALIAS_ERRORS[errors.alias] : "";
-    getElement("saveFailed").textContent = saveFailed ? "Couldn't save your key. Please try again." : "";
+    getElement("saveFailed").textContent = saveFailed ? "Couldn't save your entry. Please try again." : "";
   }
 
   function readFields(): KeyFields {
