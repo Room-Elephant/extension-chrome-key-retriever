@@ -30,3 +30,23 @@ test("keeps the scrollbar next to the keys, not over their buttons", async ({ si
   const list = await edges(popup.page.locator("section"));
   expect(list.right).toBeCloseTo(await popup.page.evaluate(() => document.documentElement.clientWidth), 0);
 });
+
+test("lines up the names of the keys, whatever their icon", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Session storage", key: "s", alias: "Session" });
+  await popup.addKey({ storage: "Local storage", key: "l", alias: "Local" });
+  await popup.addKey({ storage: "Cookies", key: "c", alias: "Cookie" });
+
+  const { left } = await edges(popup.row("Session").getByText("Session"));
+  expect((await edges(popup.row("Local").getByText("Local"))).left).toBeCloseTo(left, 0);
+  expect((await edges(popup.row("Cookie").getByText("Cookie"))).left).toBeCloseTo(left, 0);
+});
+
+test("loads the font with the icons", async ({ site, popup }) => {
+  await popup.openOn(site);
+
+  // Without it, every icon is an empty square.
+  const statuses = () => popup.page.evaluate(() => [...document.fonts].map(({ status }) => status));
+  await expect.poll(statuses).toContain("loaded");
+  expect(await statuses()).not.toContain("error");
+});

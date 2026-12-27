@@ -53,7 +53,7 @@ function newContainer(classNames: string, ...children: (Node | string)[]) {
 function newDropdown(...groups: HTMLButtonElement[][]) {
   const toggle = newButton({
     classNames: "px-2",
-    icon: { classNames: "fa-solid fa-ellipsis-vertical", color: "dark-gray" },
+    icon: { classNames: "fa-solid fa-ellipsis-vertical fa-width-auto", color: "dark-gray" },
   });
   toggle.dataset.bsToggle = "dropdown";
   toggle.setAttribute("aria-expanded", "false");

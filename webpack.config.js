@@ -12,9 +12,9 @@ const fontAwesome = packageFolder("@fortawesome/fontawesome-free");
 const packageFiles = [
   { from: "css/bootstrap.min.css", context: `${bootstrap}/dist`, to: "assets/bootstrap/[name][ext]" },
   { from: "js/bootstrap.bundle.min.js", context: `${bootstrap}/dist`, to: "assets/bootstrap/[name][ext]" },
-  // Only the solid and regular icons are used.
-  { from: "css/{fontawesome,solid,regular}.min.css", context: fontAwesome, to: "assets/font-awesome/" },
-  { from: "webfonts/fa-{solid-900,regular-400}.woff2", context: fontAwesome, to: "assets/font-awesome/" },
+  // Only the solid icons are used.
+  { from: "css/{fontawesome,solid}.min.css", context: fontAwesome, to: "assets/font-awesome/" },
+  { from: "webfonts/fa-solid-900.woff2", context: fontAwesome, to: "assets/font-awesome/webfonts/" },
 ].map((files) => ({ ...files, info: { minimized: true } }));
 
 /** Builds the extension into `dist_<target>`. The target is "chrome", "firefox" or "dev", which is for Chrome too. */

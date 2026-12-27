@@ -12,7 +12,7 @@ import {
 } from "./components";
 
 const STORAGE_ICONS = {
-  [StorageType.SESSION]: { classNames: "fa-sharp fa-regular fa-folder-open fa-lg me-2", color: "yellow" },
+  [StorageType.SESSION]: { classNames: "fa-solid fa-folder-open fa-lg me-2", color: "yellow" },
   [StorageType.LOCAL]: { classNames: "fa-solid fa-box-archive fa-lg me-2", color: "brown" },
   [StorageType.COOKIE]: { classNames: "fa-solid fa-cookie-bite fa-lg me-2", color: "yellow" },
 };
@@ -20,9 +20,8 @@ const STORAGE_ICONS = {
 const COPY = { icon: { classNames: "fa-solid fa-copy fa-lg", color: "dark-gray" }, title: "Copy value" };
 const COPIED = { icon: { classNames: "fa-solid fa-check fa-lg", color: "green" }, title: "Copied" };
 
-// `fa-fw` gives both icons the same width, so the buttons don't move.
-const VIEW = { icon: { classNames: "fa-solid fa-eye fa-fw fa-lg", color: "dark-gray" }, title: "View value" };
-const HIDE = { icon: { classNames: "fa-solid fa-eye-slash fa-fw fa-lg", color: "dark-gray" }, title: "Hide value" };
+const VIEW = { icon: { classNames: "fa-solid fa-eye fa-lg", color: "dark-gray" }, title: "View value" };
+const HIDE = { icon: { classNames: "fa-solid fa-eye-slash fa-lg", color: "dark-gray" }, title: "Hide value" };
 
 const ERRORS = {
   failed: "Couldn't save the value on this page.",
