@@ -39,7 +39,10 @@ jobs:
       - name: Build Chrome
         run: npm run buildChrome
 
-      - name: Build Firefox and check it with Mozilla's linter
+      - name: Build Firefox
+        run: npm run buildFirefox
+
+      - name: Check the build with Mozilla's linter
         run: npm run lintFirefox
 
       - name: Create ZIPs

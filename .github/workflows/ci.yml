@@ -41,10 +41,17 @@ jobs:
       - name: Check types
         run: npm run typecheck
 
-  firefox:
-    name: Firefox package
+      - name: Build Firefox
+        run: npm run buildFirefox
+
+      # Only the manifest is different in Chrome, so this checks the code of both.
+      - name: Check the build with Mozilla's linter
+        run: npm run lintFirefox
+
+  firefox-tests:
+    name: Firefox tests
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -58,11 +65,20 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Build and check with Mozilla's linter
-        run: npm run lintFirefox
+      # Firefox is already installed on GitHub's machines.
+      - name: Run Firefox tests
+        run: npm run test:firefox
 
-  browser-tests:
-    name: Browser tests
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: firefox-report
+          path: playwright-report
+          retention-days: 7
+
+  chromium-tests:
+    name: Chromium tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -81,13 +97,13 @@ jobs:
       - name: Install Chromium
         run: ./node_modules/.bin/playwright install --with-deps --no-shell chromium
 
-      - name: Run browser tests
+      - name: Run Chromium tests
         run: npm run test:e2e
 
       - name: Upload report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: chromium-report
           path: playwright-report
           retention-days: 7
