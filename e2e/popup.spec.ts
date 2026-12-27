@@ -203,7 +203,7 @@ test("cancelling an edit forgets the draft and the error", async () => {
   expect(state().rows[0].draft).toBe("value");
 });
 
-test("closes a viewed value that no longer exists, and says when values can't be read", async () => {
+test("keeps a key open when its value no longer exists, and says when values can't be read", async () => {
   const { popup, state, reads } = startPopup(item(1), item(2));
   await expect.poll(() => reads.length).toBe(1);
   reads[0]([
@@ -219,6 +219,6 @@ test("closes a viewed value that no longer exists, and says when values can't be
 
   expect(state()).toMatchObject({
     unreadable: true,
-    rows: [{ mode: "closed", value: undefined }, { value: undefined }],
+    rows: [{ mode: "viewing", value: undefined }, { value: undefined }],
   });
 });

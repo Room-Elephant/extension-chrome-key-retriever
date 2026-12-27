@@ -60,6 +60,7 @@ function newKeyRow(id: number, popup: Popup) {
   textArea.rows = 1;
   textArea.addEventListener("input", () => popup.changeDraft(id, textArea.value));
 
+  const noValue = newText("text-secondary small", "No value to show.");
   const error = newText("text-danger small", "");
   error.role = "alert";
 
@@ -89,7 +90,7 @@ function newKeyRow(id: number, popup: Popup) {
       title,
       newContainer("flex flex-row", viewButton, copyButton, newDropdown([setButton], [editButton, deleteButton])),
     ),
-    newContainer("flex flex-col mb-2", keyDetails, textArea, error),
+    newContainer("flex flex-col mb-2", keyDetails, textArea, noValue, error),
     editActions,
   );
 
@@ -99,14 +100,15 @@ function newKeyRow(id: number, popup: Popup) {
     if (item !== shown?.item) showItem(item);
     shown = row;
 
-    setVisible(copyButton, value !== undefined);
-    setVisible(viewButton, value !== undefined);
+    // Keeps its space, so the view buttons of all the keys line up.
+    copyButton.classList.toggle("invisible", value === undefined);
     // While editing, hiding the value would lose what was typed.
     viewButton.disabled = mode === "editing";
     setButtonContent(viewButton, mode === "viewing" ? HIDE : VIEW);
 
     setVisible(keyDetails, mode !== "closed");
-    setVisible(textArea, mode !== "closed");
+    setVisible(textArea, mode === "editing" || (mode === "viewing" && value !== undefined));
+    setVisible(noValue, mode === "viewing" && value === undefined);
     setVisible(editActions, mode === "editing");
     error.textContent = row.error ? ERRORS[row.error] : "";
 

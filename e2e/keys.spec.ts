@@ -80,8 +80,13 @@ test("shows empty and zero values, but not missing ones", async ({ site, popup }
   await expect(popup.value("My empty")).toBeVisible();
   await popup.toggleValue("My count", "View value");
   await expect(popup.value("My count")).toHaveValue("0");
-  await expect(popup.row("My missing").locator("[id^=viewBtn]")).toBeHidden();
   await expect(popup.row("My missing").locator("[id^=copyBtn]")).toBeHidden();
+  await popup.toggleValue("My missing", "View value");
+  await expect(popup.row("My missing").locator(".badge")).toHaveText(["missing"]);
+  await expect(popup.row("My missing").getByText("No value to show.")).toBeVisible();
+  await expect(popup.value("My missing")).toBeHidden();
+  await popup.toggleValue("My missing", "Hide value");
+  await expect(popup.row("My missing").locator(".badge")).toBeHidden();
 });
 
 test("refresh picks up values changed by the page", async ({ site, popup }) => {
