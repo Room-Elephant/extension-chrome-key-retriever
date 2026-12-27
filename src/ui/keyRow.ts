@@ -88,7 +88,7 @@ function newKeyRow(id: number, popup: Popup) {
     newContainer(
       "flex justify-content-between align-items-center w-100",
       title,
-      newContainer("flex flex-row", viewButton, copyButton, newDropdown([setButton], [editButton, deleteButton])),
+      newContainer("flex flex-row", copyButton, viewButton, newDropdown([setButton], [editButton, deleteButton])),
     ),
     newContainer("flex flex-col mb-2", keyDetails, textArea, noValue, error),
     editActions,
@@ -100,8 +100,7 @@ function newKeyRow(id: number, popup: Popup) {
     if (item !== shown?.item) showItem(item);
     shown = row;
 
-    // Keeps its space, so the view buttons of all the keys line up.
-    copyButton.classList.toggle("invisible", value === undefined);
+    setVisible(copyButton, value !== undefined);
     // While editing, hiding the value would lose what was typed.
     viewButton.disabled = mode === "editing";
     setButtonContent(viewButton, mode === "viewing" ? HIDE : VIEW);
