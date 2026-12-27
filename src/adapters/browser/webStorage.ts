@@ -6,7 +6,7 @@ async function getWebStorageValues(
   keys: string[],
 ): Promise<Map<string, string>> {
   const [{ result }] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
+    target: tabToTarget(tab),
     args: [storage, keys],
     func: readInPage,
   });
@@ -22,11 +22,16 @@ async function setWebStorageValue(
   value: string,
 ): Promise<boolean> {
   const [{ result }] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
+    target: tabToTarget(tab),
     args: [storage, key, value],
     func: writeInPage,
   });
   return result === true;
+}
+
+function tabToTarget(tab: chrome.tabs.Tab): chrome.scripting.InjectionTarget {
+  if (tab.id === undefined) throw new Error("The active tab can't be accessed");
+  return { tabId: tab.id };
 }
 
 // The functions below run inside the page, so they can't use anything from outside their own body.

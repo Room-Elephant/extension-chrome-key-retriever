@@ -1,6 +1,5 @@
-import { Type } from "../domain/types";
+import { StoredItem, Type } from "../domain/types";
 import { Action } from "./action";
-import { Item } from "./item";
 import { Icon, Option } from "./options";
 
 export interface NewButton extends Omit<Option, "itemId" | "separator" | "onClick"> {
@@ -8,7 +7,8 @@ export interface NewButton extends Omit<Option, "itemId" | "separator" | "onClic
   onClick?: (button: HTMLButtonElement) => void;
 }
 
-export interface NewListItemItem extends Item {
+export interface NewListItemItem {
+  id: number;
   text: string;
   icon: Icon;
 }
@@ -25,8 +25,17 @@ export interface Footer {
 
 export interface NewItem {
   storageType: Type;
-  item: Item;
+  item: StoredItem;
   actions: Action;
+}
+
+export interface NewTextArea {
+  id?: string;
+  classNames?: string;
+  style?: string;
+  disabled?: boolean;
+  text?: string;
+  rows?: number;
 }
 
 export interface NewListItem {

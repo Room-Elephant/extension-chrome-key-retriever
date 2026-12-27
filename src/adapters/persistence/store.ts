@@ -1,33 +1,30 @@
-import { Item } from "../../types/item";
-import { StoredItem } from "../../domain/types";
+import { NewStoredItem, StoredItem } from "../../domain/types";
 
 function appStore(onStoreUpdate: (items: StoredItem[]) => Promise<void>) {
-  let storeItems: Item[] = [];
+  let storeItems: StoredItem[] = [];
 
   chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace !== "local") return;
     if (!changes?.storeItems) return;
 
-    storeItems = changes.storeItems.newValue as Item[];
+    storeItems = (changes.storeItems.newValue as StoredItem[] | undefined) ?? [];
     void onStoreUpdate(storeItems);
   });
 
-  async function getItems() {
+  async function getItems(): Promise<StoredItem[]> {
     try {
-      const storeResult = await chrome.storage.local.get<{ storeItems?: Item[] }>(["storeItems"]);
+      const storeResult = await chrome.storage.local.get<{ storeItems?: StoredItem[] }>(["storeItems"]);
       storeItems = storeResult["storeItems"] ?? [];
       return storeItems;
     } catch (e) {
       console.log("🐶 ~ could not get items from extension store:", e);
+      return [];
     }
   }
 
-  async function addItem(newItem) {
+  async function addItem(newItem: NewStoredItem) {
     try {
-      let lastId = getLastId();
-      newItem.id = ++lastId;
-
-      storeItems.push(newItem);
+      storeItems.push({ ...newItem, id: getLastId() + 1 });
 
       return new Promise<void>((resolve) => {
         chrome.storage.local.set({ storeItems }, function () {
@@ -39,7 +36,7 @@ function appStore(onStoreUpdate: (items: StoredItem[]) => Promise<void>) {
     }
   }
 
-  async function removeItem(itemId) {
+  async function removeItem(itemId: number) {
     try {
       await chrome.storage.local.set({
         storeItems: storeItems.filter(({ id }) => itemId !== id),

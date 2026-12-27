@@ -1,7 +1,6 @@
 import { addClassesToElement } from "../common";
-import { Item } from "../types/item";
-import { Option } from "../types/options";
-import { NewAction, NewButton, NewListItem } from "../types/components";
+import { Icon, Option } from "../types/options";
+import { Footer, NewAction, NewButton, NewListItem, NewListItemItem, NewTextArea } from "../types/components";
 
 function newListItem({ item, actions, footer }: NewListItem) {
   const li = document.createElement("li");
@@ -27,7 +26,7 @@ function newListItem({ item, actions, footer }: NewListItem) {
   li.appendChild(liFooter);
   return li;
 
-  function newLabel({ icon, text }: { icon: Item["icon"]; text: Item["text"] }) {
+  function newLabel({ icon, text }: Pick<NewListItemItem, "icon" | "text">) {
     const label = document.createElement("div");
     addClassesToElement(label, "flex align-items-center");
 
@@ -52,7 +51,7 @@ function newListItem({ item, actions, footer }: NewListItem) {
     return actionElement;
   }
 
-  function newFooter({ body, actions }) {
+  function newFooter({ body, actions }: Partial<Footer> = {}) {
     const footer = document.createElement("div");
     if (body) footer.appendChild(body);
     if (actions) {
@@ -113,7 +112,7 @@ function newDropdown({ options }: { options: Option[] }) {
   }
 }
 
-function newLabelWithBadge({ label, value }) {
+function newLabelWithBadge({ label, value }: { label: string; value: string }) {
   const wrapper = document.createElement("div");
   addClassesToElement(wrapper, "mb-2");
 
@@ -129,14 +128,14 @@ function newLabelWithBadge({ label, value }) {
   return wrapper;
 }
 
-function newBadge({ value }) {
+function newBadge({ value }: { value: string }) {
   const badge = document.createElement("span");
   addClassesToElement(badge, "badge text-bg-secondary me-3");
   badge.innerText = value;
   return badge;
 }
 
-function newTextArea({ id, classNames, style, disabled = false, text = "", rows = 1 }) {
+function newTextArea({ id, classNames, style, disabled = false, text = "", rows = 1 }: NewTextArea) {
   const textArea = document.createElement("textarea");
   if (id) textArea.id = id;
   if (classNames) addClassesToElement(textArea, classNames);
@@ -172,7 +171,7 @@ function newButton({ icon, disabled = false, onClick, classNames, id, label }: N
   return button;
 }
 
-function newIcon({ classNames, style }) {
+function newIcon({ classNames, style }: Icon) {
   const icon = document.createElement("i");
   if (classNames) addClassesToElement(icon, classNames);
   if (style) icon.style.cssText += style;
