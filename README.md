@@ -79,3 +79,15 @@ For any enhancement or issue you can open a new ticket [here](https://github.com
 Extension icon by Chanut-is-Industries and you can find it at <a  href="https://www.flaticon.com/free-icons/golden-retriever"  title="golden retriever icons">Golden retriever icons</a> on Flaticon
 
 Empty page image by brgfx and you can find it at <a  href="https://www.freepik.com/free-vector/dog-digging-dirt-white-background_18973243.htm#query=golden%20retriever%20bone&position=26&from_view=search&track=ais">Image by brgfx</a> on Freepik
+
+<br/>
+
+# 🧪 Browser tests
+
+The tests install the Chrome build in Chromium and use the popup on a test page. Chromium only needs to be installed once.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```

@@ -10,6 +10,7 @@
     "watchDev": "webpack --config webpack.chrome.dev.js --watch",
     "prettier": "npx prettier src --check",
     "lint": "npx eslint src",
+    "test:e2e": "npm run buildChrome && playwright test",
     "buildChrome": "webpack --config webpack.chrome.js",
     "buildFirefox": "webpack --config webpack.firefox.js"
   },
@@ -31,6 +32,7 @@
   "homepage": "https://github.com/Room-Elephant/extension-chrome-key-retriever#readme",
   "devDependencies": {
     "@microsoft/eslint-formatter-sarif": "^3.1.0",
+    "@playwright/test": "^1.66.1",
     "@types/chrome": "^0.0.245",
     "@typescript-eslint/eslint-plugin": "^8.35.1",
     "@typescript-eslint/parser": "^8.35.1",
