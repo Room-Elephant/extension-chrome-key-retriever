@@ -116,3 +116,18 @@ test("a long list doesn't make the popup taller, and its last key can be reached
   await page.locator("#key").press("ArrowUp");
   await expect(options(page).last()).toBeInViewport();
 });
+
+test("the list doesn't cover the next field when the whole key is typed", async ({ site, popup }) => {
+  await site.evaluate(() => sessionStorage.setItem("user", ""));
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+
+  await page.locator("#key").pressSequentially("use");
+  await expect(options(page)).toHaveText(["user"]);
+  await page.locator("#key").press("r");
+  await expect(options(page)).toHaveCount(0);
+
+  await page.locator("#subKey").click();
+  await expect(page.locator("#subKey")).toBeFocused();
+});

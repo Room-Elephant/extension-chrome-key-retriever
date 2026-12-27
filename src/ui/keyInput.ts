@@ -6,7 +6,7 @@ import { HostKey } from "../core/types";
 /** A text field with a list of suggestions. Any other text can be typed too. */
 function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   const input = getElement<HTMLInputElement>("key");
-  const list = getElement("keySuggestions");
+  const list = newList();
   let suggestions: HostKey[] = [];
   let matches: HostKey[] = [];
   let isOpen = false;
@@ -19,6 +19,12 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   input.addEventListener("keydown", onKeyDown);
   // Otherwise a click takes the focus from the field, which closes the list before the click arrives.
   list.addEventListener("mousedown", (event) => event.preventDefault());
+
+  input.role = "combobox";
+  input.ariaAutoComplete = "list";
+  input.setAttribute("aria-controls", list.id);
+  input.after(list);
+  draw();
 
   function render(key: string, newSuggestions: HostKey[]) {
     input.value = key;
@@ -44,28 +50,26 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    const isShown = isOpen && matches.length > 0;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (!isShown) open();
-      if (!matches.length) return;
-      const isDown = event.key === "ArrowDown";
-      if (active < 0) active = isDown ? 0 : matches.length - 1;
-      else active = (active + (isDown ? 1 : -1) + matches.length) % matches.length;
-      draw();
-      list.children[active].scrollIntoView({ block: "nearest" });
-    } else if (event.key === "Enter" && isShown && active >= 0) {
-      choose(matches[active]);
-    } else if (event.key === "Escape" && isShown) {
-      close();
-    } else {
-      return;
-    }
+    if (event.key === "ArrowDown") move(1);
+    else if (event.key === "ArrowUp") move(-1);
+    else if (event.key === "Enter" && matches[active]) choose(matches[active]);
+    else if (event.key === "Escape" && matches.length) close();
+    else return;
     event.preventDefault();
+  }
+
+  function move(step: 1 | -1) {
+    if (!matches.length) open();
+    if (!matches.length) return;
+    if (active < 0 && step < 0) active = 0; // So that going up starts at the end.
+    active = (active + step + matches.length) % matches.length;
+    draw();
+    list.children[active].scrollIntoView({ block: "nearest" });
   }
 
   function draw() {
     matches = isOpen ? filterSuggestions(suggestions, input.value) : [];
-    list.replaceChildren(...matches.map(newOption));
+    list.replaceChildren(...matches.map((suggestion, index) => newOption(suggestion, index)));
     setVisible(list, matches.length > 0);
     input.setAttribute("aria-expanded", String(matches.length > 0));
     if (matches[active]) input.setAttribute("aria-activedescendant", optionId(active));
@@ -86,6 +90,15 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   return { input, render, close };
+}
+
+function newList() {
+  const list = document.createElement("ul");
+  list.id = "keySuggestions";
+  list.role = "listbox";
+  list.ariaLabel = "Keys on this page";
+  list.classList.add("dropdown-menu");
+  return list;
 }
 
 function optionId(index: number) {

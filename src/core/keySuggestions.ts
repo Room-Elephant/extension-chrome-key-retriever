@@ -29,7 +29,10 @@ function toSuggestions(hostKeys: HostKey[]): HostKey[] {
 
 function filterSuggestions(suggestions: HostKey[], text: string): HostKey[] {
   const searched = text.trim().toLowerCase();
-  return suggestions.filter(({ key }) => key.toLowerCase().includes(searched));
+  const matches = suggestions.filter(({ key }) => key.toLowerCase().includes(searched));
+  // Nothing is left to choose, and the list would cover the fields below it.
+  const isTyped = matches.length === 1 && matches[0].key === text && !matches[0].domain;
+  return isTyped ? [] : matches;
 }
 
 export default keySuggestions;
