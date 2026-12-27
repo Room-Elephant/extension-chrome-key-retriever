@@ -25,10 +25,10 @@ section {
 }
 
 section:has(.dropdown-menu.show) {
-  min-height: 10em;
+  min-height: 12em;
 }
 
-#add-key-form:not(:has(#cookies:checked)) #domainField {
+#key-form:not(:has(#cookies:checked)) #domainField {
   display: none;
 }
 

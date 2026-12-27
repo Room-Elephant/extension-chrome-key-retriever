@@ -1,5 +1,6 @@
+import { EMPTY_FIELDS, fieldsToKey, findErrors, KeyErrors, KeyFields, keyToFields } from "./keyForm";
 import { KeyValues, SaveResult } from "./keyValues";
-import { NewKey, SavedKey, SavedKeys } from "./types";
+import { SavedKey, SavedKeys } from "./types";
 
 export interface Row {
   item: SavedKey;
@@ -10,9 +11,21 @@ export interface Row {
   error?: Exclude<SaveResult, "saved">;
 }
 
+/** The form to add or edit a key. */
+export interface Form {
+  /** The key that is being edited. Not set when adding one. */
+  id?: number;
+  fields: KeyFields;
+  /** Not set until the user tries to save. */
+  errors?: KeyErrors;
+  saveFailed: boolean;
+}
+
 export interface PopupState {
   /** "failed" when the saved keys can't be read. Adding a key then would replace all of them. */
-  screen: "loading" | "failed" | "list" | "form";
+  screen: "loading" | "failed" | "list";
+  /** Shown instead of the list while it is set. */
+  form?: Form;
   rows: Row[];
   /** Some of the values couldn't be read from the host. */
   unreadable: boolean;
@@ -33,30 +46,63 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
       update({ screen: "failed" });
       return;
     }
-    await setKeys(keys, "list");
+    await setKeys(keys, { screen: "list" });
   }
 
-  function openForm() {
-    update({ screen: "form" });
+  /** Opens an empty form, or the one of an existing key. */
+  function openForm(id?: number) {
+    const item = getKeys().find((item) => item.id === id);
+    update({ form: { id, fields: item ? keyToFields(item) : EMPTY_FIELDS, saveFailed: false } });
   }
 
   function closeForm() {
-    update({ screen: "list" });
+    update({ form: undefined });
   }
 
-  /** Keys of the same storage type need different aliases, otherwise they look the same in the list. */
-  function isAliasTaken({ type, alias }: Pick<SavedKey, "type" | "alias">) {
-    return state.rows.some(({ item }) => item.type === type && normalizeAlias(item.alias) === normalizeAlias(alias));
+  function changeForm(fields: KeyFields) {
+    const { form } = state;
+    if (!form) return;
+    update({ form: { ...form, fields, errors: form.errors && findFormErrors(form.id, fields), saveFailed: false } });
   }
 
-  async function addKey(newKey: NewKey) {
-    const keys = state.rows.map(({ item }) => item);
-    const id = Math.max(0, ...keys.map((item) => item.id)) + 1;
-    await saveKeys([...keys, { ...newKey, id }], "list");
+  async function saveForm() {
+    const { form } = state;
+    if (!form) return;
+
+    const errors = findFormErrors(form.id, form.fields);
+    if (Object.keys(errors).length) {
+      update({ form: { ...form, errors } });
+      return;
+    }
+
+    const keys = getKeys();
+    const id = form.id ?? Math.max(0, ...keys.map((item) => item.id)) + 1;
+    const savedKey = { ...fieldsToKey(form.fields), id };
+    // A key can be deleted in another window while it is being edited, so it isn't always there to replace.
+    const newKeys = keys.some((item) => item.id === id)
+      ? keys.map((item) => (item.id === id ? savedKey : item))
+      : [...keys, savedKey];
+    try {
+      await savedKeys.save(newKeys);
+    } catch (e) {
+      console.log("🐶 ~ could not save the key:", e);
+      update({ form: { ...form, errors, saveFailed: true } });
+      return;
+    }
+    await setKeys(newKeys, { form: undefined });
+  }
+
+  function findFormErrors(id: number | undefined, fields: KeyFields) {
+    return findErrors(
+      fields,
+      getKeys().filter((item) => item.id !== id),
+    );
   }
 
   async function deleteKey(id: number) {
-    await saveKeys(state.rows.map(({ item }) => item).filter((item) => item.id !== id));
+    const keys = getKeys().filter((item) => item.id !== id);
+    await savedKeys.save(keys);
+    await setKeys(keys);
   }
 
   function toggleValue(id: number) {
@@ -91,7 +137,7 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
 
   async function refresh() {
     const read = ++lastRead;
-    const values = await keyValues.get(state.rows.map(({ item }) => item));
+    const values = await keyValues.get(getKeys());
     if (read !== lastRead) return; // A newer read has started, these values can be old.
 
     const valueById = new Map(values.map(({ id, value }) => [id, value]));
@@ -105,21 +151,20 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     });
   }
 
-  async function saveKeys(keys: SavedKey[], screen?: PopupState["screen"]) {
-    await savedKeys.save(keys);
-    await setKeys(keys, screen);
-  }
-
-  async function setKeys(keys: SavedKey[], screen = state.screen) {
+  async function setKeys(keys: SavedKey[], change: Partial<PopupState> = {}) {
     // Reading the values can take a while, so show the keys first.
     update({
-      screen,
+      ...change,
       rows: keys.map((item) => {
         const row = state.rows.find((row) => row.item.id === item.id);
-        return row ? { ...row, item } : { item, mode: "closed", draft: "" };
+        return row && haveSameValue(row.item, item) ? { ...row, item } : { item, mode: "closed", draft: "" };
       }),
     });
     await refresh();
+  }
+
+  function getKeys() {
+    return state.rows.map(({ item }) => item);
   }
 
   function updateRow(id: number, change: (row: Row) => Partial<Row>) {
@@ -135,8 +180,8 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     load,
     openForm,
     closeForm,
-    isAliasTaken,
-    addKey,
+    changeForm,
+    saveForm,
     deleteKey,
     toggleValue,
     editValue,
@@ -147,8 +192,9 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
   };
 }
 
-function normalizeAlias(alias: string) {
-  return alias.trim().toLowerCase();
+/** Not when an edit made the key point to something else. */
+function haveSameValue(a: SavedKey, b: SavedKey) {
+  return a.type === b.type && a.key === b.key && a.subKey === b.subKey && a.domain === b.domain;
 }
 
 export default popup;

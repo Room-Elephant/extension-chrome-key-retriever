@@ -9,7 +9,7 @@ test("shows the empty state and validates the form", async ({ site, popup }) => 
   await popup.page.getByRole("button", { name: "Save" }).click();
   await expect(popup.page.getByText("Please choose a key.")).toBeVisible();
 
-  await popup.page.locator("#cancelAddKeyBtn").click();
+  await popup.page.locator("#cancelFormBtn").click();
   await expect(popup.page.locator("#emptyPage")).toBeVisible();
 });
 
@@ -149,6 +149,78 @@ test("doesn't accept an alias with only spaces", async ({ site, popup }) => {
   await expect(popup.page.getByText("Please choose an alias for your key.")).toBeVisible();
 });
 
+test("edits a key without changing its place or the website's values", async ({ site, popup }) => {
+  await site.evaluate(() => {
+    localStorage.setItem("a", "local a");
+    sessionStorage.setItem("user", '{"token":"abc"}');
+  });
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });
+  await popup.addKey({ storage: "Local storage", key: "b", alias: "Second" });
+
+  await popup.chooseAction("First", "Edit key");
+  await expect(popup.page.locator("#localStorage")).toBeChecked();
+  await expect(popup.page.locator("#key")).toHaveValue("a");
+  await expect(popup.page.locator("#subKey")).toHaveValue("");
+  await expect(popup.page.locator("#alias")).toHaveValue("First");
+
+  await popup.page.locator("label", { hasText: "Session storage" }).click();
+  await popup.page.locator("#key").fill("user");
+  await popup.page.locator("#subKey").fill("token");
+  await popup.page.locator("#alias").fill("Edited");
+  await popup.page.getByRole("button", { name: "Save" }).click();
+
+  await expect(popup.value("Edited")).toHaveValue("abc");
+  await popup.chooseAction("Edited", "View value");
+  await expect(popup.row("Edited").locator(".badge")).toHaveText(["user", "token"]);
+  await expect(popup.row("Edited").locator(".fa-folder-open")).toBeVisible();
+  await expect(popup.page.locator("#keyList > li").first()).toContainText("Edited");
+  await expect(popup.page.locator("#keyList > li")).toHaveCount(2);
+  expect(await site.evaluate(() => [localStorage.getItem("a"), sessionStorage.getItem("user")])).toEqual([
+    "local a",
+    '{"token":"abc"}',
+  ]);
+
+  await popup.openOn(site);
+  await expect(popup.value("Edited")).toHaveValue("abc");
+});
+
+test("cancelling the form forgets what was typed", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });
+
+  await popup.chooseAction("First", "Edit key");
+  await popup.page.locator("#alias").fill("Changed");
+  await popup.page.locator("#cancelFormBtn").click();
+  await expect(popup.row("First")).toBeVisible();
+
+  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await expect(popup.page.locator("#sessionStorage")).toBeChecked();
+  await expect(popup.page.locator("#key")).toHaveValue("");
+  await expect(popup.page.locator("#alias")).toHaveValue("");
+});
+
+test("keeps what was typed when the key can't be saved", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.page.evaluate(() => {
+    const save = chrome.storage.local.set;
+    chrome.storage.local.set = () => {
+      chrome.storage.local.set = save;
+      return Promise.reject(new Error("can't save"));
+    };
+  });
+  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.locator("#key").fill("a");
+  await popup.page.locator("#alias").fill("First");
+
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.page.getByText("Couldn't save your key.")).toBeVisible();
+  await expect(popup.page.locator("#key")).toHaveValue("a");
+
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.row("First")).toBeVisible();
+});
+
 test("still works with keys saved by version 1.0.1", async ({ context, site, popup }) => {
   await site.evaluate(() => localStorage.setItem("user", '{"token":"abc"}'));
   await context.addCookies([{ name: "c", value: "old", domain: ".example.test", path: "/" }]);
@@ -285,7 +357,7 @@ test("keeps the form open when the values finish loading", async ({ site, popup 
 
   await letThrough(popup.page);
   await expect(popup.value("My local")).toHaveValue("local value");
-  await expect(popup.page.locator("#addKeyForm")).toBeVisible();
+  await expect(popup.page.locator("#keyForm")).toBeVisible();
 });
 
 /** Makes the popup wait for `letThrough` before it gets the saved keys or their values, from its next load on. */

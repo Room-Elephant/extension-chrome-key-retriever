@@ -50,6 +50,8 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 
 &nbsp;&nbsp;&nbsp;&nbsp; 💅 **Alias**: Give relevant names to your chosen keys.
 
+&nbsp;&nbsp;&nbsp;&nbsp; 🛠️ **Edit**: Change a key after adding it.
+
 &nbsp;&nbsp;&nbsp;&nbsp; ✅ **Copy**: Save the key value directly to your clipboard.
 
 &nbsp;&nbsp;&nbsp;&nbsp; 👀 **View**: Quickly check your key value.
