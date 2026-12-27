@@ -18,7 +18,7 @@ const packageFiles = [
 ].map((files) => ({ ...files, info: { minimized: true } }));
 
 /** Builds the extension into `dist_<target>`. The target is "chrome", "firefox" or "dev", which is for Chrome too. */
-module.exports = ({ target }) => {
+function newConfig({ target }) {
   const isDev = target === "dev";
 
   return {
@@ -50,10 +50,12 @@ module.exports = ({ target }) => {
       minimizer: [new TerserPlugin(), new CssMinimizerPlugin(), new HtmlMinimizerPlugin()],
     },
   };
-};
+}
 
 function addFirefoxId(content) {
   const manifest = JSON.parse(content.toString());
   manifest.browser_specific_settings = { gecko: { id: "key-retriever@room-elephant.com" } };
   return JSON.stringify(manifest, null, 2);
 }
+
+module.exports = newConfig;
