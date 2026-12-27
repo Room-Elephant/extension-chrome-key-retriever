@@ -147,7 +147,7 @@ export class Popup {
     await (await this.find(selector)).sendKeys(text);
   }
 
-  async find(selector: string) {
+  find(selector: string) {
     return this.whenVisible(this.driver.findElement(By.css(selector)));
   }
 
