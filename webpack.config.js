@@ -17,6 +17,8 @@ const packageFiles = [
   { from: "webfonts/fa-solid-900.woff2", context: fontAwesome, to: "assets/font-awesome/webfonts/" },
 ].map((files) => ({ ...files, info: { minimized: true } }));
 
+const manifestChanges = { firefox: addFirefoxSettings, dev: markAsDev };
+
 /** Builds the extension into `dist_<target>`. The target is "chrome", "firefox" or "dev", which is for Chrome too. */
 function newConfig({ target }) {
   const isDev = target === "dev";
@@ -37,11 +39,10 @@ function newConfig({ target }) {
     plugins: [
       new CopyPlugin({
         patterns: [
-          { from: "manifest.json", transform: target === "firefox" ? addFirefoxSettings : undefined },
+          { from: "manifest.json", transform: manifestChanges[target] },
           { from: "src/*.{html,css}", to: "[name][ext]" },
           { from: "images", to: "images" },
-          // Replaces some of the images, to tell the dev build apart.
-          ...(isDev ? [{ from: "imagesDev", to: "images", force: true }] : []),
+          ...(isDev ? [{ from: "imagesDev", to: "images" }] : []),
           ...packageFiles,
         ],
       }),
@@ -61,6 +62,17 @@ function addFirefoxSettings(content) {
       data_collection_permissions: { required: ["none"] },
     },
   };
+  return JSON.stringify(manifest, null, 2);
+}
+
+/** Tells the dev build apart from the released extension, when both are installed. */
+function markAsDev(content) {
+  const manifest = JSON.parse(content.toString());
+  const icon = { 128: "images/iconDev.png" };
+  manifest.name += " (dev)";
+  manifest.action.default_title = manifest.name;
+  manifest.action.default_icon = icon;
+  manifest.icons = icon;
   return JSON.stringify(manifest, null, 2);
 }
 
