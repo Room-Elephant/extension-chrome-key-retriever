@@ -83,6 +83,8 @@ test("a new cookie works on the whole site", async ({ context, site, popup }) =>
   await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
 
   await popup.setValue("My cookie", "created");
+  await expect(popup.value("My cookie")).toBeDisabled();
+  await expect(popup.value("My cookie")).toHaveValue("created");
 
   await expect
     .poll(async () => (await context.cookies()).map(({ path, value }) => ({ path, value })))
