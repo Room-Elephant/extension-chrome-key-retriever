@@ -1,15 +1,12 @@
 {
   "name": "extension-chrome-key-retriever",
   "version": "0.0.0",
+  "private": true,
   "description": "You choose what to watch of your session, local or cookie storage. Copy or modify the value of your keys or sub keys!",
-  "main": "popup.html",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
     "buildDev": "webpack --env target=dev",
     "watchDev": "webpack --env target=dev --watch",
-    "prettier": "prettier src e2e test-page \"*.{ts,js,mjs}\" --check",
+    "prettier": "prettier . --check",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc -p e2e",
     "testPage": "node test-page/server.mjs",
