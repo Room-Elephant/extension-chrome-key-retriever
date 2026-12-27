@@ -7,14 +7,15 @@
     "doc": "docs"
   },
   "scripts": {
-    "watchDev": "webpack --config webpack.chrome.dev.js --watch",
+    "buildDev": "webpack --env target=dev",
+    "watchDev": "webpack --env target=dev --watch",
     "prettier": "prettier src e2e test-page \"*.{ts,js,mjs}\" --check",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc -p e2e",
     "testPage": "node test-page/server.mjs",
     "test:e2e": "npm run buildChrome && playwright test",
-    "buildChrome": "webpack --config webpack.chrome.js",
-    "buildFirefox": "webpack --config webpack.firefox.js"
+    "buildChrome": "webpack --env target=chrome",
+    "buildFirefox": "webpack --env target=firefox"
   },
   "repository": {
     "type": "git",
@@ -43,16 +44,13 @@
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",
     "html-minimizer-webpack-plugin": "^6.0.0",
-    "mini-css-extract-plugin": "^2.10.2",
     "prettier": "^3.10.3",
     "terser-webpack-plugin": "^5.6.1",
     "ts-loader": "^9.6.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
-    "uglify-js": "^3.17.4",
     "webpack": "^5.88.2",
-    "webpack-cli": "^7.3.1",
-    "webpack-merge": "^6.0.1"
+    "webpack-cli": "^7.3.1"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
