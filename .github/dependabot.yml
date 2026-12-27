@@ -23,10 +23,15 @@ updates:
         patterns: ["eslint", "eslint-*", "@eslint/*", "typescript-eslint", "globals"]
       webpack:
         patterns: ["webpack", "webpack-*", "*-webpack-plugin", "ts-loader"]
+      selenium:
+        patterns: ["selenium-webdriver", "@types/selenium-webdriver"]
     ignore:
-      # typescript-eslint doesn't support TypeScript 6.1 and later yet. Remove this once it does.
+      # typescript-eslint doesn't support TypeScript 6.1 and later yet, and ts-loader 10 needs TypeScript 7.
+      # Remove both once typescript-eslint supports it.
       - dependency-name: "typescript"
         versions: [">=6.1.0"]
+      - dependency-name: "ts-loader"
+        versions: [">=10.0.0"]
       # Must match the Node version in .nvmrc.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
