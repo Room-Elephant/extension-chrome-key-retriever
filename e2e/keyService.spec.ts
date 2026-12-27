@@ -70,6 +70,27 @@ for (const { name, before, after } of [
   });
 }
 
+for (const { type, before, shown, typed, after } of [
+  { type: "text", before: '"5"', shown: "5", typed: "6", after: '"6"' },
+  { type: "a number", before: "5", shown: "5", typed: "6", after: "6" },
+  { type: "zero", before: "0", shown: "0", typed: "1", after: "1" },
+  { type: "a boolean", before: "false", shown: "false", typed: "true", after: "true" },
+  { type: "null", before: "null", shown: "null", typed: "text", after: '"text"' },
+  { type: "empty text", before: '""', shown: "", typed: "text", after: '"text"' },
+  { type: "an object", before: '{"a":1}', shown: '{"a":1}', typed: '{"a":2}', after: '{"a":2}' },
+  { type: "a list", before: "[1,2]", shown: "[1,2]", typed: "[3]", after: "[3]" },
+]) {
+  test(`shows a subkey with ${type} and keeps its type when set`, async () => {
+    const { storage, stored } = fakeStorage({ "local:user": `{"sub":${before}}` });
+    const subKeyItem = item(1, Type.LOCAL, "user", "sub");
+
+    expect(await keyService(storage).getItemsValue([subKeyItem])).toEqual([{ id: 1, value: shown }]);
+    await keyService(storage).setItemValue(subKeyItem, typed);
+
+    expect(stored.get("local:user")).toBe(`{"sub":${after}}`);
+  });
+}
+
 test("doesn't overwrite a key when its current value can't be read", async () => {
   const { storage, stored } = fakeStorage({ "local:user": '{"name":"keep"}' });
   storage.getValues = () => Promise.reject(new Error("no access"));

@@ -142,7 +142,7 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }: PageAction
     const textArea = getElement<HTMLTextAreaElement>(`token-${id}`);
     const viewBtn = getElement<HTMLButtonElement>(`viewBtn-${id}`);
 
-    if (value) {
+    if (value !== undefined) {
       copyBtn.classList.remove("display-none");
       textArea.defaultValue = value;
       // Once the user has typed in the text area, it only shows changes made through `value`.

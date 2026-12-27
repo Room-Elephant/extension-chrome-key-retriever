@@ -66,6 +66,23 @@ test("sets storage values", async ({ site, popup }) => {
     .toEqual({ token: "new token", name: "keep" });
 });
 
+test("shows empty and zero values, but not missing ones", async ({ site, popup }) => {
+  await site.evaluate(() => {
+    localStorage.setItem("empty", "");
+    localStorage.setItem("user", '{"count":0}');
+  });
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "empty", alias: "My empty" });
+  await popup.addKey({ storage: "Local storage", key: "user", subKey: "count", alias: "My count" });
+  await popup.addKey({ storage: "Local storage", key: "missing", alias: "My missing" });
+
+  await popup.chooseAction("My empty", "View value");
+  await expect(popup.value("My empty")).toBeVisible();
+  await popup.chooseAction("My count", "View value");
+  await expect(popup.value("My count")).toHaveValue("0");
+  await expect(popup.row("My missing").locator("[id^=viewBtn]")).toBeDisabled();
+});
+
 test("refresh picks up values changed by the page", async ({ site, popup }) => {
   await site.evaluate(() => localStorage.setItem("l", "before"));
   await popup.openOn(site);

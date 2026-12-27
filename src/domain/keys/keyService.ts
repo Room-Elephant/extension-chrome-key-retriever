@@ -1,4 +1,5 @@
 import { PageStorage, StoredItem, Type, ValueItem } from "../types";
+import { getSubKey, setSubKey } from "./subKey";
 
 function keyService(pageStorage: PageStorage) {
   async function getItemsValue(items: StoredItem[]): Promise<ValueItem[]> {
@@ -43,24 +44,6 @@ function keyService(pageStorage: PageStorage) {
     getItemsValue,
     setItemValue,
   };
-}
-
-function getSubKey(value: string | undefined, subKey: string): string | undefined {
-  return parseObject(value)[subKey] as string | undefined;
-}
-
-function setSubKey(value: string | undefined, subKey: string, subKeyValue: string): string {
-  return JSON.stringify(Object.assign(parseObject(value), { [subKey]: subKeyValue }));
-}
-
-/** Values that aren't a JSON object count as an empty one. */
-function parseObject(value: string | undefined): Record<string, unknown> {
-  try {
-    const parsed: unknown = JSON.parse(value ?? "{}");
-    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
 }
 
 export default keyService;
