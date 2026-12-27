@@ -111,7 +111,9 @@ function popup(
   async function readSubKeys() {
     if (!state.form) return;
     const read = ++lastSubKeysRead;
-    const { type, key, domain } = fieldsToEntry(state.form.fields);
+    const { fields } = state.form;
+    if (findErrors(fields, []).domain) return; // It would read a cookie of another domain.
+    const { type, key, domain } = fieldsToEntry(fields);
     const subKeySuggestions = await suggestions.getSubKeys(type, { key, domain });
     // The form can be closed by now, or have another key.
     if (read !== lastSubKeysRead || !state.form) return;

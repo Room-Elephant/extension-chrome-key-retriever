@@ -33,6 +33,7 @@ function newSuggestionInput<T>({ id, listTitle, getLabel, onChoose }: Options<T>
   input.addEventListener("keydown", onKeyDown);
   // Otherwise a click takes the focus from the field, which closes the list before the click arrives.
   list.addEventListener("mousedown", (event) => event.preventDefault());
+  document.addEventListener("scroll", placeList, { capture: true }); // The form scrolls, not the document.
 
   input.role = "combobox";
   input.ariaAutoComplete = "list";
@@ -110,9 +111,15 @@ function newSuggestionInput<T>({ id, listTitle, getLabel, onChoose }: Options<T>
       option.ariaSelected = String(index === active);
     });
     setVisible(list, matches.length > 0);
+    placeList();
     input.setAttribute("aria-expanded", String(matches.length > 0));
     if (matches[active]) input.setAttribute("aria-activedescendant", optionId(active));
     else input.removeAttribute("aria-activedescendant");
+  }
+
+  function placeList() {
+    const { left, bottom, width } = input.getBoundingClientRect();
+    Object.assign(list.style, { left: `${left}px`, top: `${bottom}px`, width: `${width}px` });
   }
 
   function newOption(suggestion: T, index: number) {

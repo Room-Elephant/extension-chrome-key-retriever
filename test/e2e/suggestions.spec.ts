@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import newSuggestions from "../../src/core/suggestions";
+import { StorageType } from "../../src/core/types";
 
 const options = (page: Page) => page.getByRole("option");
 
@@ -265,20 +267,12 @@ test("shows all the keys until the user types, also when there is a key already"
 test("lists the sub-keys of the key, and any other can be typed", async ({ site, popup }) => {
   await site.evaluate(() => {
     localStorage.setItem("user", JSON.stringify({ token: "abc", name: "keep", "": "empty", "a\nb": 1 }));
-    localStorage.setItem("list", '["a","b"]');
-    localStorage.setItem("text", "not json");
   });
   await popup.openOn(site);
   const { page } = popup;
   await page.getByRole("button", { name: "Add entry" }).click();
   await page.locator("label", { hasText: "Local storage" }).click();
   const subKey = page.getByRole("combobox", { name: "Sub-key" });
-
-  for (const key of ["list", "text", "missing"]) {
-    await page.locator("#key").fill(key);
-    await subKey.click();
-    await expect(options(page)).toHaveCount(0);
-  }
 
   await page.locator("#key").fill("user");
   await subKey.click();
@@ -338,4 +332,47 @@ test("a long list of sub-keys fits below the field", async ({ site, popup }) => 
   expect([list.x, list.width]).toEqual([field.x, field.width]);
   await page.locator("#subKey").press("ArrowUp");
   await expect(options(page).last()).toBeInViewport();
+});
+
+for (const { name, value, subKeys } of [
+  { name: "an object", value: '{"b":1,"a":{"c":2}}', subKeys: ["a", "b"] },
+  { name: "a list", value: '["a","b"]', subKeys: [] },
+  { name: "text", value: "not json", subKeys: [] },
+  { name: "null", value: "null", subKeys: [] },
+  { name: "a missing key", value: undefined, subKeys: [] },
+]) {
+  test(`suggests the right sub-keys for ${name}`, async () => {
+    const { getSubKeys } = newSuggestions({
+      getKeys: () => Promise.reject(new Error("not used")),
+      getValues: async () => [value],
+      setValue: () => Promise.reject(new Error("not used")),
+    });
+    expect(await getSubKeys(StorageType.LOCAL, { key: "key" })).toEqual(subKeys);
+  });
+}
+
+test("the list stays below its field when the form scrolls", async ({ context, site, popup }) => {
+  await context.addCookies([{ name: "c", value: "v", domain: "app.example.test", path: "/" }]);
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.setViewportSize({ width: 400, height: 600 });
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await page.locator("label", { hasText: "Cookies" }).click();
+  // The form only scrolls with all of its errors.
+  await page.locator("#domain").fill("not a domain");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(1);
+
+  const scrolled = await page.locator("section").evaluate((section) => {
+    section.scrollTop = section.scrollHeight;
+    return section.scrollTop;
+  });
+  expect(scrolled).toBeGreaterThan(0);
+
+  const distance = async () => {
+    const field = (await page.locator("#key").boundingBox())!;
+    return (await page.locator("#keySuggestions").boundingBox())!.y - field.y - field.height;
+  };
+  await expect.poll(distance).toBeCloseTo(0, 0);
 });

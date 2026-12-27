@@ -36,11 +36,10 @@ body:has(header .dropdown-menu.show) {
   display: none;
 }
 
-/* Fixed, so it can cover the buttons below the form. Without a position, it opens right below its field. */
+/* Fixed, so it can cover the buttons below the form. */
 [role="listbox"] {
   display: block;
   position: fixed;
-  width: calc(100% - 2em);
   max-height: 9em; /* The space below the sub-key. */
   overflow-y: auto;
   cursor: pointer;

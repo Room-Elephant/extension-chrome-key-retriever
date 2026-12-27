@@ -297,6 +297,20 @@ test("ignores the keys of a storage that is no longer chosen", async () => {
   expect(state().form).toMatchObject({ keySuggestions: [{ key: "cookie" }], fields: { key: "key", alias: "alias" } });
 });
 
+test("doesn't suggest the sub-keys of another cookie while the domain is wrong", async () => {
+  const { popup, state, subKeyReads } = startPopup();
+  await expect.poll(() => state()?.screen).toBe("list");
+  const typed = fields({ type: StorageType.COOKIE });
+
+  popup.openForm();
+  popup.changeForm(typed);
+  popup.changeForm({ ...typed, domain: "example..test" });
+  for (const { answer } of subKeyReads) answer(["token"]);
+  await new Promise((resolve) => setTimeout(resolve));
+
+  expect(state().form?.subKeySuggestions).toEqual([]);
+});
+
 test("choosing a key replaces the domain too, and nothing else", async () => {
   const { popup, state } = startPopup();
   await expect.poll(() => state()?.screen).toBe("list");
