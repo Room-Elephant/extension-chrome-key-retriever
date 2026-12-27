@@ -118,6 +118,9 @@ test("filters the keys of the website and fills the form with the chosen one", a
   await expect(async () => {
     expect(await (await popup.find("#subKeySuggestions")).getText()).toBe("token");
   }).toPass({ timeout: 5_000 });
+  const field = await (await popup.find("#subKey")).getRect();
+  const list = await (await popup.find("#subKeySuggestions")).getRect();
+  expect(list.y).toBeCloseTo(field.y + field.height, 0);
   await popup.click("#subKeySuggestions > li");
   await popup.fill("#alias", "Token");
   await popup.click("#saveEntryBtn");

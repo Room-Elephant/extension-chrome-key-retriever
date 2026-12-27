@@ -36,22 +36,14 @@ body:has(header .dropdown-menu.show) {
   display: none;
 }
 
-/* Only as tall as the space it opens in, otherwise the form has to scroll. */
+/* Fixed, so it can cover the buttons below the form. Without a position, it opens right below its field. */
 [role="listbox"] {
   display: block;
-  width: 100%;
-  max-height: 9em;
+  position: fixed;
+  width: calc(100% - 2em);
+  max-height: 9em; /* The space below the sub-key. */
   overflow-y: auto;
   cursor: pointer;
-}
-
-#keySuggestions {
-  top: 100%;
-}
-
-/* There is more space above this field than below it. */
-#subKeySuggestions {
-  bottom: 100%;
 }
 
 /* Names can differ only in their spaces. */

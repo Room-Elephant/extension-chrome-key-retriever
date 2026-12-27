@@ -313,7 +313,7 @@ test("lists the sub-keys of the cookie with the chosen domain", async ({ context
   await expect(options(page)).toHaveText(["parent"]);
 });
 
-test("a long list of sub-keys fits above the field", async ({ site, popup }) => {
+test("a long list of sub-keys fits below the field", async ({ site, popup }) => {
   await site.evaluate(() => {
     const names = Array.from({ length: 50 }, (_, index) => [`name ${index + 10}`, index]);
     sessionStorage.setItem("user", JSON.stringify(Object.fromEntries(names)));
@@ -332,6 +332,10 @@ test("a long list of sub-keys fits above the field", async ({ site, popup }) => 
   await expect(options(page)).toHaveCount(50);
   expect(await height()).toEqual(closed);
   await expect(page.locator("#subKeySuggestions")).toBeInViewport({ ratio: 1 });
+  const field = (await page.locator("#subKey").boundingBox())!;
+  const list = (await page.locator("#subKeySuggestions").boundingBox())!;
+  expect(list.y).toBeCloseTo(field.y + field.height, 0);
+  expect([list.x, list.width]).toEqual([field.x, field.width]);
   await page.locator("#subKey").press("ArrowUp");
   await expect(options(page).last()).toBeInViewport();
 });
