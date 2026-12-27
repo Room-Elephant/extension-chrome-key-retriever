@@ -1,4 +1,4 @@
-import { KeyStore, StoredItem } from "../../domain/types";
+import { KeyStore, StoredItem } from "../core/types";
 
 async function getItems(): Promise<StoredItem[]> {
   try {
@@ -21,6 +21,6 @@ function onChange(listener: (items: StoredItem[]) => void) {
   });
 }
 
-const appStore: KeyStore = { getItems, saveItems, onChange };
+const keyStore: KeyStore = { getItems, saveItems, onChange };
 
-export default appStore;
+export default keyStore;

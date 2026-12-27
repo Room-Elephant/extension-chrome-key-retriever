@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import type { KeyService } from "../src/domain/keys/keyService";
-import newPopup, { type PopupState } from "../src/domain/popup/popup";
-import { type StoredItem, Type, type ValueItem } from "../src/domain/types";
+import type { KeyService } from "../src/core/keyService";
+import newPopup, { type PopupState } from "../src/core/popup";
+import { type StoredItem, Type, type ValueItem } from "../src/core/types";
 
 const item = (id: number): StoredItem => ({ id, type: Type.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
 

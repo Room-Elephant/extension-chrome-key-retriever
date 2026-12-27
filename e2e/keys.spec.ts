@@ -115,6 +115,28 @@ test("keeps keys after reopening, until they are deleted", async ({ site, popup 
   await expect(popup.page.locator("#emptyPage")).toBeVisible();
 });
 
+test("still works with keys saved by version 1.0.1", async ({ context, site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("user", '{"token":"abc"}'));
+  await context.addCookies([{ name: "c", value: "old", domain: ".example.test", path: "/" }]);
+  await popup.openOn(site);
+  await popup.page.evaluate(() =>
+    chrome.storage.local.set({
+      storeItems: [
+        { alias: "My subkey", id: 1, key: "user", subKey: "token", type: "local" },
+        { alias: "My cookie", id: 2, key: "c", type: "cookie" },
+      ],
+    }),
+  );
+  await popup.openOn(site);
+
+  await expect(popup.value("My subkey")).toHaveValue("abc");
+  await expect(popup.value("My cookie")).toHaveValue("old");
+  await popup.setValue("My cookie", "new");
+  await expect
+    .poll(async () => (await context.cookies()).map(({ domain, value }) => ({ domain, value })))
+    .toEqual([{ domain: ".example.test", value: "new" }]);
+});
+
 test("saves keys on pages the extension can't access", async ({ context, popup }) => {
   const restrictedPage = await context.newPage();
   await restrictedPage.goto("chrome://version");

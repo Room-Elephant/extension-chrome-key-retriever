@@ -1,4 +1,4 @@
-import { PageKey } from "../../domain/types";
+import { PageKey } from "../core/types";
 
 async function getCookies(tab: chrome.tabs.Tab, keys: PageKey[]): Promise<(string | undefined)[]> {
   const cookies = await getPageCookies(tab);

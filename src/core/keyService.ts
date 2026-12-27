@@ -1,4 +1,4 @@
-import { PageStorage, SaveResult, StoredItem, Type, ValueItem } from "../types";
+import { PageStorage, SaveResult, StoredItem, Type, ValueItem } from "./types";
 import { getSubKey, setSubKey } from "./subKey";
 
 function keyService(pageStorage: PageStorage) {

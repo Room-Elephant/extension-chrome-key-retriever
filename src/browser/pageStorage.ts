@@ -1,10 +1,10 @@
-import { PageKey, PageStorage, Type } from "../../domain/types";
+import { PageKey, PageStorage, Type } from "../core/types";
 import { getCookies, setCookie } from "./cookie";
 import { getActiveTab } from "./tab";
 import { getWebStorageValues, setWebStorageValue } from "./webStorage";
 
 /** Gives access to the storage of the tab that is active when this is called. */
-function browserFacade(): PageStorage {
+function newPageStorage(): PageStorage {
   const activeTab = getActiveTab();
 
   async function getValues(type: Type, keys: PageKey[]) {
@@ -37,4 +37,4 @@ function browserFacade(): PageStorage {
   };
 }
 
-export default browserFacade;
+export default newPageStorage;

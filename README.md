@@ -87,6 +87,17 @@ Empty page image by brgfx and you can find it at <a  href="https://www.freepik.c
 
 <br/>
 
+# 🏗️ Code structure
+
+- `src/core`: the rules, and the state and actions of the popup. It doesn't know about the browser or the page, so it can be tested without them.
+- `src/browser`: reads and writes the open page's storage and cookies, and keeps the user's keys.
+- `src/ui`: draws the state and passes on what the user does.
+- `src/popup.ts`: connects the three.
+
+`npm run lint` fails when a folder uses something it shouldn't.
+
+<br/>
+
 # 🧪 Browser tests
 
 The tests install the Chrome build in Chromium and use the popup on a test page. Chromium only needs to be installed once.

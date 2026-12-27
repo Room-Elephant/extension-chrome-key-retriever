@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import keyService from "../src/domain/keys/keyService";
-import { type PageStorage, type StoredItem, Type } from "../src/domain/types";
+import keyService from "../src/core/keyService";
+import { type PageStorage, type StoredItem, Type } from "../src/core/types";
 
 function fakeStorage(values: Record<string, string>) {
   const stored = new Map(Object.entries(values));
