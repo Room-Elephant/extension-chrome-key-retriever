@@ -20,6 +20,7 @@ function newHostFacade(): HostStorage {
   }
 
   return {
+    getKeys: async (type) => storages[type].getKeys(await getTab()),
     getValues: async (type, keys) => storages[type].getValues(await getTab(), keys),
     setValue: async (type, key, value) => storages[type].setValue(await getTab(), key, value),
   };

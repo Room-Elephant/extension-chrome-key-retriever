@@ -1,0 +1,37 @@
+import { HostKey, HostStorage, StorageType } from "./types";
+
+/** The keys that the host has now, to choose from instead of typing one. */
+function keySuggestions(hostStorage: HostStorage) {
+  /** Returns none when the host can't be read, because a key can always be typed. */
+  async function get(type: StorageType): Promise<HostKey[]> {
+    try {
+      return toSuggestions(await hostStorage.getKeys(type));
+    } catch (e) {
+      console.log(`🐶 ~ could not list the ${type} keys:`, e);
+      return [];
+    }
+  }
+
+  return { get };
+}
+
+/** Only keeps the domain when it's needed to tell keys apart, because an entry with a domain doesn't work elsewhere. */
+function toSuggestions(hostKeys: HostKey[]): HostKey[] {
+  const domainsByKey = new Map<string, Set<string | undefined>>();
+  for (const { key, domain } of hostKeys) {
+    if (!key) continue; // An entry can't have an empty key.
+    domainsByKey.set(key, (domainsByKey.get(key) ?? new Set()).add(domain));
+  }
+  return [...domainsByKey]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([key, domains]) => (domains.size > 1 ? [...domains].map((domain) => ({ key, domain })) : [{ key }]));
+}
+
+function filterSuggestions(suggestions: HostKey[], text: string): HostKey[] {
+  const searched = text.trim().toLowerCase();
+  return suggestions.filter(({ key }) => key.toLowerCase().includes(searched));
+}
+
+export default keySuggestions;
+export { filterSuggestions };
+export type KeySuggestions = ReturnType<typeof keySuggestions>;

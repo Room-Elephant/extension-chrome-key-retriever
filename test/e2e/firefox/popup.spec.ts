@@ -99,6 +99,26 @@ test("refreshes and copies a value", async ({ site, popup }) => {
   await popup.find("[id^=copyBtn][title=Copied]");
 });
 
+test("filters the keys of the website and fills the form with the chosen one", async ({ site, popup }) => {
+  await site.run((driver) =>
+    driver.executeScript(() => {
+      sessionStorage.setItem("theme", "dark");
+      sessionStorage.setItem("authToken", "abc");
+    }),
+  );
+  await popup.click("#addEntryBtn");
+  await popup.fill("#key", "auth");
+  await expect(async () => {
+    expect(await (await popup.find("#keySuggestions")).getText()).toBe("authToken");
+  }).toPass({ timeout: 5_000 });
+
+  await popup.click("#keySuggestions > li");
+  await popup.fill("#alias", "Token");
+  await popup.click("#saveEntryBtn");
+
+  expect(await popup.view("Token")).toBe("abc");
+});
+
 test("exports the entries and imports them again", async ({ site, popup, downloads, firefox }) => {
   await site.run((driver) => driver.executeScript(() => localStorage.setItem("l", "value")));
   await popup.addEntry({ storage: "localStorage", key: "l", alias: "Local" });

@@ -1,7 +1,18 @@
 import { HostKey } from "../core/types";
-import { readInHost, type WebStorage, writeInHost } from "./injected/webStorageScripts";
+import { listKeysInHost, readInHost, type WebStorage, writeInHost } from "./injected/webStorageScripts";
 
 function webStorage(storage: WebStorage) {
+  async function getKeys(tab: chrome.tabs.Tab): Promise<HostKey[]> {
+    const [{ result }] = await chrome.scripting.executeScript({
+      target: tabToTarget(tab),
+      args: [storage],
+      func: listKeysInHost,
+    });
+    if (!result) throw new Error(`The page doesn't allow reading its ${storage}`);
+
+    return result.map((key) => ({ key }));
+  }
+
   async function getValues(tab: chrome.tabs.Tab, keys: HostKey[]): Promise<(string | undefined)[]> {
     const [{ result }] = await chrome.scripting.executeScript({
       target: tabToTarget(tab),
@@ -22,7 +33,7 @@ function webStorage(storage: WebStorage) {
     if (!result) throw new Error(`The page doesn't allow changing its ${storage}`);
   }
 
-  return { getValues, setValue };
+  return { getKeys, getValues, setValue };
 }
 
 function tabToTarget(tab: chrome.tabs.Tab): chrome.scripting.InjectionTarget {

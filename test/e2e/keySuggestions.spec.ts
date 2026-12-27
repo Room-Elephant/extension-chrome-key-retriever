@@ -1,0 +1,118 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+const options = (page: Page) => page.getByRole("option");
+
+test("lists the keys of the chosen storage and filters them while typing", async ({ site, popup }) => {
+  await site.evaluate(() => {
+    sessionStorage.setItem("session", "");
+    for (const key of ["theme", "authToken", "length", "AUTH_refresh"]) localStorage.setItem(key, `${key} value`);
+  });
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await expect(options(page)).toHaveCount(0);
+
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveText(["session"]);
+
+  await page.locator("label", { hasText: "Local storage" }).click();
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(4);
+  await page.locator("#key").pressSequentially("auth");
+  await expect(options(page)).toHaveCount(2);
+
+  await options(page).filter({ hasText: "authToken" }).click();
+  await expect(options(page)).toHaveCount(0);
+  await expect(page.locator("#key")).toHaveValue("authToken");
+  await expect(page.locator("#alias")).toHaveValue("");
+
+  await page.locator("#alias").fill("My token");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.value("My token")).toHaveValue("authToken value");
+});
+
+test("a key that doesn't exist yet can be typed and saved", async ({ site, popup }) => {
+  await site.evaluate(() => sessionStorage.setItem("auth", "other"));
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+
+  await page.locator("#key").pressSequentially("aut");
+  await expect(options(page)).toHaveText(["auth"]);
+  // Doesn't choose the suggestion, because it isn't selected.
+  await page.locator("#key").press("Enter");
+  await expect(page.locator("#key")).toHaveValue("aut");
+  await page.locator("#key").pressSequentially("o");
+  await expect(options(page)).toHaveCount(0);
+  await page.locator("#alias").fill("New");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await popup.setValue("New", "created");
+  await expect.poll(() => site.evaluate(() => sessionStorage.getItem("auto"))).toBe("created");
+});
+
+test("a key can be chosen with the keyboard", async ({ site, popup }) => {
+  await site.evaluate(() => ["a", "b", "c"].forEach((key) => sessionStorage.setItem(key, "")));
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  const key = page.getByRole("combobox", { name: "Key" });
+  await key.focus();
+  await expect(options(page)).toHaveText(["a", "b", "c"]);
+
+  await key.press("Escape");
+  await expect(key).toHaveAttribute("aria-expanded", "false");
+  await key.press("ArrowDown");
+  await key.press("ArrowDown");
+  await expect(page.getByRole("option", { selected: true })).toHaveText("b");
+  await expect(key).toHaveAttribute("aria-activedescendant", "keySuggestion-1");
+  await key.press("Enter");
+
+  await expect(key).toHaveValue("b");
+  await expect(key).toBeFocused();
+  await expect(options(page)).toHaveCount(0);
+});
+
+test("only fills the domain of cookies that share a name", async ({ context, site, popup }) => {
+  const cookie = { value: "v", path: "/", httpOnly: true };
+  await context.addCookies([
+    { ...cookie, name: "single", domain: ".example.test" },
+    { ...cookie, name: "shared", domain: "app.example.test" },
+    { ...cookie, name: "shared", domain: ".example.test" },
+    { ...cookie, name: "elsewhere", domain: "other.test" },
+  ]);
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await page.locator("label", { hasText: "Cookies" }).click();
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(3);
+
+  await page.getByRole("option", { name: "shared example.test", exact: true }).click();
+  await expect(page.locator("#domain")).toHaveValue("example.test");
+
+  await page.locator("#key").fill("sin");
+  await options(page).click();
+  await expect(page.locator("#key")).toHaveValue("single");
+  await expect(page.locator("#domain")).toHaveValue("");
+});
+
+test("a long list doesn't make the popup taller, and its last key can be reached", async ({ site, popup }) => {
+  await site.evaluate(() => {
+    for (let i = 10; i < 60; i++) sessionStorage.setItem(`key ${i}`, "");
+  });
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  const height = () =>
+    page.evaluate(() => [document.body.offsetHeight, document.querySelector("section")!.scrollHeight]);
+  const closed = await height();
+
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(50);
+  expect(await height()).toEqual(closed);
+  await page.setViewportSize({ width: 400, height: closed[0] });
+  await page.locator("#key").press("ArrowUp");
+  await expect(options(page).last()).toBeInViewport();
+});

@@ -36,6 +36,16 @@ body:has(header .dropdown-menu.show) {
   display: none;
 }
 
+/* Only as tall as the fields below it, otherwise the form has to scroll. */
+#keySuggestions {
+  display: block;
+  top: 100%;
+  width: 100%;
+  max-height: 9em;
+  overflow-y: auto;
+  cursor: pointer;
+}
+
 body:has(.import-page) {
   overflow: auto;
 }

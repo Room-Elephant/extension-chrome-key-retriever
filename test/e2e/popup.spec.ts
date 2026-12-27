@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { EMPTY_FIELDS, type EntryFields } from "../../src/core/entryForm";
 import type { EntryValue, EntryValues } from "../../src/core/entryValues";
 import newPopup, { type PopupState } from "../../src/core/popup";
-import { type Entry, StorageType } from "../../src/core/types";
+import { type Entry, type HostKey, StorageType } from "../../src/core/types";
 
 const entry = (id: number): Entry => ({ id, type: StorageType.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
 
@@ -23,13 +23,17 @@ function startPopup(...entries: Entry[]) {
     get: () => new Promise((resolve) => reads.push(resolve)),
     set: async () => "saved",
   };
+  const suggestionReads: { type: StorageType; answer: (keys: HostKey[]) => void }[] = [];
+  const keySuggestions = {
+    get: (type: StorageType) => new Promise<HostKey[]>((answer) => suggestionReads.push({ type, answer })),
+  };
   const saved: Entry[][] = [];
   const entryStore = {
     getAll: async () => entries,
     save: async (entries: Entry[]) => void saved.push(entries),
     onChange: (listener: typeof changedElsewhere) => (changedElsewhere = listener),
   };
-  const popup = newPopup(entryStore, entryValues, (state) => states.push(state));
+  const popup = newPopup(entryStore, entryValues, keySuggestions, (state) => states.push(state));
   void popup.load();
 
   return {
@@ -39,6 +43,7 @@ function startPopup(...entries: Entry[]) {
     saved,
     states,
     reads,
+    suggestionReads,
     state: () => states[states.length - 1],
     changeElsewhere: (entries: Entry[]) => changedElsewhere(entries),
   };
@@ -221,4 +226,32 @@ test("keeps an entry open when its value no longer exists, and says when values 
     unreadable: true,
     rows: [{ mode: "viewing", value: undefined }, { value: undefined }],
   });
+});
+
+test("ignores the keys of a storage that is no longer chosen", async () => {
+  const { popup, state, suggestionReads } = startPopup();
+  await expect.poll(() => state()?.screen).toBe("list");
+
+  popup.openForm();
+  popup.changeForm(fields({ type: StorageType.COOKIE }));
+  expect(suggestionReads.map(({ type }) => type)).toEqual([StorageType.SESSION, StorageType.COOKIE]);
+  suggestionReads[1].answer([{ key: "cookie" }]);
+  await expect.poll(() => state().form?.suggestions).toEqual([{ key: "cookie" }]);
+  suggestionReads[0].answer([{ key: "session" }]);
+  await new Promise((resolve) => setTimeout(resolve));
+
+  expect(state().form).toMatchObject({ suggestions: [{ key: "cookie" }], fields: { key: "key", alias: "alias" } });
+});
+
+test("choosing a key replaces the domain too, and nothing else", async () => {
+  const { popup, state } = startPopup();
+  await expect.poll(() => state()?.screen).toBe("list");
+  const typed = fields({ type: StorageType.COOKIE, subKey: "sub-key" });
+
+  popup.openForm();
+  popup.changeForm(typed);
+  popup.chooseKey({ key: "a", domain: "example.test" });
+  expect(state().form?.fields).toEqual({ ...typed, key: "a", domain: "example.test" });
+  popup.chooseKey({ key: "b" });
+  expect(state().form?.fields).toEqual({ ...typed, key: "b", domain: "" });
 });

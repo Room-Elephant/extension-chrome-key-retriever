@@ -1,5 +1,10 @@
 import { HostKey } from "../core/types";
 
+async function getKeys(tab: chrome.tabs.Tab): Promise<HostKey[]> {
+  const hostCookies = await getHostCookies(tab);
+  return hostCookies.map((cookie) => ({ key: cookie.name, domain: getDomain(cookie) }));
+}
+
 async function getValues(tab: chrome.tabs.Tab, keys: HostKey[]): Promise<(string | undefined)[]> {
   const hostCookies = await getHostCookies(tab);
   return keys.map((key) => findCookie(hostCookies, key)?.value);
@@ -22,8 +27,11 @@ async function getHostCookies(tab: chrome.tabs.Tab) {
 }
 
 function findCookie(cookies: chrome.cookies.Cookie[], { key, domain }: HostKey) {
-  // Cookies shared with subdomains have a dot before the domain.
-  return cookies.find((cookie) => cookie.name === key && (!domain || cookie.domain.replace(/^\./, "") === domain));
+  return cookies.find((cookie) => cookie.name === key && (!domain || getDomain(cookie) === domain));
+}
+
+function getDomain({ domain }: chrome.cookies.Cookie) {
+  return domain.replace(/^\./, ""); // Cookies shared with subdomains have a dot before the domain.
 }
 
 function cookieToDetails({ hostOnly, session: _session, domain, ...details }: chrome.cookies.Cookie) {
@@ -41,6 +49,6 @@ function tabToUrl(tab: chrome.tabs.Tab) {
   return new URL(tab.url ?? "");
 }
 
-const cookies = { getValues, setValue };
+const cookies = { getKeys, getValues, setValue };
 
 export default cookies;

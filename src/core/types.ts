@@ -20,8 +20,10 @@ export interface Entry extends HostKey {
 
 export type NewEntry = Omit<Entry, "id">;
 
-/** Reads and writes the raw values of the host. Both methods reject when that isn't possible. */
+/** Reads and writes the raw values of the host. All methods reject when that isn't possible. */
 export interface HostStorage {
+  /** Cookies with the same name are all in it, each with its domain. */
+  getKeys(type: StorageType): Promise<HostKey[]>;
   /** Returns the values in the order of the keys, `undefined` for keys that don't exist. */
   getValues(type: StorageType, keys: HostKey[]): Promise<(string | undefined)[]>;
   setValue(type: StorageType, key: HostKey, value: string): Promise<void>;
