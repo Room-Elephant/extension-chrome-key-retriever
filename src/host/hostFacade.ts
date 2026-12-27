@@ -1,34 +1,16 @@
-import { HostKey, HostStorage, Type } from "../core/types";
-import { getCookies, setCookie } from "./cookies";
-import { getWebStorageValues, setWebStorageValue } from "./webStorage";
+import { HostStorage, StorageType } from "../core/types";
+import cookies from "./cookies";
+import webStorage from "./webStorage";
+
+const storages = {
+  [StorageType.LOCAL]: webStorage("localStorage"),
+  [StorageType.SESSION]: webStorage("sessionStorage"),
+  [StorageType.COOKIE]: cookies,
+};
 
 /** The way in to the storage of the host: the website in the tab that is active when this is called. */
 function newHostFacade(): HostStorage {
   const activeTabs = chrome.tabs.query({ active: true, currentWindow: true });
-
-  async function getValues(type: Type, keys: HostKey[]) {
-    const tab = await getTab();
-    switch (type) {
-      case Type.LOCAL:
-        return getWebStorageValues(tab, "localStorage", keys);
-      case Type.SESSION:
-        return getWebStorageValues(tab, "sessionStorage", keys);
-      case Type.COOKIE:
-        return getCookies(tab, keys);
-    }
-  }
-
-  async function setValue(type: Type, key: HostKey, value: string) {
-    const tab = await getTab();
-    switch (type) {
-      case Type.LOCAL:
-        return setWebStorageValue(tab, "localStorage", key, value);
-      case Type.SESSION:
-        return setWebStorageValue(tab, "sessionStorage", key, value);
-      case Type.COOKIE:
-        return setCookie(tab, key, value);
-    }
-  }
 
   /** The website can move to another address while the popup is open, so get the tab again each time. */
   async function getTab() {
@@ -38,8 +20,8 @@ function newHostFacade(): HostStorage {
   }
 
   return {
-    getValues,
-    setValue,
+    getValues: async (type, keys) => storages[type].getValues(await getTab(), keys),
+    setValue: async (type, key, value) => storages[type].setValue(await getTab(), key, value),
   };
 }
 

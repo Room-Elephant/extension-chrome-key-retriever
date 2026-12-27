@@ -1,7 +1,7 @@
 import { getElement, setVisible } from "./dom";
 import { parseCookieDomain } from "../core/cookieDomain";
 import { Popup, PopupState } from "../core/popup";
-import { NewKey, Type } from "../core/types";
+import { NewKey, StorageType } from "../core/types";
 import newKeyRow, { KeyRow } from "./keyRow";
 
 /** Shows the state of the popup and passes on what the user does. It keeps no state of its own. */
@@ -59,9 +59,9 @@ function popupView(popup: Popup) {
   /** Also marks the fields that aren't right. */
   function readForm(): NewKey {
     const field = (name: string) => new FormData(form).get(name) as string;
-    const type = field("storage") as Type;
+    const type = field("storage") as StorageType;
     const alias = field("alias").trim();
-    const typedDomain = type === Type.COOKIE ? field("domain").trim() : "";
+    const typedDomain = type === StorageType.COOKIE ? field("domain").trim() : "";
     const domain = parseCookieDomain(typedDomain);
 
     getElement<HTMLInputElement>("domain").setCustomValidity(typedDomain && !domain ? "Not a domain" : "");
