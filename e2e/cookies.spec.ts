@@ -18,7 +18,7 @@ for (const { type, domain } of [
     await context.addCookies([{ name: "c", value: "old", domain, path: "/", expires: EXPIRES }]);
     await popup.openOn(site);
     await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
-    await expect(popup.value("My cookie")).toHaveText("old");
+    await expect(popup.value("My cookie")).toHaveValue("old");
 
     await popup.setValue("My cookie", "new");
 
@@ -49,7 +49,7 @@ test("setting a cookie subkey keeps the other subkeys and the cookie's settings"
   await context.addCookies([{ ...cookie, value: '{"token":"old","name":"keep"}' }]);
   await popup.openOn(site);
   await popup.addKey({ storage: "Cookies", key: "user", subKey: "token", alias: "My cookie" });
-  await expect(popup.value("My cookie")).toHaveText("old");
+  await expect(popup.value("My cookie")).toHaveValue("old");
 
   await popup.setValue("My cookie", "new");
 
