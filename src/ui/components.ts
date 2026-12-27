@@ -61,6 +61,7 @@ function newDropdown(...groups: HTMLButtonElement[][]) {
   const toggle = newButton({
     classNames: "px-2",
     icon: { classNames: "fa-solid fa-ellipsis-vertical fa-width-auto", color: "dark-gray" },
+    title: "More options",
   });
   toggle.dataset.bsToggle = "dropdown";
   toggle.dataset.bsPopperConfig = JSON.stringify(MENU_POSITION);
