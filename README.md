@@ -94,3 +94,16 @@ npm ci
 npx playwright install chromium
 npm run test:e2e
 ```
+
+<br/>
+
+# 📦 Releasing
+
+Push a tag with the new version, and GitHub builds the extension and publishes the release with the Chrome and Firefox ZIPs:
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The version comes from the tag, so nothing needs to change in the code. A tag like `v1.2.3-beta` publishes a pre-release. Upload the ZIPs to the stores by hand.
