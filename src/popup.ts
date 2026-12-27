@@ -23,8 +23,9 @@ async function onStoreUpdate(items: StoredItem[]) {
     return;
   }
   page.renderPresentationList(items);
-  page.renderValueElements({ itemValues: await keys.getItemsValue(items) });
+  // Reading the values can take a while. Don't change the page after it, the user may have opened the form.
   page.show(page.PAGES.LIST);
+  page.renderValueElements({ itemValues: await keys.getItemsValue(items) });
 }
 
 function onSaveItem(formData: NewStoredItem) {

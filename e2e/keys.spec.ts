@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 test("shows the empty state and validates the form", async ({ site, popup }) => {
@@ -110,3 +111,48 @@ test("saves keys on pages the extension can't access", async ({ context, popup }
   await expect(popup.row("My local").getByRole("button", { name: "Apply" })).toBeHidden();
   await expect(popup.value("My local")).toHaveText("");
 });
+
+test("can't add a key until the saved keys are loaded", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await holdBack(popup.page, "saved keys");
+  await popup.page.reload();
+  await expect(popup.page.getByRole("button", { name: "Add key" })).toBeHidden();
+
+  await letThrough(popup.page);
+  await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
+});
+
+test("keeps the form open when the values finish loading", async ({ site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("l", "local value"));
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
+
+  await holdBack(popup.page, "values");
+  await popup.openOn(site);
+  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await expect(popup.value("My local")).toHaveValue("");
+
+  await letThrough(popup.page);
+  await expect(popup.value("My local")).toHaveValue("local value");
+  await expect(popup.page.locator("#addKeyForm")).toBeVisible();
+});
+
+/** Makes the popup wait for `letThrough` before it gets the saved keys or their values, from its next load on. */
+async function holdBack(page: Page, what: "saved keys" | "values") {
+  await page.addInitScript((what) => {
+    const released = new Promise((resolve) => addEventListener("let-through", resolve, { once: true }));
+    const hold = (target: object, name: string) => {
+      const original = Reflect.get(target, name);
+      Reflect.set(target, name, async (...args: unknown[]) => {
+        await released;
+        return Reflect.apply(original, target, args);
+      });
+    };
+    if (what === "saved keys") hold(chrome.storage.local, "get");
+    else hold(chrome.scripting, "executeScript");
+  }, what);
+}
+
+async function letThrough(page: Page) {
+  await page.evaluate(() => dispatchEvent(new Event("let-through")));
+}
