@@ -173,6 +173,7 @@ function popup(
   }
 
   async function refresh() {
+    void readSuggestions();
     const read = ++lastRead;
     const values = await entryValues.get(getEntries());
     if (read !== lastRead) return; // A newer read has started, these values can be old.

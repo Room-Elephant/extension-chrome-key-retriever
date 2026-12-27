@@ -50,26 +50,46 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === "ArrowDown") move(1);
-    else if (event.key === "ArrowUp") move(-1);
-    else if (event.key === "Enter" && matches[active]) choose(matches[active]);
-    else if (event.key === "Escape" && matches.length) close();
-    else return;
-    event.preventDefault();
+    const isModified = event.shiftKey || event.ctrlKey || event.altKey || event.metaKey;
+    if (event.isComposing || isModified) return;
+    if (handleKey(event.key)) event.preventDefault();
   }
 
-  function move(step: 1 | -1) {
+  /** Returns whether the key was for the list, and not for the text. */
+  function handleKey(key: string): boolean {
+    if (key === "ArrowDown") return move(1);
+    if (key === "ArrowUp") return move(-1);
+    if (key === "Enter" && matches[active]) {
+      choose(matches[active]);
+      return true;
+    }
+    if (key === "Escape" && matches.length) {
+      close();
+      return true;
+    }
+    return false;
+  }
+
+  function move(step: 1 | -1): boolean {
     if (!matches.length) open();
-    if (!matches.length) return;
+    if (!matches.length) return false;
     if (active < 0 && step < 0) active = 0; // So that going up starts at the end.
     active = (active + step + matches.length) % matches.length;
     draw();
     list.children[active].scrollIntoView({ block: "nearest" });
+    return true;
   }
 
   function draw() {
-    matches = isOpen ? filterSuggestions(suggestions, input.value) : [];
-    list.replaceChildren(...matches.map((suggestion, index) => newOption(suggestion, index)));
+    const newMatches = isOpen ? filterSuggestions(suggestions, input.value) : [];
+    // A click is lost when its option is replaced before the mouse button is released.
+    if (!haveSameKeys(matches, newMatches)) list.replaceChildren(...newMatches.map((match, i) => newOption(match, i)));
+    matches = newMatches;
+
+    [...list.children].forEach((option, index) => {
+      option.classList.toggle("active", index === active);
+      option.ariaSelected = String(index === active);
+    });
     setVisible(list, matches.length > 0);
     input.setAttribute("aria-expanded", String(matches.length > 0));
     if (matches[active]) input.setAttribute("aria-activedescendant", optionId(active));
@@ -80,9 +100,7 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
     const option = document.createElement("li");
     option.id = optionId(index);
     option.role = "option";
-    option.ariaSelected = String(index === active);
     option.classList.add("dropdown-item", "text-wrap", "text-break");
-    option.classList.toggle("active", index === active);
     option.append(newText("", suggestion.key));
     if (suggestion.domain) option.append(" ", newText("small fw-lighter", suggestion.domain));
     option.addEventListener("click", () => choose(suggestion));
@@ -90,6 +108,10 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   return { input, render, close };
+}
+
+function haveSameKeys(a: HostKey[], b: HostKey[]) {
+  return a.length === b.length && a.every(({ key, domain }, i) => key === b[i].key && domain === b[i].domain);
 }
 
 function newList() {

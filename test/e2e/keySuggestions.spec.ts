@@ -140,3 +140,56 @@ test("doesn't suggest keys with a line break, because a text field removes it", 
   await popup.page.locator("#key").click();
   await expect(options(popup.page)).toHaveText(["ab c"]);
 });
+
+test("a click on a key still chooses it when the popup is drawn again meanwhile", async ({ site, popup }) => {
+  await site.evaluate(() => sessionStorage.setItem("user", ""));
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await page.locator("#key").click();
+
+  await options(page).hover();
+  await page.mouse.down();
+  await page.locator("#alias").dispatchEvent("input");
+  await page.mouse.up();
+
+  await expect(page.locator("#key")).toHaveValue("user");
+});
+
+test("only takes the keys of the keyboard that it uses", async ({ site, popup }) => {
+  await site.evaluate(() => sessionStorage.setItem("user", ""));
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  const isTaken = (init: { key: string; shiftKey?: boolean; isComposing?: boolean }) =>
+    page
+      .locator("#key")
+      .evaluate(
+        (input, init) => !input.dispatchEvent(new KeyboardEvent("keydown", { cancelable: true, ...init })),
+        init,
+      );
+
+  await page.locator("#key").fill("other");
+  for (const key of ["ArrowUp", "ArrowDown", "Enter", "Escape"]) expect(await isTaken({ key }), key).toBe(false);
+
+  await page.locator("#key").fill("us");
+  await expect(options(page)).toHaveCount(1);
+  expect(await isTaken({ key: "ArrowUp", shiftKey: true })).toBe(false);
+  expect(await isTaken({ key: "ArrowDown", isComposing: true })).toBe(false);
+  expect(await isTaken({ key: "ArrowDown" })).toBe(true);
+  expect(await isTaken({ key: "Enter", isComposing: true })).toBe(false);
+  expect(await isTaken({ key: "Enter" })).toBe(true);
+  await expect(page.locator("#key")).toHaveValue("user");
+});
+
+test("refreshing also reads the keys again", async ({ site, popup }) => {
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await site.evaluate(() => sessionStorage.setItem("new", ""));
+
+  await page.locator("#refreshBtn").click();
+  await page.locator("#key").click();
+
+  await expect(options(page)).toHaveText(["new"]);
+});
