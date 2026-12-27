@@ -34,8 +34,13 @@ const ERRORS = {
 function newKeyRow(id: number, popup: Popup) {
   let shown: Row | undefined;
 
-  const copyButton = newButton({ id: `copyBtn-${id}`, ...COPY, onClick: copyValue });
-  const viewButton = newButton({ id: `viewBtn-${id}`, ...VIEW, onClick: () => popup.toggleValue(id) });
+  const copyButton = newButton({ id: `copyBtn-${id}`, classNames: "px-2", ...COPY, onClick: copyValue });
+  const viewButton = newButton({
+    id: `viewBtn-${id}`,
+    classNames: "px-2",
+    ...VIEW,
+    onClick: () => popup.toggleValue(id),
+  });
   const setButton = newButton({
     id: `setBtn-${id}`,
     icon: { classNames: "fa-solid fa-wand-magic-sparkles fa-lg me-2", color: "dark-gray" },
