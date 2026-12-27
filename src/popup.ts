@@ -5,7 +5,7 @@ import newPopup from "./domain/popup/popup";
 import popupView from "./view/popupView";
 
 document.addEventListener("DOMContentLoaded", () => {
-  const popup = newPopup(appStore(), keyService(browserFacade()), (state) => view.render(state));
+  const popup = newPopup(appStore, keyService(browserFacade()), (state) => view.render(state));
   const view = popupView(popup);
   void popup.load();
 });

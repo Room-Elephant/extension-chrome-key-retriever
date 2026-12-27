@@ -45,7 +45,7 @@ function newContainer(classNames: string, ...children: (Node | string)[]) {
 /** A menu behind a "more" button. Each group of options is separated by a line. */
 function newDropdown(...groups: HTMLButtonElement[][]) {
   const toggle = newButton({ icon: { classNames: "fa-solid fa-ellipsis-vertical", color: "dark-gray" } });
-  toggle.setAttribute("data-bs-toggle", "dropdown");
+  toggle.dataset.bsToggle = "dropdown";
   toggle.setAttribute("aria-expanded", "false");
 
   const menu = document.createElement("ul");
