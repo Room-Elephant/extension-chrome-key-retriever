@@ -27,12 +27,9 @@ section {
   overflow-y: auto;
 }
 
+/* Without a list, the popup is shorter than this menu. */
 body:has(header .dropdown-menu.show) {
   min-height: 12em;
-}
-
-section:has(.dropdown-menu.show) {
-  min-height: 10em;
 }
 
 #key-form:not(:has(#cookies:checked)) #domainField {
