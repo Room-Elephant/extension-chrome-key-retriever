@@ -4,7 +4,6 @@
     <title>Key Retriever</title>
     <link href="./assets/bootstrap/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="./assets/font-awesome/css/fontawesome.min.css" />
-    <link rel="stylesheet" href="./assets/font-awesome/css/regular.min.css" />
     <link rel="stylesheet" href="./assets/font-awesome/css/solid.min.css" />
     <link rel="stylesheet" href="popup.css" />
     <meta charset="utf-8" />
@@ -18,7 +17,7 @@
         </div>
         <div class="flex flex-row">
           <button id="refreshBtn" type="button" class="btn px-2" title="Refresh values" style="color: var(--green)">
-            <i class="fa-solid fa-arrows-rotate fa-fw fa-lg" aria-hidden="true"></i>
+            <i class="fa-solid fa-arrows-rotate fa-lg" aria-hidden="true"></i>
           </button>
           <div class="dropdown">
             <button
@@ -29,17 +28,21 @@
               data-bs-toggle="dropdown"
               aria-expanded="false"
             >
-              <i class="fa-solid fa-ellipsis-vertical" style="color: var(--dark-gray)" aria-hidden="true"></i>
+              <i
+                class="fa-solid fa-ellipsis-vertical fa-width-auto"
+                style="color: var(--dark-gray)"
+                aria-hidden="true"
+              ></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
                 <button id="exportBtn" type="button" class="btn dropdown-item">
-                  <i class="fa-solid fa-file-export fa-fw fa-lg me-2" style="color: var(--dark-gray)"></i>Export keys
+                  <i class="fa-solid fa-file-export fa-lg me-2" style="color: var(--dark-gray)"></i>Export keys
                 </button>
               </li>
               <li>
                 <a id="importLink" class="btn dropdown-item" href="import.html" target="_blank">
-                  <i class="fa-solid fa-file-import fa-fw fa-lg me-2" style="color: var(--dark-gray)"></i>Import keys
+                  <i class="fa-solid fa-file-import fa-lg me-2" style="color: var(--dark-gray)"></i>Import keys
                 </a>
               </li>
             </ul>
@@ -72,7 +75,7 @@
                   checked
                 />
                 <label class="btn btn-outline-primary" for="sessionStorage">
-                  <i class="fa-sharp fa-regular fa-folder-open fa-lg" style="color: var(--yellow)"></i>
+                  <i class="fa-solid fa-folder-open fa-lg" style="color: var(--yellow)"></i>
                   Session storage
                 </label>
                 <input
