@@ -24,12 +24,12 @@ test("reads, views and copies values", async ({ site, popup }) => {
 
   await popup.addEntry({ storage: "Session storage", key: "s", alias: "My session" });
   await popup.addEntry({ storage: "Local storage", key: "l", alias: "My local" });
-  await popup.addEntry({ storage: "Local storage", key: "user", subKey: "token", alias: "My subkey" });
+  await popup.addEntry({ storage: "Local storage", key: "user", subKey: "token", alias: "My sub-key" });
   await popup.addEntry({ storage: "Cookies", key: "c", alias: "My cookie" });
 
   await expect(popup.value("My session")).toHaveValue("session value");
   await expect(popup.value("My local")).toHaveValue("local value");
-  await expect(popup.value("My subkey")).toHaveValue("abc");
+  await expect(popup.value("My sub-key")).toHaveValue("abc");
   await expect(popup.value("My cookie")).toHaveValue("cookie value");
 
   await expect(popup.value("My session")).toBeHidden();
@@ -53,15 +53,15 @@ test("sets storage values", async ({ site, popup }) => {
   await popup.openOn(site);
   await popup.addEntry({ storage: "Session storage", key: "s", alias: "My session" });
   await popup.addEntry({ storage: "Local storage", key: "l", alias: "My local" });
-  await popup.addEntry({ storage: "Local storage", key: "user", subKey: "token", alias: "My subkey" });
+  await popup.addEntry({ storage: "Local storage", key: "user", subKey: "token", alias: "My sub-key" });
 
   await popup.setValue("My session", "new session");
   await popup.setValue("My local", "new local");
-  await popup.setValue("My subkey", "new token");
+  await popup.setValue("My sub-key", "new token");
 
   await expect(popup.value("My session")).toHaveValue("new session");
   await expect(popup.value("My local")).toHaveValue("new local");
-  await expect(popup.value("My subkey")).toHaveValue("new token");
+  await expect(popup.value("My sub-key")).toHaveValue("new token");
   await expect.poll(() => site.evaluate(() => sessionStorage.getItem("s"))).toBe("new session");
   await expect.poll(() => site.evaluate(() => localStorage.getItem("l"))).toBe("new local");
   await expect
@@ -271,14 +271,14 @@ test("still works with entries saved by version 1.0.1", async ({ context, site, 
   await popup.page.evaluate(() =>
     chrome.storage.local.set({
       storeItems: [
-        { alias: "My subkey", id: 1, key: "user", subKey: "token", type: "local" },
+        { alias: "My sub-key", id: 1, key: "user", subKey: "token", type: "local" },
         { alias: "My cookie", id: 2, key: "c", type: "cookie" },
       ],
     }),
   );
   await popup.openOn(site);
 
-  await expect(popup.value("My subkey")).toHaveValue("abc");
+  await expect(popup.value("My sub-key")).toHaveValue("abc");
   await expect(popup.value("My cookie")).toHaveValue("old");
   await popup.setValue("My cookie", "new");
   await expect
@@ -383,7 +383,7 @@ test("doesn't replace an object with text that isn't valid JSON", async ({ site,
   await expect.poll(() => site.evaluate(() => localStorage.getItem("user"))).toBe('{"roles":["a","b"]}');
 });
 
-test("doesn't replace text when setting its subkey", async ({ site, popup }) => {
+test("doesn't replace text when setting its sub-key", async ({ site, popup }) => {
   await site.evaluate(() => localStorage.setItem("user", "hello"));
   await popup.openOn(site);
   await popup.addEntry({ storage: "Local storage", key: "user", subKey: "token", alias: "Token" });

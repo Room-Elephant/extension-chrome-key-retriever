@@ -45,7 +45,7 @@ for (const { name, text } of [
   { name: "an entry without an alias", text: JSON.stringify({ keys: [token, { type: "local", key: "a" }] }) },
   { name: "an empty key", text: JSON.stringify({ keys: [{ ...token, key: "" }] }) },
   { name: "an unknown storage type", text: JSON.stringify({ keys: [{ ...token, type: "other" }] }) },
-  { name: "a number as subkey", text: JSON.stringify({ keys: [{ ...token, subKey: 1 }] }) },
+  { name: "a number as sub-key", text: JSON.stringify({ keys: [{ ...token, subKey: 1 }] }) },
   { name: "a wrong domain", text: JSON.stringify({ keys: [{ ...cookie, domain: "not a domain" }] }) },
 ]) {
   test(`doesn't import a file with ${name}`, async () => {

@@ -21,7 +21,7 @@ const entry = (id: number, type: StorageType, key: string, subKey?: string): Ent
   alias: key,
 });
 
-test("matches values to entries by type, key and subkey", async () => {
+test("matches values to entries by type, key and sub-key", async () => {
   const { storage } = fakeStorage({
     "local:a": "local a",
     "session:a": "session a",
@@ -54,11 +54,11 @@ test("matches values to entries by type, key and subkey", async () => {
 });
 
 for (const { name, before, after } of [
-  { name: "keeps the other subkeys", before: '{"token":"old","name":"keep"}', after: '{"token":"new","name":"keep"}' },
-  { name: "adds a missing subkey", before: '{"name":"keep"}', after: '{"name":"keep","token":"new"}' },
+  { name: "keeps the other sub-keys", before: '{"token":"old","name":"keep"}', after: '{"token":"new","name":"keep"}' },
+  { name: "adds a missing sub-key", before: '{"name":"keep"}', after: '{"name":"keep","token":"new"}' },
   { name: "creates a missing key", before: undefined, after: '{"token":"new"}' },
 ]) {
-  test(`setting a subkey ${name}`, async () => {
+  test(`setting a sub-key ${name}`, async () => {
     const { storage, stored } = fakeStorage(before === undefined ? {} : { "local:user": before });
 
     expect(await newEntryValues(storage).set(entry(1, StorageType.LOCAL, "user", "token"), "new")).toBe("saved");
@@ -75,7 +75,7 @@ for (const { name, before, subKey } of [
   { name: "a list, by its length", before: "[1,2]", subKey: "length" },
   { name: "a list, by a position it doesn't have", before: "[1,2]", subKey: "5" },
 ]) {
-  test(`refuses to set a subkey of ${name}`, async () => {
+  test(`refuses to set a sub-key of ${name}`, async () => {
     const { storage, stored } = fakeStorage({ "local:user": before });
 
     expect(await newEntryValues(storage).set(entry(1, StorageType.LOCAL, "user", subKey), "1")).toBe("no-subkeys");
@@ -102,12 +102,12 @@ for (const { type, before, shown, typed, after } of [
   { type: "an object", before: '{"a":1}', shown: '{"a":1}', typed: '{"a":2}', after: '{"a":2}' },
   { type: "a list", before: "[1,2]", shown: "[1,2]", typed: "[3]", after: "[3]" },
 ]) {
-  test(`shows a subkey with ${type} and keeps its type when set`, async () => {
+  test(`shows a sub-key with ${type} and keeps its type when set`, async () => {
     const { storage, stored } = fakeStorage({ "local:user": `{"sub":${before}}` });
-    const subKeyItem = entry(1, StorageType.LOCAL, "user", "sub");
+    const subKeyEntry = entry(1, StorageType.LOCAL, "user", "sub");
 
-    expect(await newEntryValues(storage).get([subKeyItem])).toEqual([{ id: 1, value: shown }]);
-    await newEntryValues(storage).set(subKeyItem, typed);
+    expect(await newEntryValues(storage).get([subKeyEntry])).toEqual([{ id: 1, value: shown }]);
+    await newEntryValues(storage).set(subKeyEntry, typed);
 
     expect(stored.get("local:user")).toBe(`{"sub":${after}}`);
   });

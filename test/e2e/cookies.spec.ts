@@ -38,7 +38,11 @@ test("setting a missing cookie creates it", async ({ context, site, popup }) => 
     .toEqual([{ name: "c", value: "created", domain: ".app.example.test", expires: -1 }]);
 });
 
-test("setting a cookie subkey keeps the other subkeys and the cookie's settings", async ({ context, site, popup }) => {
+test("setting a cookie sub-key keeps the other sub-keys and the cookie's settings", async ({
+  context,
+  site,
+  popup,
+}) => {
   const cookie = {
     name: "user",
     domain: "app.example.test",
