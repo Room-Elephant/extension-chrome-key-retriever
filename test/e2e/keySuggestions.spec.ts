@@ -193,3 +193,49 @@ test("refreshing also reads the keys again", async ({ site, popup }) => {
 
   await expect(options(page)).toHaveText(["new"]);
 });
+
+test("a long list can be left with Tab, and starts at the top again while typing", async ({ site, popup }) => {
+  await site.evaluate(() => {
+    for (let i = 10; i < 60; i++) sessionStorage.setItem(`key ${i}`, "");
+  });
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(50);
+
+  await page.locator("#key").press("ArrowUp");
+  await expect(options(page).last()).toBeInViewport();
+  await page.locator("#key").press("k");
+  await expect(options(page).first()).toBeInViewport();
+
+  await page.locator("#key").press("Tab");
+  await expect(page.locator("#subKey")).toBeFocused();
+});
+
+test("refreshing keeps the selected key when the keys are the same", async ({ site, popup }) => {
+  await site.evaluate(() => ["a", "b"].forEach((key) => sessionStorage.setItem(key, "")));
+  await popup.openOn(site);
+  const { page } = popup;
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(2);
+  await page.locator("#key").press("ArrowDown");
+
+  // Nothing shows when the same keys have been read again, so give it some time.
+  await page.evaluate(async () => {
+    document.getElementById("refreshBtn")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  });
+
+  await expect(page.getByRole("option", { selected: true })).toHaveText("a");
+});
+
+test("shows all the spaces of a key", async ({ site, popup }) => {
+  await site.evaluate(() => sessionStorage.setItem("a  b", ""));
+  await popup.openOn(site);
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
+  await popup.page.locator("#key").click();
+
+  await expect.poll(() => options(popup.page).evaluate((option) => (option as HTMLElement).innerText)).toBe("a  b");
+});

@@ -46,6 +46,11 @@ body:has(header .dropdown-menu.show) {
   cursor: pointer;
 }
 
+/* Keys can differ only in their spaces. */
+#keySuggestions > li {
+  white-space: pre-wrap;
+}
+
 body:has(.import-page) {
   overflow: auto;
 }

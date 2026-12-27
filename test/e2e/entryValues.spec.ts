@@ -5,7 +5,7 @@ import { type HostStorage, type Entry, StorageType } from "../../src/core/types"
 function fakeStorage(values: Record<string, string>) {
   const stored = new Map(Object.entries(values));
   const storage: HostStorage = {
-    getKeys: async () => [...stored.keys()].map((key) => ({ key })),
+    getKeys: () => Promise.reject(new Error("not used")),
     getValues: async (type, keys) => keys.map(({ key }) => stored.get(`${type}:${key}`)),
     setValue: async (type, { key }, value) => {
       stored.set(`${type}:${key}`, value);

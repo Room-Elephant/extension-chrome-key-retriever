@@ -42,6 +42,7 @@ function popup(
   let state: PopupState = { screen: "loading", rows: [], unreadable: false };
   let lastRead = 0;
   let lastSuggestionsRead = 0;
+  let lastOpenedForm = 0;
 
   async function load() {
     entryStore.onChange((entries) => void setEntries(entries));
@@ -57,6 +58,7 @@ function popup(
   }
 
   function openForm(id?: number) {
+    lastOpenedForm++;
     const entry = getEntries().find((entry) => entry.id === id);
     update({
       form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, keySuggestions: [], saveFailed: false },
@@ -107,6 +109,7 @@ function popup(
       return;
     }
 
+    const openedForm = lastOpenedForm;
     const entries = getEntries();
     const id = form.id ?? nextId(entries);
     const savedEntry = { ...fieldsToEntry(form.fields), id };
@@ -118,11 +121,12 @@ function popup(
       await entryStore.save(newEntries);
     } catch (e) {
       console.log("🐶 ~ could not save the entry:", e);
-      const { form } = state; // It can have changed while saving, or be closed.
-      if (form) update({ form: { ...form, errors: findFormErrors(form.id, form.fields), saveFailed: true } });
+      const { form } = state; // It can have changed while saving, be closed, or be another one.
+      if (form && openedForm === lastOpenedForm)
+        update({ form: { ...form, errors: findFormErrors(form.id, form.fields), saveFailed: true } });
       return;
     }
-    await setEntries(newEntries, { form: undefined });
+    await setEntries(newEntries, openedForm === lastOpenedForm ? { form: undefined } : {});
   }
 
   function findFormErrors(id: number | undefined, fields: EntryFields) {

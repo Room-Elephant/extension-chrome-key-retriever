@@ -28,7 +28,7 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
 
   function render(key: string, newSuggestions: HostKey[]) {
     input.value = key;
-    if (suggestions !== newSuggestions) active = -1;
+    if (!haveSameKeys(suggestions, newSuggestions)) active = -1;
     suggestions = newSuggestions;
     draw();
   }
@@ -37,6 +37,7 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
     isOpen = true;
     active = -1;
     draw();
+    list.scrollTop = 0;
   }
 
   function close() {
@@ -100,7 +101,7 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
     const option = document.createElement("li");
     option.id = optionId(index);
     option.role = "option";
-    option.classList.add("dropdown-item", "text-wrap", "text-break");
+    option.classList.add("dropdown-item", "text-break");
     option.append(newText("", suggestion.key));
     if (suggestion.domain) option.append(" ", newText("small fw-lighter", suggestion.domain));
     option.addEventListener("click", () => choose(suggestion));
@@ -118,6 +119,7 @@ function newList() {
   const list = document.createElement("ul");
   list.id = "keySuggestions";
   list.role = "listbox";
+  list.tabIndex = -1; // Otherwise Tab goes to the list when it can scroll.
   list.ariaLabel = "Keys on this page";
   list.classList.add("dropdown-menu");
   return list;

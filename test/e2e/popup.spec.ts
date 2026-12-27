@@ -30,7 +30,7 @@ function startPopup(...entries: Entry[]) {
   const saved: Entry[][] = [];
   const entryStore = {
     getAll: async () => entries,
-    save: async (entries: Entry[]) => void saved.push(entries),
+    save: async (entries: Entry[]): Promise<void> => void saved.push(entries),
     onChange: (listener: typeof changedElsewhere) => (changedElsewhere = listener),
   };
   const popup = newPopup(entryStore, entryValues, keySuggestions, (state) => states.push(state));
@@ -195,6 +195,34 @@ test("a failed save keeps what changed in the form while saving", async () => {
     saveFailed: true,
   });
 });
+
+for (const { result, finish } of [
+  { result: "works", finish: () => {} },
+  {
+    result: "fails",
+    finish: () => {
+      throw new Error("can't save");
+    },
+  },
+]) {
+  test(`a save that ${result} doesn't change a form that was opened later`, async () => {
+    const { popup, entryStore, state } = startPopup();
+    await expect.poll(() => state()?.screen).toBe("list");
+    let finishSave = () => {};
+    entryStore.save = () => new Promise<void>((resolve) => (finishSave = resolve)).then(finish);
+
+    popup.openForm();
+    popup.changeForm(fields({}));
+    void popup.saveForm();
+    popup.closeForm();
+    popup.openForm();
+    const { form } = state();
+    finishSave();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(state().form).toEqual(form);
+  });
+}
 
 test("keeps the open form and the draft when another window changes the entries", async () => {
   const { popup, state, reads, changeElsewhere } = startPopup(entry(1), entry(2));
