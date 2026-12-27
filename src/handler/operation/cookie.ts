@@ -29,12 +29,12 @@ async function saveCookieValue(
   value: StoredItem["value"],
 ) {
   const url = tabToStringUrl(tab);
-  const domain = tabToStringDomain(tab);
-  let details: chrome.cookies.Cookie | { [key: string]: string } = await chrome.cookies.get({
+  const existingCookie: chrome.cookies.Cookie | null = await chrome.cookies.get({
     name: key,
     url,
   });
-  details ??= { name: key };
+  const domain = existingCookie ? cookieToDomain(existingCookie) : tabToStringDomain(tab);
+  const details: chrome.cookies.Cookie | { [key: string]: string } = existingCookie ?? { name: key };
 
   let newValue: string | Record<string, unknown> = value;
 
@@ -65,6 +65,11 @@ async function saveCookieValue(
       else reject(new Error("Failed to set"));
     });
   });
+}
+
+// A host-only cookie must be set without a domain, otherwise the browser creates a second cookie.
+function cookieToDomain({ hostOnly, domain }: chrome.cookies.Cookie) {
+  return hostOnly ? undefined : domain;
 }
 
 function tabToStringUrl(tab: chrome.tabs.Tab) {
