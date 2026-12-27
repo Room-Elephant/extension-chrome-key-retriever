@@ -37,7 +37,7 @@ function newConfig({ target }) {
     plugins: [
       new CopyPlugin({
         patterns: [
-          { from: "manifest.json", transform: target === "firefox" ? addFirefoxId : undefined },
+          { from: "manifest.json", transform: target === "firefox" ? addFirefoxSettings : undefined },
           { from: "src/*.{html,css}", to: "[name][ext]" },
           { from: "images", to: "images" },
           // Replaces some of the images, to tell the dev build apart.
@@ -52,9 +52,15 @@ function newConfig({ target }) {
   };
 }
 
-function addFirefoxId(content) {
+function addFirefoxSettings(content) {
   const manifest = JSON.parse(content.toString());
-  manifest.browser_specific_settings = { gecko: { id: "key-retriever@room-elephant.com" } };
+  manifest.browser_specific_settings = {
+    gecko: {
+      id: "key-retriever@room-elephant.com",
+      // Tells Firefox that the extension doesn't collect data.
+      data_collection_permissions: { required: ["none"] },
+    },
+  };
   return JSON.stringify(manifest, null, 2);
 }
 
