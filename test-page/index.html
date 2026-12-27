@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Key Retriever test page</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#d5d9de, #3b4148);
+        --soft: light-dark(#f4f6f8, #22272d);
+        --muted: light-dark(#5b6570, #a3adb8);
+        --accent: light-dark(#146c43, #4cc38a);
+      }
+      body {
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        max-width: 75rem;
+        margin: 2rem auto;
+        padding: 0 1.25rem 4rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 2.25rem 0 0.5rem;
+      }
+      p {
+        margin: 0.4rem 0;
+        max-width: 48rem;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: Canvas;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--line);
+        margin-top: 1rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.3rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--soft);
+        color: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      #note {
+        color: var(--accent);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 0.45rem 0.75rem 0.45rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          monospace;
+      }
+      td button {
+        overflow-wrap: anywhere;
+        padding: 0 0.4rem;
+        font:
+          13px ui-monospace,
+          monospace;
+      }
+      .now {
+        max-width: 17rem;
+        overflow-wrap: anywhere;
+      }
+      .none {
+        color: var(--muted);
+        font-style: italic;
+      }
+      li {
+        margin: 0.3rem 0;
+      }
+      label {
+        cursor: pointer;
+      }
+      ol,
+      ul {
+        padding-left: 1.3rem;
+      }
+      ul.steps {
+        list-style: none;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Key Retriever test page</h1>
+    <p>Add the keys below in Key Retriever, then compare what it shows with this page. Click a name to copy it.</p>
+    <div class="bar">
+      <button id="reset">Reset all values</button>
+      <button id="change">Change values</button>
+      <button id="move"></button>
+      <button id="setup">Copy setup script</button>
+      <a href="/blocked">Page without storage</a>
+      <output id="note"></output>
+    </div>
+    <div id="tables"></div>
+
+    <h2>Things to try</h2>
+    <ul class="steps" id="steps"></ul>
+
+    <h2>Add all the keys at once</h2>
+    <p>
+      Instead of typing them all: open Key Retriever, right-click inside it and choose <b>Inspect</b>. Then click
+      <b>Copy setup script</b> here and paste it in the console that opened.
+      <b>It replaces the keys you have in that Key Retriever.</b>
+    </p>
+
+    <script>
+      const PARENT = location.hostname.split(".").slice(1).join(".");
+      const LONG = "long value ".repeat(40).trim();
+      const START = {
+        session: { "session-text": "session value" },
+        local: {
+          "local-text": "local value",
+          "local-empty": "",
+          "local-long": LONG,
+          "local-list": '["first","second"]',
+          "CognitoIdentityServiceProvider.4f8a1b2c3d4e5f6a7b8c9d0e1f.LastAuthUser": "long key",
+          user: JSON.stringify({ token: "abc", count: 0, active: false, roles: ["admin", "editor"], name: "keep" }),
+        },
+      };
+      // shows: what Key Retriever should show after a reset. No `shows` means there is no value.
+      const CASES = [
+        { type: "session", key: "session-text", alias: "Session text", shows: "session value", set: "Works" },
+        { type: "local", key: "local-text", alias: "Local text", shows: "local value", set: "Works" },
+        { type: "local", key: "local-empty", alias: "Empty value", shows: "", set: "Works" },
+        { type: "local", key: "local-long", alias: "Long value", shows: LONG, set: "Works" },
+        {
+          type: "local",
+          key: "CognitoIdentityServiceProvider.4f8a1b2c3d4e5f6a7b8c9d0e1f.LastAuthUser",
+          alias: "Long key",
+          shows: "long key",
+          set: "Works, and the whole name is shown",
+        },
+        { type: "local", key: "local-missing", alias: "Missing key", set: "Creates the key" },
+        { type: "local", key: "user", alias: "Whole JSON", shows: START.local.user, set: "Works" },
+        {
+          type: "local",
+          key: "user",
+          subKey: "token",
+          alias: "Subkey text",
+          shows: "abc",
+          set: "Keeps the other subkeys",
+        },
+        {
+          type: "local",
+          key: "user",
+          subKey: "count",
+          alias: "Subkey number",
+          shows: "0",
+          set: "5 stays a number, without quotes",
+        },
+        {
+          type: "local",
+          key: "user",
+          subKey: "active",
+          alias: "Subkey boolean",
+          shows: "false",
+          set: "true stays a boolean, without quotes",
+        },
+        {
+          type: "local",
+          key: "user",
+          subKey: "roles",
+          alias: "Subkey list",
+          shows: '["admin","editor"]',
+          set: "Text that isn't valid JSON is refused",
+        },
+        {
+          type: "local",
+          key: "user",
+          subKey: "new",
+          alias: "Missing subkey",
+          set: "Adds the subkey, keeps the others",
+        },
+        {
+          type: "local",
+          key: "local-text",
+          subKey: "token",
+          alias: "Subkey of text",
+          set: "Refused, the text doesn't change",
+        },
+        { type: "local", key: "local-list", subKey: "0", alias: "List position", shows: "first", set: "Works" },
+        {
+          type: "local",
+          key: "local-list",
+          subKey: "9",
+          alias: "Missing list position",
+          set: "Refused, the list doesn't change",
+        },
+        { type: "cookie", key: "cookie-text", alias: "Cookie text", shows: "cookie value", set: "Works" },
+        {
+          type: "cookie",
+          key: "cookie-httponly",
+          alias: "HttpOnly cookie",
+          shows: "hidden from the page",
+          set: "Works, and stays HttpOnly",
+        },
+        {
+          type: "cookie",
+          key: "cookie-json",
+          subKey: "token",
+          alias: "Cookie subkey",
+          shows: "abc",
+          set: "Keeps the name",
+        },
+        {
+          type: "cookie",
+          key: "cookie-domain",
+          domain: PARENT,
+          alias: "Parent domain",
+          shows: "from the parent",
+          set: "Only changes the parent's cookie",
+        },
+        {
+          type: "cookie",
+          key: "cookie-domain",
+          domain: location.hostname,
+          alias: "App domain",
+          shows: "from the app",
+          set: "Only changes the app's cookie",
+        },
+        {
+          type: "cookie",
+          key: "cookie-path",
+          alias: "Cookie path",
+          shows: "whole site",
+          showsInShop: "only shop",
+          set: "Only changes the one shown",
+        },
+        { type: "cookie", key: "cookie-missing", alias: "Missing cookie", set: "Creates the cookie" },
+        {
+          type: "cookie",
+          key: "cookie-other",
+          domain: "example.com",
+          alias: "Other domain",
+          set: "Refused, it's another website",
+        },
+      ];
+      const STEPS = [
+        "<b>View and copy:</b> open a value, copy it and paste it somewhere.",
+        "<b>Greyed out:</b> “View value” can't be used for the keys without a value.",
+        "<b>Refresh:</b> click “Change values” here, then refresh in Key Retriever. The first local, session and cookie texts change.",
+        "<b>Address:</b> click “Go to /shop”, then refresh. “Cookie path” changes to <code>only shop</code>.",
+        "<b>Edit:</b> open “Parent domain” with “Edit key”. The form is filled in. Change the domain to the app's, and the value follows.",
+        "<b>Edit, then cancel:</b> nothing changes, and “Add key” opens an empty form.",
+        "<b>Same alias:</b> add a local storage key with the alias “LOCAL TEXT”. It's refused, but works for session storage.",
+        "<b>Wrong form:</b> save without a key or an alias, or with the domain “not a domain”. Each shows its own message.",
+        "<b>Keep typing:</b> start setting a value, then delete another key. What you typed is still there.",
+        "<b>Menu and size:</b> the menu of the last key isn't cut off, and the list scrolls.",
+        "<b>Reopen:</b> close Key Retriever and open it again. All the keys are still there, in the same order.",
+        "<b>No access:</b> open “Page without storage” above, and <code>chrome://extensions</code>. Key Retriever says some values can't be read.",
+      ];
+      const TITLES = { session: "Session storage", local: "Local storage", cookie: "Cookies" };
+      const inShop = () => location.pathname === "/shop";
+      const byId = (id) => document.getElementById(id);
+
+      function cell(row, content, className = "") {
+        const td = row.insertCell();
+        td.className = className;
+        td.append(content);
+        return td;
+      }
+      function copyButton(text) {
+        const button = document.createElement("button");
+        button.textContent = text;
+        button.title = "Copy";
+        button.onclick = () => copy(text, `Copied “${text}”`);
+        return button;
+      }
+      async function copy(text, message) {
+        await navigator.clipboard.writeText(text);
+        note(message);
+      }
+      function note(message) {
+        byId("note").textContent = message;
+        clearTimeout(note.timer);
+        note.timer = setTimeout(() => (byId("note").textContent = ""), 3000);
+      }
+      function describe(text) {
+        if (text === undefined) return "no value";
+        if (text === "") return "empty";
+        return text.length > 90 ? `${text.slice(0, 90)}…` : text;
+      }
+      function showText(td, text) {
+        td.textContent = describe(text);
+        td.classList.toggle("none", !text);
+      }
+
+      const rows = [];
+      for (const [type, title] of Object.entries(TITLES)) {
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const table = document.createElement("table");
+        const names = [
+          "Key",
+          "Sub-key",
+          ...(type === "cookie" ? ["Domain"] : []),
+          "Alias",
+          "Should show after a reset",
+          "When you set it",
+          "On the website now",
+        ];
+        const headings = names.map((name) => `<th>${name}</th>`).join("");
+        table.createTHead().innerHTML = `<tr>${headings}</tr>`;
+        const body = table.createTBody();
+        for (const item of CASES.filter((item) => item.type === type)) {
+          const row = body.insertRow();
+          cell(row, copyButton(item.key));
+          cell(row, item.subKey ? copyButton(item.subKey) : "");
+          if (type === "cookie") cell(row, item.domain ? copyButton(item.domain) : "");
+          cell(row, copyButton(item.alias));
+          const shows = cell(row, "", "now");
+          cell(row, item.set);
+          rows.push({ item, shows, now: cell(row, "", "now") });
+        }
+        const scroll = document.createElement("div");
+        scroll.className = "scroll";
+        scroll.append(table);
+        byId("tables").append(heading, scroll);
+      }
+      byId("steps").innerHTML = STEPS.map((step) => `<li><label><input type="checkbox" /> ${step}</label></li>`).join(
+        "",
+      );
+
+      async function update() {
+        const text = await (await fetch(`${inShop() ? "/shop" : ""}/cookies`)).text();
+        const cookies = text
+          .split("; ")
+          .filter(Boolean)
+          .map((cookie) => [cookie.slice(0, cookie.indexOf("=")), cookie.slice(cookie.indexOf("=") + 1)]);
+        for (const { item, shows, now } of rows) {
+          showText(shows, inShop() && item.showsInShop ? item.showsInShop : item.shows);
+          if (item.type === "cookie") {
+            const values = cookies.filter(([name]) => name === item.key).map(([, value]) => value);
+            showText(now, values.length ? values.join(" · ") : undefined);
+          } else {
+            const storage = item.type === "local" ? localStorage : sessionStorage;
+            showText(now, storage.getItem(item.key) ?? undefined);
+          }
+        }
+        byId("move").textContent = inShop() ? "Go back to /" : "Go to /shop";
+      }
+      async function reset() {
+        localStorage.clear();
+        sessionStorage.clear();
+        for (const [key, value] of Object.entries(START.local)) localStorage.setItem(key, value);
+        for (const [key, value] of Object.entries(START.session)) sessionStorage.setItem(key, value);
+        await fetch("/reset", { method: "POST" });
+        await update();
+      }
+
+      byId("reset").onclick = () => reset().then(() => note("Everything is back to the start"));
+      byId("change").onclick = () => {
+        const time = new Date().toLocaleTimeString();
+        sessionStorage.setItem("session-text", `session changed at ${time}`);
+        localStorage.setItem("local-text", `local changed at ${time}`);
+        document.cookie = `cookie-text=cookie changed at ${time}; path=/; max-age=86400`;
+        update().then(() => note("Changed. Now refresh Key Retriever"));
+      };
+      byId("move").onclick = () => {
+        history.pushState(null, "", inShop() ? "/" : "/shop");
+        update();
+      };
+      byId("setup").onclick = () => {
+        const storeItems = CASES.map(({ type, key, subKey, domain, alias }, index) => ({
+          id: index + 1,
+          type,
+          key,
+          subKey,
+          domain,
+          alias,
+        }));
+        copy(
+          `chrome.storage.local.set(${JSON.stringify({ storeItems })})`,
+          "Copied. Paste it in the console of Key Retriever",
+        );
+      };
+      addEventListener("popstate", update);
+
+      // Session storage is empty in a new tab, so that one is filled in without touching the rest.
+      (localStorage.length ? update() : reset()).then(() => {
+        if (sessionStorage.getItem("session-text") === null)
+          sessionStorage.setItem("session-text", START.session["session-text"]);
+        update();
+      });
+      setInterval(update, 1000);
+    </script>
+  </body>
+</html>

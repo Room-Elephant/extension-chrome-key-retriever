@@ -116,6 +116,18 @@ npm run test:e2e
 
 <br/>
 
+# 🔬 Test page
+
+A website with one example of each kind of key, to try the extension by hand, for example before a release. It says what to add and what Key Retriever should show.
+
+```sh
+npm run testPage
+```
+
+Then open http://app.key.localhost:8099/.
+
+<br/>
+
 # 📦 Releasing
 
 Push a tag with the new version, and GitHub builds the extension and publishes the release with the Chrome and Firefox ZIPs:
