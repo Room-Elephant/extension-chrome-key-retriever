@@ -11,14 +11,14 @@ export interface HostKey {
   domain?: string;
 }
 
-export interface SavedKey extends HostKey {
+export interface Entry extends HostKey {
   id: number;
   subKey?: string;
   type: StorageType;
   alias: string;
 }
 
-export type NewKey = Omit<SavedKey, "id">;
+export type NewEntry = Omit<Entry, "id">;
 
 /** Reads and writes the raw values of the host. Both methods reject when that isn't possible. */
 export interface HostStorage {
@@ -27,10 +27,10 @@ export interface HostStorage {
   setValue(type: StorageType, key: HostKey, value: string): Promise<void>;
 }
 
-export interface SavedKeys {
-  /** Rejects when the keys can't be read, which isn't the same as having none. */
-  getAll(): Promise<SavedKey[]>;
-  save(keys: SavedKey[]): Promise<void>;
+export interface EntryStore {
+  /** Rejects when the entries can't be read, which isn't the same as having none. */
+  getAll(): Promise<Entry[]>;
+  save(entries: Entry[]): Promise<void>;
   /** Also called for changes made by another window. */
-  onChange(listener: (keys: SavedKey[]) => void): void;
+  onChange(listener: (entries: Entry[]) => void): void;
 }

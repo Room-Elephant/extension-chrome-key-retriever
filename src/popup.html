@@ -59,9 +59,9 @@
         Your entries couldn't be loaded. Close Key Retriever and open it again.
       </p>
       <p id="unreadable" class="text-secondary small display-none">Some values can't be read on this page.</p>
-      <ul id="keyList" class="list-group list-group-flush"></ul>
-      <div id="keyForm" class="display-none">
-        <form id="key-form" novalidate>
+      <ul id="entryList" class="list-group list-group-flush"></ul>
+      <div id="entryForm" class="display-none">
+        <form id="entry-form" novalidate>
           <div class="my-3">
             <div class="flex flex-row">
               <fieldset class="btn-group" aria-label="Storage">
@@ -122,17 +122,17 @@
       </div>
     </section>
     <footer class="mt-1">
-      <div id="keyListFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
-        <button id="addKeyBtn" type="submit" class="btn btn-outline-success">
+      <div id="entryListFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
+        <button id="addEntryBtn" type="submit" class="btn btn-outline-success">
           <span class="btn-label"> <i class="fa-solid fa-circle-plus fa-lg me-1"></i></span>
           Add entry
         </button>
       </div>
-      <div id="keyFormFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
+      <div id="entryFormFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
         <button id="cancelFormBtn" type="button" class="btn me-1" title="Cancel">
           <i class="fa-solid fa-circle-arrow-left fa-lg" style="color: var(--dark-gray)" aria-hidden="true"></i>
         </button>
-        <button id="saveKeyBtn" type="button" class="btn btn-outline-success">
+        <button id="saveEntryBtn" type="button" class="btn btn-outline-success">
           <i class="fa-solid fa-floppy-disk me-1"></i>Save
         </button>
       </div>

@@ -1,7 +1,7 @@
-import savedKeys from "./savedKeys";
-import { importKeys } from "./core/keyFile";
+import entryStore from "./entryStore";
+import { importEntries } from "./core/entryFile";
 import newImportView from "./ui/importView";
 
 document.addEventListener("DOMContentLoaded", () => {
-  newImportView((text) => importKeys(savedKeys, text));
+  newImportView((text) => importEntries(entryStore, text));
 });

@@ -1,15 +1,15 @@
 import { getElement } from "./dom";
-import { ImportResult } from "../core/keyFile";
+import { ImportResult } from "../core/entryFile";
 
 const ERRORS = {
-  "not-a-key-file":
+  "not-an-entry-file":
     "This isn't a file with entries from Key Retriever, or it has a mistake in it. No entries were added.",
   failed: "Your entries couldn't be saved. Please try again.",
 };
 
-/** The page to import keys. It isn't in the popup, because browsers can close that when the user chooses a file. */
-function newImportView(importKeys: (text: string) => Promise<ImportResult>) {
-  const fileInput = getElement<HTMLInputElement>("keyFile");
+/** The page to import entries. It isn't in the popup, because browsers can close that when the user chooses a file. */
+function newImportView(importEntries: (text: string) => Promise<ImportResult>) {
+  const fileInput = getElement<HTMLInputElement>("entryFile");
   const added = getElement("added");
   const skipped = getElement("skipped");
   const error = getElement("importError");
@@ -19,7 +19,7 @@ function newImportView(importKeys: (text: string) => Promise<ImportResult>) {
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    showResult(await importKeys(await file.text()));
+    showResult(await importEntries(await file.text()));
   });
 
   function showResult(result: ImportResult) {

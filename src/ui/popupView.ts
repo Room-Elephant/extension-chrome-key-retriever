@@ -1,43 +1,43 @@
 import { downloadFile, getElement, setVisible } from "./dom";
 import { Popup, PopupState } from "../core/popup";
 import newFormView from "./formView";
-import newKeyRow, { KeyRow } from "./keyRow";
+import newEntryRow, { EntryRow } from "./entryRow";
 
 function popupView(popup: Popup) {
   const formView = newFormView(popup);
-  const keyList = getElement("keyList");
-  const keyRows = new Map<number, KeyRow>();
+  const entryList = getElement("entryList");
+  const entryRows = new Map<number, EntryRow>();
 
-  getElement("addKeyBtn").addEventListener("click", () => popup.openForm());
+  getElement("addEntryBtn").addEventListener("click", () => popup.openForm());
   getElement("refreshBtn").addEventListener("click", popup.refresh);
   const exportButton = getElement<HTMLButtonElement>("exportBtn");
-  exportButton.addEventListener("click", () => downloadFile("key-retriever-keys.json", popup.exportKeys()));
+  exportButton.addEventListener("click", () => downloadFile("key-retriever-keys.json", popup.exportEntries()));
 
   function render({ screen, form, rows, unreadable }: PopupState) {
     const showList = screen === "list" && !form;
     setVisible(getElement("failed"), screen === "failed");
     setVisible(getElement("emptyPage"), showList && !rows.length);
     setVisible(getElement("unreadable"), showList && unreadable);
-    setVisible(keyList, showList);
-    setVisible(getElement("keyListFooter"), showList);
+    setVisible(entryList, showList);
+    setVisible(getElement("entryListFooter"), showList);
     exportButton.disabled = !rows.length;
     formView.render(form);
 
-    const ids = new Set(rows.map(({ item }) => item.id));
-    for (const [id, { element }] of keyRows) {
+    const ids = new Set(rows.map(({ entry }) => entry.id));
+    for (const [id, { element }] of entryRows) {
       if (ids.has(id)) continue;
       element.remove();
-      keyRows.delete(id);
+      entryRows.delete(id);
     }
 
     for (const row of rows) {
-      let keyRow = keyRows.get(row.item.id);
-      if (!keyRow) {
-        keyRow = newKeyRow(row.item.id, popup);
-        keyRows.set(row.item.id, keyRow);
-        keyList.append(keyRow.element);
+      let entryRow = entryRows.get(row.entry.id);
+      if (!entryRow) {
+        entryRow = newEntryRow(row.entry.id, popup);
+        entryRows.set(row.entry.id, entryRow);
+        entryList.append(entryRow.element);
       }
-      keyRow.update(row);
+      entryRow.update(row);
     }
   }
 

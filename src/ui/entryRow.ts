@@ -1,6 +1,6 @@
 import { setVisible } from "./dom";
 import { Popup, Row } from "../core/popup";
-import { SavedKey, StorageType } from "../core/types";
+import { Entry, StorageType } from "../core/types";
 import {
   newButton,
   newContainer,
@@ -29,7 +29,7 @@ const ERRORS = {
   "no-subkeys": "The value of this key can't hold this sub-key.",
 };
 
-function newKeyRow(id: number, popup: Popup) {
+function newEntryRow(id: number, popup: Popup) {
   let shown: Row | undefined;
 
   const copyButton = newButton({ id: `copyBtn-${id}`, classNames: "px-2", ...COPY, onClick: copyValue });
@@ -51,11 +51,11 @@ function newKeyRow(id: number, popup: Popup) {
     label: "Edit entry",
     onClick: () => popup.openForm(id),
   });
-  const deleteButton = newButton({
-    id: `deleteBtn-${id}`,
+  const removeButton = newButton({
+    id: `removeBtn-${id}`,
     icon: { classNames: "fa-solid fa-trash-can fa-lg me-2", color: "dark-gray" },
     label: "Remove entry",
-    onClick: () => popup.deleteKey(id),
+    onClick: () => popup.removeEntry(id),
   });
 
   const textArea = document.createElement("textarea");
@@ -85,7 +85,7 @@ function newKeyRow(id: number, popup: Popup) {
   );
 
   const title = newContainer("flex align-items-center");
-  const keyDetails = newContainer("flex flex-row flex-wrap");
+  const entryDetails = newContainer("flex flex-row flex-wrap");
 
   const element = document.createElement("li");
   element.className = "list-group-item px-0";
@@ -93,16 +93,16 @@ function newKeyRow(id: number, popup: Popup) {
     newContainer(
       "flex justify-content-between align-items-center w-100",
       title,
-      newContainer("flex flex-row", copyButton, viewButton, newDropdown([setButton], [editButton, deleteButton])),
+      newContainer("flex flex-row", copyButton, viewButton, newDropdown([setButton], [editButton, removeButton])),
     ),
-    newContainer("flex flex-col mb-2", keyDetails, textArea, noValue, error),
+    newContainer("flex flex-col mb-2", entryDetails, textArea, noValue, error),
     editActions,
   );
 
   function update(row: Row) {
-    const { item, value, mode, draft } = row;
+    const { entry, value, mode, draft } = row;
     const startsEditing = mode === "editing" && shown?.mode !== "editing";
-    if (item !== shown?.item) showItem(item);
+    if (entry !== shown?.entry) showEntry(entry);
     shown = row;
 
     setVisible(copyButton, value !== undefined);
@@ -110,7 +110,7 @@ function newKeyRow(id: number, popup: Popup) {
     viewButton.disabled = mode === "editing";
     setButtonContent(viewButton, mode === "viewing" ? HIDE : VIEW);
 
-    setVisible(keyDetails, mode !== "closed");
+    setVisible(entryDetails, mode !== "closed");
     setVisible(textArea, mode === "editing" || (mode === "viewing" && value !== undefined));
     setVisible(noValue, mode === "viewing" && value === undefined);
     setVisible(editActions, mode === "editing");
@@ -121,11 +121,11 @@ function newKeyRow(id: number, popup: Popup) {
     if (startsEditing) textArea.focus();
   }
 
-  function showItem({ type, alias, key, subKey, domain }: SavedKey) {
+  function showEntry({ type, alias, key, subKey, domain }: Entry) {
     title.replaceChildren(newIcon(STORAGE_ICONS[type]), newText("", alias));
-    keyDetails.replaceChildren(newLabelWithBadge("Key", key));
-    if (subKey) keyDetails.append(newLabelWithBadge("Sub-key", subKey));
-    if (domain) keyDetails.append(newLabelWithBadge("Domain", domain));
+    entryDetails.replaceChildren(newLabelWithBadge("Key", key));
+    if (subKey) entryDetails.append(newLabelWithBadge("Sub-key", subKey));
+    if (domain) entryDetails.append(newLabelWithBadge("Domain", domain));
   }
 
   async function copyValue() {
@@ -142,5 +142,5 @@ function newKeyRow(id: number, popup: Popup) {
   return { element, update };
 }
 
-export default newKeyRow;
-export type KeyRow = ReturnType<typeof newKeyRow>;
+export default newEntryRow;
+export type EntryRow = ReturnType<typeof newEntryRow>;

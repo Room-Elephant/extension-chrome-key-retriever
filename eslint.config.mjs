@@ -48,13 +48,13 @@ export default defineConfig([
   },
   layer("core/**/*.ts", {
     globals: [...extensionGlobals, ...pageGlobals],
-    imports: ["**/host/**", "**/savedKeys", "**/ui/**"],
+    imports: ["**/host/**", "**/entryStore", "**/ui/**"],
   }),
-  layer("ui/**/*.ts", { globals: extensionGlobals, imports: ["**/host/**", "**/savedKeys"] }),
-  layer("savedKeys.ts", { globals: popupGlobals, imports: ["**/host/**", "**/ui/**"] }),
-  layer("host/*.ts", { globals: popupGlobals, imports: ["**/injected/**", "**/savedKeys", "**/ui/**"] }),
+  layer("ui/**/*.ts", { globals: extensionGlobals, imports: ["**/host/**", "**/entryStore"] }),
+  layer("entryStore.ts", { globals: popupGlobals, imports: ["**/host/**", "**/ui/**"] }),
+  layer("host/*.ts", { globals: popupGlobals, imports: ["**/injected/**", "**/entryStore", "**/ui/**"] }),
   // The only file that sends the injected code to the website.
-  layer("host/webStorage.ts", { globals: popupGlobals, imports: ["**/savedKeys", "**/ui/**"] }),
+  layer("host/webStorage.ts", { globals: popupGlobals, imports: ["**/entryStore", "**/ui/**"] }),
   layer("{popup,import}.ts", { globals: extensionGlobals, imports: ["**/injected/**"] }),
   layer("host/injected/**/*.ts", { globals: extensionGlobals, imports: [] }),
   {

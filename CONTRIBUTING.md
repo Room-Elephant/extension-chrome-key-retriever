@@ -31,11 +31,11 @@ The host is the website in the open tab. `src/host` is about the host, but only 
 
 - `src/core`: the rules, and the state and actions of the popup. It doesn't know about the browser or the host, so it can be tested without them.
 - `src/ui`: draws the state and passes on what the user does.
-- `src/savedKeys.ts`: keeps the user's list of keys, in the extension's own storage.
+- `src/entryStore.ts`: keeps the user's entries, in the extension's own storage.
 - `src/host`: reads and writes the host's cookies, local storage and session storage.
 - `src/host/injected`: the functions that `src/host/webStorage.ts` sends to the host.
 - `src/popup.ts`: connects all of them for the popup.
-- `src/import.ts`: the same for the page to import keys, which opens in a tab.
+- `src/import.ts`: the same for the page to import entries, which opens in a tab.
 
 `npm run lint` fails when a folder uses something it shouldn't.
 

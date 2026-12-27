@@ -73,7 +73,7 @@ function newDropdown(...groups: HTMLButtonElement[][]) {
     if (index > 0) menu.append(newSeparator());
     for (const option of options) {
       option.classList.add("dropdown-item");
-      menu.append(newMenuEntry(option));
+      menu.append(newMenuItem(option));
     }
   });
 
@@ -83,13 +83,13 @@ function newDropdown(...groups: HTMLButtonElement[][]) {
 function newSeparator() {
   const line = document.createElement("hr");
   line.classList.add("dropdown-divider");
-  return newMenuEntry(line);
+  return newMenuItem(line);
 }
 
-function newMenuEntry(content: HTMLElement) {
-  const entry = document.createElement("li");
-  entry.append(content);
-  return entry;
+function newMenuItem(content: HTMLElement) {
+  const item = document.createElement("li");
+  item.append(content);
+  return item;
 }
 
 function newLabelWithBadge(label: string, value: string) {
