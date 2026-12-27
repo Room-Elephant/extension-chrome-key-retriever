@@ -124,7 +124,7 @@
       <button id="move"></button>
       <button id="setup">Copy setup script</button>
       <a href="/blocked">Page without storage</a>
-      <span id="note" role="status"></span>
+      <output id="note"></output>
     </div>
     <div id="tables"></div>
 
@@ -310,9 +310,13 @@
         clearTimeout(note.timer);
         note.timer = setTimeout(() => (byId("note").textContent = ""), 3000);
       }
+      function describe(text) {
+        if (text === undefined) return "no value";
+        if (text === "") return "empty";
+        return text.length > 90 ? `${text.slice(0, 90)}…` : text;
+      }
       function showText(td, text) {
-        td.textContent =
-          text === undefined ? "no value" : text === "" ? "empty" : text.length > 90 ? `${text.slice(0, 90)}…` : text;
+        td.textContent = describe(text);
         td.classList.toggle("none", !text);
       }
 
@@ -330,7 +334,8 @@
           "When you set it",
           "On the website now",
         ];
-        table.createTHead().innerHTML = `<tr>${names.map((name) => `<th>${name}</th>`).join("")}</tr>`;
+        const headings = names.map((name) => `<th>${name}</th>`).join("");
+        table.createTHead().innerHTML = `<tr>${headings}</tr>`;
         const body = table.createTBody();
         for (const item of CASES.filter((item) => item.type === type)) {
           const row = body.insertRow();
