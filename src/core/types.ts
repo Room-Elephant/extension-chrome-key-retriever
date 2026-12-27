@@ -27,7 +27,6 @@ export interface HostStorage {
   setValue(type: StorageType, key: HostKey, value: string): Promise<void>;
 }
 
-/** Keeps the user's keys. */
 export interface SavedKeys {
   /** Rejects when the keys can't be read, which isn't the same as having none. */
   getAll(): Promise<SavedKey[]>;

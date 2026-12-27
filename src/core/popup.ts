@@ -7,12 +7,10 @@ export interface Row {
   item: SavedKey;
   value?: string;
   mode: "closed" | "viewing" | "editing";
-  /** What the user has typed while editing. */
   draft: string;
   error?: Exclude<SaveResult, "saved">;
 }
 
-/** The form to add or edit a key. */
 export interface Form {
   /** The key that is being edited. Not set when adding one. */
   id?: number;
@@ -50,7 +48,6 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     await setKeys(keys, { screen: "list" });
   }
 
-  /** Opens an empty form, or the one of an existing key. */
   function openForm(id?: number) {
     const item = getKeys().find((item) => item.id === id);
     update({ form: { id, fields: item ? keyToFields(item) : EMPTY_FIELDS, saveFailed: false } });
@@ -194,7 +191,7 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
   };
 }
 
-/** Not when an edit made the key point to something else. */
+/** Whether both point to the same value, so an open row can stay open after an edit. */
 function haveSameValue(a: SavedKey, b: SavedKey) {
   return a.type === b.type && a.key === b.key && a.subKey === b.subKey && a.domain === b.domain;
 }

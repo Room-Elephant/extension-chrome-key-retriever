@@ -15,10 +15,10 @@ async function setValue(tab: chrome.tabs.Tab, key: HostKey, value: string): Prom
   if (!cookie) throw new Error("The browser didn't accept the cookie");
 }
 
-/** The cookies the host can use. Cookies can share a name, the one with the most specific path comes first. */
+/** The cookies the host can use, except partitioned ones. Those with the longest path come first. */
 async function getHostCookies(tab: chrome.tabs.Tab) {
   const cookies = await chrome.cookies.getAll({ url: tabToStringUrl(tab) });
-  return cookies.sort((a, b) => b.path.length - a.path.length);
+  return cookies.sort((a, b) => b.path.length - a.path.length); // Firefox only does this since version 133.
 }
 
 function findCookie(cookies: chrome.cookies.Cookie[], { key, domain }: HostKey) {
@@ -31,8 +31,8 @@ function cookieToDetails({ hostOnly, session: _session, domain, ...details }: ch
   return { ...details, domain: hostOnly ? undefined : domain };
 }
 
+/** Keeps the path, because cookies can be limited to one. */
 function tabToStringUrl(tab: chrome.tabs.Tab) {
-  // Cookies can be limited to a path, so keep it.
   const url = tabToUrl(tab);
   return `${url.protocol}//${url.hostname}${url.pathname}`;
 }

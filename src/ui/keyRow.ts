@@ -29,7 +29,6 @@ const ERRORS = {
   "no-subkeys": "The value of this key can't hold this sub-key.",
 };
 
-/** One key in the list. The element stays the same while the key exists, `update` shows its new state. */
 function newKeyRow(id: number, popup: Popup) {
   let shown: Row | undefined;
 
@@ -116,8 +115,7 @@ function newKeyRow(id: number, popup: Popup) {
     setVisible(editActions, mode === "editing");
     error.textContent = row.error ? ERRORS[row.error] : "";
 
-    const text = mode === "editing" ? draft : (value ?? "");
-    if (textArea.value !== text) textArea.value = text; // Setting it moves the cursor, even to the same text.
+    textArea.value = mode === "editing" ? draft : (value ?? "");
     textArea.disabled = mode !== "editing";
     if (startsEditing) textArea.focus();
   }
