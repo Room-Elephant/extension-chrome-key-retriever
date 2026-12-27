@@ -10,6 +10,7 @@
     "watchDev": "webpack --config webpack.chrome.dev.js --watch",
     "prettier": "prettier src e2e \"*.{ts,js,mjs}\" --check",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc -p e2e",
     "test:e2e": "npm run buildChrome && playwright test",
     "buildChrome": "webpack --config webpack.chrome.js",
     "buildFirefox": "webpack --config webpack.firefox.js"
