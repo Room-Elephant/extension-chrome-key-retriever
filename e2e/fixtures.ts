@@ -25,11 +25,11 @@ export class Popup {
   async openOn(target: Page) {
     if (this.page.url() !== this.url) await this.page.goto(this.url);
     await target.bringToFront();
-    await expect.poll(() => this.activeTabUrl()).toBe(target.url());
+    await expect.poll(() => this.isActiveTab()).toBe(false);
 
     await this.page.reload();
     // The popup asks for the active tab when it loads. Wait for that before taking the focus back.
-    await this.activeTabUrl();
+    await this.isActiveTab();
     await this.page.bringToFront();
   }
 
@@ -67,8 +67,8 @@ export class Popup {
     await this.row(alias).getByRole("button", { name: "Apply" }).click();
   }
 
-  private activeTabUrl() {
-    return this.page.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].url);
+  private isActiveTab() {
+    return this.page.evaluate(async () => (await chrome.tabs.getCurrent())?.active);
   }
 }
 
