@@ -34,6 +34,10 @@ test("reads, views and copies values", async ({ site, popup }) => {
   await expect(popup.value("My session")).toBeHidden();
   await popup.chooseAction("My session", "View value");
   await expect(popup.value("My session")).toBeVisible();
+  await expect(popup.page.locator("#viewBtn-1")).toHaveText("Hide value");
+  await popup.chooseAction("My session", "Hide value");
+  await expect(popup.value("My session")).toBeHidden();
+  await expect(popup.page.locator("#viewBtn-1")).toHaveText("View value");
 
   await popup.row("My local").locator("[id^=copyBtn]").click();
   await expect(popup.row("My local").locator(".fa-check")).toBeVisible();
@@ -70,6 +74,12 @@ test("refresh picks up values changed by the page", async ({ site, popup }) => {
   await site.evaluate(() => localStorage.setItem("l", "after"));
   await popup.page.locator("#refreshBtn").click();
   await expect(popup.value("My local")).toHaveText("after");
+
+  await popup.setValue("My local", "set in the popup");
+  await expect.poll(() => site.evaluate(() => localStorage.getItem("l"))).toBe("set in the popup");
+  await site.evaluate(() => localStorage.setItem("l", "changed again"));
+  await popup.page.locator("#refreshBtn").click();
+  await expect(popup.value("My local")).toHaveValue("changed again");
 });
 
 test("keeps keys after reopening, until they are deleted", async ({ site, popup }) => {

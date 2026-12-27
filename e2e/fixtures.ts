@@ -43,7 +43,7 @@ export class Popup {
     await expect(this.row(alias)).toBeVisible();
   }
 
-  async chooseAction(alias: string, action: "View value" | "Set value" | "Delete key") {
+  async chooseAction(alias: string, action: "View value" | "Hide value" | "Set value" | "Delete key") {
     await this.row(alias).locator(".dropdown > button").click();
     await this.row(alias).getByRole("button", { name: action }).click();
   }
