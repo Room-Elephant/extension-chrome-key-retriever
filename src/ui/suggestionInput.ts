@@ -1,14 +1,21 @@
 import { newText } from "./components";
 import { getElement, setVisible } from "./dom";
-import { filterSuggestions } from "../core/keySuggestions";
-import { HostKey } from "../core/types";
+import { filterSuggestions, Label } from "../core/suggestions";
+
+interface Options<T> {
+  /** The id of the text field. */
+  id: string;
+  listTitle: string;
+  getLabel: (suggestion: T) => Label;
+  onChoose: (suggestion: T) => void;
+}
 
 /** A text field with a list of suggestions. Any other text can be typed too. */
-function newKeyInput(onChoose: (suggestion: HostKey) => void) {
-  const input = getElement<HTMLInputElement>("key");
-  const list = newList();
-  let suggestions: HostKey[] = [];
-  let matches: HostKey[] = [];
+function newSuggestionInput<T>({ id, listTitle, getLabel, onChoose }: Options<T>) {
+  const input = getElement<HTMLInputElement>(id);
+  const list = newList(`${id}Suggestions`, listTitle);
+  let suggestions: T[] = [];
+  let matches: T[] = [];
   let isOpen = false;
   let isTyping = false;
   let active = -1;
@@ -33,9 +40,9 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   input.after(list);
   draw();
 
-  function render(key: string, newSuggestions: HostKey[]) {
-    input.value = key;
-    if (!haveSameKeys(suggestions, newSuggestions)) active = -1;
+  function render(text: string, newSuggestions: T[]) {
+    input.value = text;
+    if (!haveSameLabels(suggestions, newSuggestions)) active = -1;
     suggestions = newSuggestions;
     draw();
   }
@@ -52,7 +59,7 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
     draw();
   }
 
-  function choose(suggestion: HostKey) {
+  function choose(suggestion: T) {
     isTyping = false;
     close();
     onChoose(suggestion);
@@ -90,11 +97,12 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   function draw() {
-    // Before the user types, the field can have the key of an entry, which would hide the others.
+    // Before the user types, the field can have the text of an entry, which would hide the others.
     const search = isTyping ? input.value : "";
-    const newMatches = isOpen ? filterSuggestions(suggestions, search) : [];
+    const newMatches = isOpen ? filterSuggestions(suggestions, search, getLabel) : [];
     // A click is lost when its option is replaced before the mouse button is released.
-    if (!haveSameKeys(matches, newMatches)) list.replaceChildren(...newMatches.map((match, i) => newOption(match, i)));
+    if (!haveSameLabels(matches, newMatches))
+      list.replaceChildren(...newMatches.map((match, i) => newOption(match, i)));
     matches = newMatches;
 
     [...list.children].forEach((option, index) => {
@@ -107,36 +115,41 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
     else input.removeAttribute("aria-activedescendant");
   }
 
-  function newOption(suggestion: HostKey, index: number) {
+  function newOption(suggestion: T, index: number) {
+    const { name, detail } = getLabel(suggestion);
     const option = document.createElement("li");
     option.id = optionId(index);
     option.role = "option";
     option.classList.add("dropdown-item", "text-break");
-    option.append(newText("", suggestion.key));
-    if (suggestion.domain) option.append(" ", newText("small fw-lighter", suggestion.domain));
+    option.append(newText("", name));
+    if (detail) option.append(" ", newText("small fw-lighter", detail));
     option.addEventListener("click", () => choose(suggestion));
     return option;
+  }
+
+  function haveSameLabels(a: T[], b: T[]) {
+    const [labelsA, labelsB] = [a.map(getLabel), b.map(getLabel)];
+    return (
+      a.length === b.length &&
+      labelsA.every(({ name, detail }, i) => name === labelsB[i].name && detail === labelsB[i].detail)
+    );
+  }
+
+  function optionId(index: number) {
+    return `${id}Suggestion-${index}`;
   }
 
   return { input, render, close };
 }
 
-function haveSameKeys(a: HostKey[], b: HostKey[]) {
-  return a.length === b.length && a.every(({ key, domain }, i) => key === b[i].key && domain === b[i].domain);
-}
-
-function newList() {
+function newList(id: string, title: string) {
   const list = document.createElement("ul");
-  list.id = "keySuggestions";
+  list.id = id;
   list.role = "listbox";
   list.tabIndex = -1; // Otherwise Tab goes to the list when it can scroll.
-  list.ariaLabel = "Keys on this page";
+  list.ariaLabel = title;
   list.classList.add("dropdown-menu");
   return list;
 }
 
-function optionId(index: number) {
-  return `keySuggestion-${index}`;
-}
-
-export default newKeyInput;
+export default newSuggestionInput;

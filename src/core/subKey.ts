@@ -7,6 +7,12 @@ function getSubKey(value: string | undefined, subKey: string): string | undefine
   return typeof subValue === "string" ? subValue : JSON.stringify(subValue);
 }
 
+/** Leaves out the positions of a list, because numbers don't help to choose one. */
+function listSubKeys(value: string | undefined): string[] {
+  const object = parseObject(value);
+  return object && !Array.isArray(object) ? Object.keys(object) : [];
+}
+
 /** Refuses changes that would lose what the value or its sub-key holds now. */
 function setSubKey(
   value: string | undefined,
@@ -41,4 +47,4 @@ function parseObject(value: string | undefined): Record<string, unknown> | undef
   }
 }
 
-export { getSubKey, setSubKey };
+export { getSubKey, listSubKeys, setSubKey };
