@@ -1,21 +1,25 @@
 async function getCookies(tab: chrome.tabs.Tab, keys: string[]): Promise<Map<string, string>> {
-  const cookies = await chrome.cookies.getAll({ url: tabToStringUrl(tab) });
-
   const values = new Map<string, string>();
-  for (const { name, value } of cookies) {
-    // Cookies can share a name. The browser lists the most specific one first.
+  for (const { name, value } of await findCookies(tab)) {
     if (keys.includes(name) && !values.has(name)) values.set(name, value);
   }
   return values;
 }
 
 async function setCookie(tab: chrome.tabs.Tab, key: string, value: string): Promise<boolean> {
-  const url = tabToStringUrl(tab);
-  const existingCookie = await chrome.cookies.get({ name: key, url });
-  const details = existingCookie ? cookieToDetails(existingCookie) : { name: key, domain: tabToStringDomain(tab) };
+  const existingCookie = (await findCookies(tab)).find(({ name }) => name === key);
+  const details = existingCookie
+    ? cookieToDetails(existingCookie)
+    : { name: key, domain: tabToStringDomain(tab), path: "/" };
 
-  const cookie = await chrome.cookies.set({ ...details, url, value });
+  const cookie = await chrome.cookies.set({ ...details, url: tabToStringUrl(tab), value });
   return !!cookie;
+}
+
+/** The cookies the page can use. Cookies can share a name, the one with the most specific path comes first. */
+async function findCookies(tab: chrome.tabs.Tab) {
+  const cookies = await chrome.cookies.getAll({ url: tabToStringUrl(tab) });
+  return cookies.sort((a, b) => b.path.length - a.path.length);
 }
 
 function cookieToDetails({ hostOnly, session: _session, domain, ...details }: chrome.cookies.Cookie) {
@@ -24,8 +28,9 @@ function cookieToDetails({ hostOnly, session: _session, domain, ...details }: ch
 }
 
 function tabToStringUrl(tab: chrome.tabs.Tab) {
+  // Cookies can be limited to a path, so keep it.
   const url = new URL(tab.url ?? "");
-  return `${url.protocol}//${url.hostname}`;
+  return `${url.protocol}//${url.hostname}${url.pathname}`;
 }
 
 function tabToStringDomain(tab: chrome.tabs.Tab) {
