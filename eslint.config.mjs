@@ -8,7 +8,10 @@ const extensionGlobals = ["chrome", "browser"];
 // Everything that only exists in a page, like `document`, and what Node.js has too but `core` still shouldn't use.
 const pageGlobals = [
   ...Object.keys(globals.browser).filter((name) => !(name in globals["shared-node-browser"])),
-  ...["localStorage", "sessionStorage", "navigator", "fetch"],
+  "localStorage",
+  "sessionStorage",
+  "navigator",
+  "fetch",
 ];
 
 /** Limits what the files in a folder of `src` can use. */
