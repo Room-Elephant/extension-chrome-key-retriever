@@ -1,6 +1,7 @@
 const path = require("path");
 const CopyPlugin = require("copy-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const assets = require("./webpack.assets.js");
 
 module.exports = {
   mode: "development",
@@ -43,7 +44,7 @@ module.exports = {
         },
         { from: "./src/popup.html", to: "popup.html" },
         { from: "./src/popup.css", to: "popup.css" },
-        { from: "./src/assets", to: "assets" },
+        ...assets,
         { from: "./images", to: "images" },
         { from: "./imagesDev", to: "images" },
       ],
