@@ -64,7 +64,7 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 
 # ⚙️ Enhancements and issues
 
-For any enhancement or issue you can open a new ticket [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/issues/new).
+For any enhancement or issue you can open a new ticket [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/issues/new/choose).
 
 To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -1,0 +1,58 @@
+name: Bug
+description: Something doesn't work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't include real cookies, tokens or other private values, also in screenshots. Everyone can read this.
+
+        For a security problem, use [a private report](https://github.com/room-elephant/extension-chrome-key-retriever/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      placeholder: |
+        1. Add an entry for …
+        2. Click …
+    validations:
+      required: true
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Type of storage
+      multiple: true
+      options:
+        - Session storage
+        - Local storage
+        - Cookies
+        - It has nothing to do with the storage
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and its version
+      placeholder: Firefox 145
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Key Retriever
+      description: You can find it in the browser's list of extensions.
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      description: If it only happens on some websites, and you can share one.
