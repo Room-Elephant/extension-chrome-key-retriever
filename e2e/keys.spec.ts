@@ -27,10 +27,10 @@ test("reads, views and copies values", async ({ site, popup }) => {
   await popup.addKey({ storage: "Local storage", key: "user", subKey: "token", alias: "My subkey" });
   await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
 
-  await expect(popup.value("My session")).toHaveText("session value");
-  await expect(popup.value("My local")).toHaveText("local value");
-  await expect(popup.value("My subkey")).toHaveText("abc");
-  await expect(popup.value("My cookie")).toHaveText("cookie value");
+  await expect(popup.value("My session")).toHaveValue("session value");
+  await expect(popup.value("My local")).toHaveValue("local value");
+  await expect(popup.value("My subkey")).toHaveValue("abc");
+  await expect(popup.value("My cookie")).toHaveValue("cookie value");
 
   await expect(popup.value("My session")).toBeHidden();
   await popup.chooseAction("My session", "View value");
@@ -87,11 +87,11 @@ test("refresh picks up values changed by the page", async ({ site, popup }) => {
   await site.evaluate(() => localStorage.setItem("l", "before"));
   await popup.openOn(site);
   await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
-  await expect(popup.value("My local")).toHaveText("before");
+  await expect(popup.value("My local")).toHaveValue("before");
 
   await site.evaluate(() => localStorage.setItem("l", "after"));
   await popup.page.locator("#refreshBtn").click();
-  await expect(popup.value("My local")).toHaveText("after");
+  await expect(popup.value("My local")).toHaveValue("after");
 
   await popup.setValue("My local", "set in the popup");
   await expect.poll(() => site.evaluate(() => localStorage.getItem("l"))).toBe("set in the popup");
@@ -124,9 +124,58 @@ test("saves keys on pages the extension can't access", async ({ context, popup }
   await popup.addKey({ storage: "Session storage", key: "s", alias: "My session" });
   await expect(popup.row("My local")).toBeVisible();
 
+  await expect(popup.page.getByText("Some values can't be read on this page.")).toBeVisible();
+
   await popup.setValue("My local", "can't be saved");
-  await expect(popup.row("My local").getByRole("button", { name: "Apply" })).toBeHidden();
-  await expect(popup.value("My local")).toHaveText("");
+  await expect(popup.row("My local").getByRole("alert")).toHaveText("Couldn't save the value on this page.");
+  await expect(popup.value("My local")).toBeEditable();
+  await expect(popup.value("My local")).toHaveValue("can't be saved");
+});
+
+test("shows the saved value, also in other keys that contain it", async ({ site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("user", '{"token":"old"}'));
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "user", alias: "Whole key" });
+  await popup.addKey({ storage: "Local storage", key: "user", subKey: "token", alias: "Only token" });
+
+  await popup.chooseAction("Only token", "View value");
+  await popup.setValue("Only token", "new");
+
+  await expect(popup.value("Only token")).toBeVisible();
+  await expect(popup.value("Only token")).toBeDisabled();
+  await expect(popup.value("Only token")).toHaveValue("new");
+  await expect(popup.value("Whole key")).toHaveValue('{"token":"new"}');
+});
+
+test("keeps what is being typed when another key is deleted", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });
+  await popup.addKey({ storage: "Local storage", key: "b", alias: "Second" });
+
+  await popup.chooseAction("First", "Set value");
+  await expect(popup.value("First")).toBeFocused();
+  await popup.value("First").pressSequentially("draft");
+  await popup.chooseAction("Second", "Delete key");
+
+  await expect(popup.row("Second")).toHaveCount(0);
+  await expect(popup.value("First")).toBeEditable();
+  await expect(popup.value("First")).toHaveValue("draft");
+});
+
+test("doesn't replace an object with text that isn't valid JSON", async ({ site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("user", '{"roles":["a"]}'));
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "user", subKey: "roles", alias: "Roles" });
+  await expect(popup.value("Roles")).toHaveValue('["a"]');
+
+  await popup.setValue("Roles", '["a", "b"');
+  await expect(popup.row("Roles").getByRole("alert")).toContainText("isn't valid JSON");
+  expect(await site.evaluate(() => localStorage.getItem("user"))).toBe('{"roles":["a"]}');
+
+  await popup.value("Roles").fill('["a", "b"]');
+  await expect(popup.row("Roles").getByRole("alert")).toBeEmpty();
+  await popup.row("Roles").getByRole("button", { name: "Apply" }).click();
+  await expect.poll(() => site.evaluate(() => localStorage.getItem("user"))).toBe('{"roles":["a","b"]}');
 });
 
 test("can't add a key until the saved keys are loaded", async ({ site, popup }) => {

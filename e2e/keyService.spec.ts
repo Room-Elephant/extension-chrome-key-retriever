@@ -64,7 +64,7 @@ for (const { name, before, after } of [
   test(`setting a subkey ${name}`, async () => {
     const { storage, stored } = fakeStorage(before === undefined ? {} : { "local:user": before });
 
-    expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe(true);
+    expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe("saved");
 
     expect(stored.get("local:user")).toBe(after);
   });
@@ -95,7 +95,7 @@ test("doesn't overwrite a key when its current value can't be read", async () =>
   const { storage, stored } = fakeStorage({ "local:user": '{"name":"keep"}' });
   storage.getValues = () => Promise.reject(new Error("no access"));
 
-  expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe(false);
+  expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe("failed");
 
   expect(stored.get("local:user")).toBe('{"name":"keep"}');
 });
@@ -109,7 +109,7 @@ test("still returns the other types when one can't be read", async () => {
   const values = await keyService(storage).getItemsValue([item(1, Type.LOCAL, "l"), item(2, Type.COOKIE, "c")]);
 
   expect(values).toEqual([
-    { id: 1, value: undefined },
+    { id: 1, unreadable: true },
     { id: 2, value: "cookie" },
   ]);
 });

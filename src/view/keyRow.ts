@@ -1,0 +1,127 @@
+import { setVisible } from "../common";
+import { Popup, Row } from "../domain/popup/popup";
+import { Type } from "../domain/types";
+import {
+  newButton,
+  newContainer,
+  newDropdown,
+  newIcon,
+  newLabelWithBadge,
+  newText,
+  setButtonContent,
+} from "./components";
+
+const STORAGE_ICONS = {
+  [Type.SESSION]: { classNames: "fa-sharp fa-regular fa-folder-open fa-lg me-2", color: "yellow" },
+  [Type.LOCAL]: { classNames: "fa-solid fa-box-archive fa-lg me-2", color: "brown" },
+  [Type.COOKIE]: { classNames: "fa-solid fa-cookie-bite fa-lg me-2", color: "yellow" },
+};
+
+const COPY_ICON = { classNames: "fa-solid fa-copy fa-lg", color: "dark-gray" };
+const COPIED_ICON = { classNames: "fa-solid fa-check fa-lg", color: "green" };
+
+const VIEW_OPTION = { icon: { classNames: "fa-solid fa-eye fa-lg me-2", color: "dark-gray" }, label: "View value" };
+const HIDE_OPTION = {
+  icon: { classNames: "fa-solid fa-eye-slash fa-lg me-2", color: "dark-gray" },
+  label: "Hide value",
+};
+
+const ERRORS = {
+  failed: "Couldn't save the value on this page.",
+  "invalid-json": "This sub-key holds JSON, and this isn't valid JSON.",
+};
+
+/** One key in the list. The element stays the same while the key exists, `update` shows its new state. */
+function newKeyRow({ item: { id, type, alias, key, subKey } }: Row, popup: Popup) {
+  let shown: Row | undefined;
+
+  const copyButton = newButton({ id: `copyBtn-${id}`, icon: COPY_ICON, onClick: copyValue });
+  const viewButton = newButton({ id: `viewBtn-${id}`, ...VIEW_OPTION, onClick: () => popup.toggleValue(id) });
+  const setButton = newButton({
+    id: `setBtn-${id}`,
+    icon: { classNames: "fa-solid fa-wand-magic-sparkles fa-lg me-2", color: "dark-gray" },
+    label: "Set value",
+    onClick: () => popup.editValue(id),
+  });
+  const deleteButton = newButton({
+    id: `deleteBtn-${id}`,
+    icon: { classNames: "fa-solid fa-trash-can fa-lg me-2", color: "dark-gray" },
+    label: "Delete key",
+    onClick: () => popup.deleteKey(id),
+  });
+
+  const textArea = document.createElement("textarea");
+  textArea.id = `token-${id}`;
+  textArea.className = "w-100";
+  textArea.rows = 1;
+  textArea.addEventListener("input", () => popup.changeDraft(id, textArea.value));
+
+  const error = newText("text-danger small", "");
+  error.role = "alert";
+
+  const editActions = newContainer(
+    "mt-1 flex flex-row justify-content-end",
+    newButton({
+      classNames: "me-2",
+      icon: { classNames: "fa-solid fa-circle-xmark fa-lg", color: "dark-gray" },
+      onClick: () => popup.cancelEdit(id),
+    }),
+    newButton({
+      classNames: "btn-outline-success",
+      icon: { classNames: "fa-solid fa-floppy-disk fa-lg me-1" },
+      label: "Apply",
+      onClick: () => popup.saveValue(id),
+    }),
+  );
+
+  const keyDetails = newContainer("flex flex-row", newLabelWithBadge("Key", key));
+  if (subKey) keyDetails.append(newLabelWithBadge("Subkey", subKey));
+
+  const element = document.createElement("li");
+  element.className = "list-group-item";
+  element.append(
+    newContainer(
+      "flex justify-content-between align-items-center w-100",
+      newContainer("flex align-items-center", newIcon(STORAGE_ICONS[type]), newText("", alias)),
+      newContainer("flex flex-row", copyButton, newDropdown([viewButton, setButton], [deleteButton])),
+    ),
+    newContainer("flex flex-col mb-2", keyDetails, textArea, error),
+    editActions,
+  );
+
+  function update(row: Row) {
+    const { value, mode, draft } = row;
+    const startsEditing = mode === "editing" && shown?.mode !== "editing";
+    shown = row;
+
+    setVisible(copyButton, value !== undefined);
+    viewButton.disabled = value === undefined;
+    setButtonContent(viewButton, mode === "viewing" ? HIDE_OPTION : VIEW_OPTION);
+
+    setVisible(keyDetails, mode !== "closed");
+    setVisible(textArea, mode !== "closed");
+    setVisible(editActions, mode === "editing");
+    error.textContent = row.error ? ERRORS[row.error] : "";
+
+    const text = mode === "editing" ? draft : (value ?? "");
+    if (textArea.value !== text) textArea.value = text; // Setting it moves the cursor, even to the same text.
+    textArea.disabled = mode !== "editing";
+    if (startsEditing) textArea.focus();
+  }
+
+  async function copyValue() {
+    if (shown?.value === undefined) return;
+    try {
+      await navigator.clipboard.writeText(shown.value);
+      setButtonContent(copyButton, { icon: COPIED_ICON });
+      setTimeout(() => setButtonContent(copyButton, { icon: COPY_ICON }), 1000);
+    } catch (e) {
+      console.log("🐶 ~ could not copy text due to:", e);
+    }
+  }
+
+  return { element, update };
+}
+
+export default newKeyRow;
+export type KeyRow = ReturnType<typeof newKeyRow>;

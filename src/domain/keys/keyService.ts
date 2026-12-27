@@ -1,4 +1,4 @@
-import { PageStorage, StoredItem, Type, ValueItem } from "../types";
+import { PageStorage, SaveResult, StoredItem, Type, ValueItem } from "../types";
 import { getSubKey, setSubKey } from "./subKey";
 
 function keyService(pageStorage: PageStorage) {
@@ -11,24 +11,30 @@ function keyService(pageStorage: PageStorage) {
     const values = { [Type.LOCAL]: local, [Type.SESSION]: session, [Type.COOKIE]: cookie };
 
     return items.map(({ id, type, key, subKey }) => {
-      const value = values[type].get(key);
+      const valuesOfType = values[type];
+      if (!valuesOfType) return { id, unreadable: true };
+
+      const value = valuesOfType.get(key);
       return { id, value: subKey ? getSubKey(value, subKey) : value };
     });
   }
 
-  async function setItemValue({ type, key, subKey }: StoredItem, value: string): Promise<boolean> {
+  async function setItemValue({ type, key, subKey }: StoredItem, text: string): Promise<SaveResult> {
     try {
-      if (!subKey) return await pageStorage.setValue(type, key, value);
-
-      const currentValue = (await pageStorage.getValues(type, [key])).get(key);
-      return await pageStorage.setValue(type, key, setSubKey(currentValue, subKey, value));
+      let value: string | undefined = text;
+      if (subKey) {
+        const currentValue = (await pageStorage.getValues(type, [key])).get(key);
+        value = setSubKey(currentValue, subKey, text);
+        if (value === undefined) return "invalid-json";
+      }
+      return (await pageStorage.setValue(type, key, value)) ? "saved" : "failed";
     } catch (e) {
       console.log(`🐶 ~ could not set ${type} value for key ${key}:`, e);
-      return false;
+      return "failed";
     }
   }
 
-  async function getValuesOfType(items: StoredItem[], type: Type): Promise<Map<string, string>> {
+  async function getValuesOfType(items: StoredItem[], type: Type): Promise<Map<string, string> | undefined> {
     const keys = items.filter((item) => item.type === type).map(({ key }) => key);
     if (!keys.length) return new Map();
 
@@ -36,7 +42,7 @@ function keyService(pageStorage: PageStorage) {
       return await pageStorage.getValues(type, keys);
     } catch (e) {
       console.log(`🐶 ~ could not read ${type} values:`, e);
-      return new Map();
+      return undefined;
     }
   }
 
@@ -47,3 +53,4 @@ function keyService(pageStorage: PageStorage) {
 }
 
 export default keyService;
+export type KeyService = ReturnType<typeof keyService>;
