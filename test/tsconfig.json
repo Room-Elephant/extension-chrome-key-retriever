@@ -8,5 +8,5 @@
     "types": ["chrome", "node"],
     "skipLibCheck": true
   },
-  "include": [".", "../playwright.config.ts"]
+  "include": ["."]
 }

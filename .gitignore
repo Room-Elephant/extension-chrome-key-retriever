@@ -2,8 +2,8 @@ node_modules
 dist_chrome
 dist_firefox
 dist_dev
-playwright-report
-test-results
+test/report
+test/results
 .idea
 .vscode
 .sonarlint

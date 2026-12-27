@@ -59,7 +59,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-A few tests in `e2e/firefox` do the main actions in Firefox, to find what only goes wrong there. Playwright can't open the popup in Firefox, so they use Selenium to control it. Selenium uses the Firefox that you have, or downloads one.
+A few tests in `test/e2e/firefox` do the main actions in Firefox, to find what only goes wrong there. Playwright can't open the popup in Firefox, so they use Selenium to control it. Selenium uses the Firefox that you have, or downloads one.
 
 ```sh
 npm run test:firefox

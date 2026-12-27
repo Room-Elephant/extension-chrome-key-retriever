@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { parseCookieDomain } from "../src/core/cookieDomain";
+import { parseCookieDomain } from "../../src/core/cookieDomain";
 
 for (const [text, domain] of [
   ["example.com", "example.com"],
