@@ -73,6 +73,7 @@ function newKeyRow(id: number, popup: Popup) {
     newButton({
       classNames: "me-2",
       icon: { classNames: "fa-solid fa-circle-xmark fa-lg", color: "dark-gray" },
+      title: "Cancel",
       onClick: () => popup.cancelEdit(id),
     }),
     newButton({
@@ -123,7 +124,7 @@ function newKeyRow(id: number, popup: Popup) {
   function showItem({ type, alias, key, subKey, domain }: SavedKey) {
     title.replaceChildren(newIcon(STORAGE_ICONS[type]), newText("", alias));
     keyDetails.replaceChildren(newLabelWithBadge("Key", key));
-    if (subKey) keyDetails.append(newLabelWithBadge("Subkey", subKey));
+    if (subKey) keyDetails.append(newLabelWithBadge("Sub-key", subKey));
     if (domain) keyDetails.append(newLabelWithBadge("Domain", domain));
   }
 

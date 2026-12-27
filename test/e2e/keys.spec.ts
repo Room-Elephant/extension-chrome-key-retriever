@@ -210,6 +210,24 @@ test("shows the whole name of a long key", async ({ site, popup }) => {
   expect(contentWidth).toBe(width);
 });
 
+test("names the buttons that only have an icon, and the parts of an entry", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "user", subKey: "token", alias: "Token" });
+  const row = popup.row("Token");
+  await expect(row.locator("[data-bs-toggle=dropdown]")).toHaveAccessibleName("More options");
+
+  await popup.chooseAction("Token", "Set value");
+  await row.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(popup.value("Token")).toBeHidden();
+
+  await popup.chooseAction("Token", "Edit entry");
+  await popup.page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(row).toBeVisible();
+
+  await popup.toggleValue("Token", "View value");
+  await expect(row.getByText("Sub-key", { exact: true })).toBeVisible();
+});
+
 test("cancelling the form forgets what was typed", async ({ site, popup }) => {
   await popup.openOn(site);
   await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });
