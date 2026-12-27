@@ -4,6 +4,7 @@ const TerserPlugin = require("terser-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const HtmlMinimizerPlugin = require("html-minimizer-webpack-plugin");
+const assets = require("./webpack.assets.js");
 
 module.exports = {
   mode: "none",
@@ -23,7 +24,7 @@ module.exports = {
           },
         },
         { from: "./src/popup.css", to: "popup.css" },
-        { from: "./src/assets", to: "assets" },
+        ...assets,
         { from: "./images", to: "images" },
       ],
     }),

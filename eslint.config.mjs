@@ -27,7 +27,7 @@ function layer(folder, { globals, folders }) {
 }
 
 export default defineConfig([
-  globalIgnores(["src/assets/", "dist_*/", "playwright-report/", "test-results/"]),
+  globalIgnores(["dist_*/", "playwright-report/", "test-results/"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   prettier,
