@@ -90,3 +90,67 @@ test("a new cookie works on the whole site", async ({ context, site, popup }) =>
     .poll(async () => (await context.cookies()).map(({ path, value }) => ({ path, value })))
     .toEqual([{ path: "/", value: "created" }]);
 });
+
+test("a domain chooses between cookies with the same name", async ({ context, site, popup }) => {
+  const cookie = { name: "c", path: "/", expires: EXPIRES };
+  await context.addCookies([
+    { ...cookie, value: "parent", domain: ".example.test" },
+    { ...cookie, value: "current", domain: ".app.example.test" },
+  ]);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", domain: "example.test", alias: "Parent" });
+  await popup.addKey({ storage: "Cookies", key: "c", domain: "https://APP.example.test/", alias: "Current" });
+  await expect(popup.value("Parent")).toHaveValue("parent");
+  await expect(popup.value("Current")).toHaveValue("current");
+
+  await popup.setValue("Parent", "new parent");
+
+  await expect(popup.row("Parent").getByText("example.test", { exact: true })).toBeVisible();
+  await expect
+    .poll(async () => (await getCookies(context)).map(({ domain, value }) => `${domain} ${value}`).sort())
+    .toEqual([".app.example.test current", ".example.test new parent"]);
+});
+
+test("setting a missing cookie creates it on the chosen domain", async ({ context, site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", domain: "example.test", alias: "My cookie" });
+
+  await popup.setValue("My cookie", "created");
+
+  await expect(popup.value("My cookie")).toBeDisabled();
+  await expect(popup.value("My cookie")).toHaveValue("created");
+  expect(await getCookies(context)).toEqual([{ name: "c", value: "created", domain: ".example.test", expires: -1 }]);
+});
+
+test("a cookie of a domain the page can't use is missing and can't be set", async ({ context, site, popup }) => {
+  const cookie = { name: "c", value: "other", domain: ".other.test", path: "/", expires: EXPIRES };
+  await context.addCookies([cookie]);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", domain: "other.test", alias: "My cookie" });
+
+  await popup.setValue("My cookie", "new");
+
+  await expect(popup.row("My cookie").getByRole("alert")).toHaveText("Couldn't save the value on this page.");
+  const cookies = await context.cookies();
+  expect(cookies.map(({ domain, value }) => ({ domain, value }))).toEqual([{ domain: ".other.test", value: "other" }]);
+});
+
+test("only asks for a domain for cookies, and checks it", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.page.getByRole("button", { name: "Add key" }).click();
+  const domain = popup.page.locator("#domain");
+  await expect(domain).toBeHidden();
+
+  await popup.page.locator("label", { hasText: "Cookies" }).click();
+  await domain.fill("not a domain");
+  await popup.page.locator("#key").fill("c");
+  await popup.page.locator("#alias").fill("My key");
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.page.getByText("Please use a domain like example.com.")).toBeVisible();
+
+  // What was typed there doesn't matter for the other storages.
+  await popup.page.locator("label", { hasText: "Local storage" }).click();
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.row("My key")).toBeVisible();
+  await expect(popup.row("My key").getByText("Domain")).toHaveCount(0);
+});

@@ -3,46 +3,40 @@ import { getSubKey, setSubKey } from "./subKey";
 
 function keyService(pageStorage: PageStorage) {
   async function getItemsValue(items: StoredItem[]): Promise<ValueItem[]> {
-    const [local, session, cookie] = await Promise.all([
-      getValuesOfType(items, Type.LOCAL),
-      getValuesOfType(items, Type.SESSION),
-      getValuesOfType(items, Type.COOKIE),
-    ]);
-    const values = { [Type.LOCAL]: local, [Type.SESSION]: session, [Type.COOKIE]: cookie };
-
-    return items.map(({ id, type, key, subKey }) => {
-      const valuesOfType = values[type];
-      if (!valuesOfType) return { id, unreadable: true };
-
-      const value = valuesOfType.get(key);
-      return { id, value: subKey ? getSubKey(value, subKey) : value };
-    });
+    const values = await Promise.all(Object.values(Type).map((type) => getValuesOfType(items, type)));
+    const valueById = new Map(values.flat().map((value) => [value.id, value]));
+    return items.map(({ id }) => valueById.get(id) ?? { id });
   }
 
-  async function setItemValue({ type, key, subKey }: StoredItem, text: string): Promise<SaveResult> {
+  async function setItemValue(item: StoredItem, text: string): Promise<SaveResult> {
+    const { type, key, subKey } = item;
     try {
       let value: string | undefined = text;
       if (subKey) {
-        const currentValue = (await pageStorage.getValues(type, [key])).get(key);
+        const [currentValue] = await pageStorage.getValues(type, [item]);
         value = setSubKey(currentValue, subKey, text);
         if (value === undefined) return "invalid-json";
       }
-      return (await pageStorage.setValue(type, key, value)) ? "saved" : "failed";
+      return (await pageStorage.setValue(type, item, value)) ? "saved" : "failed";
     } catch (e) {
       console.log(`🐶 ~ could not set ${type} value for key ${key}:`, e);
       return "failed";
     }
   }
 
-  async function getValuesOfType(items: StoredItem[], type: Type): Promise<Map<string, string> | undefined> {
-    const keys = items.filter((item) => item.type === type).map(({ key }) => key);
-    if (!keys.length) return new Map();
+  async function getValuesOfType(allItems: StoredItem[], type: Type): Promise<ValueItem[]> {
+    const items = allItems.filter((item) => item.type === type);
+    if (!items.length) return [];
 
     try {
-      return await pageStorage.getValues(type, keys);
+      const values = await pageStorage.getValues(type, items);
+      return items.map(({ id, subKey }, index) => {
+        const value = values[index];
+        return { id, value: subKey ? getSubKey(value, subKey) : value };
+      });
     } catch (e) {
       console.log(`🐶 ~ could not read ${type} values:`, e);
-      return undefined;
+      return items.map(({ id }) => ({ id, unreadable: true }));
     }
   }
 

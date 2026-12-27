@@ -28,6 +28,10 @@ section:has(.dropdown-menu.show) {
   min-height: 10em;
 }
 
+#add-key-form:not(:has(#cookies:checked)) #domainField {
+  display: none;
+}
+
 .display-none {
   display: none !important;
 }

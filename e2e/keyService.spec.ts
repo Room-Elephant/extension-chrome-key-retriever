@@ -5,9 +5,8 @@ import { type PageStorage, type StoredItem, Type } from "../src/domain/types";
 function fakeStorage(values: Record<string, string>) {
   const stored = new Map(Object.entries(values));
   const storage: PageStorage = {
-    getValues: async (type, keys) =>
-      new Map(keys.filter((key) => stored.has(`${type}:${key}`)).map((key) => [key, stored.get(`${type}:${key}`)!])),
-    setValue: async (type, key, value) => {
+    getValues: async (type, keys) => keys.map(({ key }) => stored.get(`${type}:${key}`)),
+    setValue: async (type, { key }, value) => {
       stored.set(`${type}:${key}`, value);
       return true;
     },
