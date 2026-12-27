@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
+    "types": ["chrome", "node"],
     "skipLibCheck": true
   },
   "include": [".", "../playwright.config.ts"]

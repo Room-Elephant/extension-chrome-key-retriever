@@ -8,13 +8,13 @@ function appStore(onStoreUpdate: (items: StoredItem[]) => Promise<void>) {
     if (namespace !== "local") return;
     if (!changes?.storeItems) return;
 
-    storeItems = changes.storeItems.newValue;
+    storeItems = changes.storeItems.newValue as Item[];
     onStoreUpdate(storeItems);
   });
 
   async function getItems() {
     try {
-      const storeResult = await chrome.storage.local.get(["storeItems"]);
+      const storeResult = await chrome.storage.local.get<{ storeItems?: Item[] }>(["storeItems"]);
       storeItems = storeResult["storeItems"] ?? [];
       return storeItems;
     } catch (e) {
