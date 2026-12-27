@@ -41,8 +41,7 @@ function newConfig({ target }) {
         patterns: [
           { from: "manifest.json", transform: manifestChanges[target] },
           { from: "src/*.{html,css}", to: "[name][ext]" },
-          { from: "images", to: "images" },
-          ...(isDev ? [{ from: "imagesDev", to: "images" }] : []),
+          { from: "images", to: "images", globOptions: { ignore: isDev ? [] : ["**/iconDev.png"] } },
           ...packageFiles,
         ],
       }),
