@@ -66,6 +66,8 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 
 For any enhancement or issue you can open a new ticket [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/issues/new).
 
+To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 <br/>
 
 # 🥷 Contributors
@@ -88,56 +90,3 @@ For any enhancement or issue you can open a new ticket [here](https://github.com
 Extension icon by Chanut-is-Industries and you can find it at <a  href="https://www.flaticon.com/free-icons/golden-retriever"  title="golden retriever icons">Golden retriever icons</a> on Flaticon
 
 Empty page image by brgfx and you can find it at <a  href="https://www.freepik.com/free-vector/dog-digging-dirt-white-background_18973243.htm#query=golden%20retriever%20bone&position=26&from_view=search&track=ais">Image by brgfx</a> on Freepik
-
-<br/>
-
-# 🏗️ Code structure
-
-The host is the website in the open tab. `src/host` is about the host, but only `src/host/injected` runs in it. Everything else runs in the extension.
-
-- `src/core`: the rules, and the state and actions of the popup. It doesn't know about the browser or the host, so it can be tested without them.
-- `src/ui`: draws the state and passes on what the user does.
-- `src/savedKeys.ts`: keeps the user's list of keys, in the extension's own storage.
-- `src/host`: reads and writes the host's cookies, local storage and session storage.
-- `src/host/injected`: the functions that `src/host/webStorage.ts` sends to the host.
-- `src/popup.ts`: connects all of them for the popup.
-- `src/import.ts`: the same for the page to import keys, which opens in a tab.
-
-`npm run lint` fails when a folder uses something it shouldn't.
-
-<br/>
-
-# 🧪 Browser tests
-
-The tests install the Chrome build in Chromium and use the popup on a test page. Chromium only needs to be installed once.
-
-```sh
-npm ci
-npx playwright install chromium
-npm run test:e2e
-```
-
-<br/>
-
-# 🔬 Test page
-
-A website with one example of each kind of key, to try the extension by hand, for example before a release. It says what to add and what Key Retriever should show.
-
-```sh
-npm run testPage
-```
-
-Then open http://app.key.localhost:8099/.
-
-<br/>
-
-# 📦 Releasing
-
-Push a tag with the new version, and GitHub builds the extension and publishes the release with the Chrome and Firefox ZIPs:
-
-```sh
-git tag v1.2.3
-git push origin v1.2.3
-```
-
-The version comes from the tag, so nothing needs to change in the code. A tag like `v1.2.3-beta` publishes a pre-release. Upload the ZIPs to the stores by hand.
