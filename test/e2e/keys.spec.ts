@@ -5,7 +5,7 @@ test("shows the empty state and validates the form", async ({ site, popup }) => 
   await popup.openOn(site);
   await expect(popup.page.locator("#emptyPage")).toBeVisible();
 
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   await popup.page.getByRole("button", { name: "Save" }).click();
   await expect(popup.page.getByText("Please choose a key.")).toBeVisible();
 
@@ -118,9 +118,9 @@ test("keeps keys after reopening, until they are deleted", async ({ site, popup 
   await expect(popup.row("First")).toBeVisible();
   await expect(popup.row("Second")).toBeVisible();
 
-  await popup.chooseAction("First", "Delete key");
+  await popup.chooseAction("First", "Remove entry");
   await expect(popup.row("First")).toHaveCount(0);
-  await popup.chooseAction("Second", "Delete key");
+  await popup.chooseAction("Second", "Remove entry");
   await expect(popup.page.locator("#emptyPage")).toBeVisible();
 });
 
@@ -129,7 +129,7 @@ test("doesn't allow the same alias twice for a storage type", async ({ site, pop
   await popup.addKey({ storage: "Local storage", key: "a", alias: "Token" });
   const message = popup.page.getByText("You already use this alias for this type of storage.");
 
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   await popup.page.locator("label", { hasText: "Local storage" }).click();
   await popup.page.locator("#key").fill("b");
   await popup.page.locator("#alias").fill(" token ");
@@ -151,11 +151,11 @@ test("doesn't allow the same alias twice for a storage type", async ({ site, pop
 
 test("doesn't accept an alias with only spaces", async ({ site, popup }) => {
   await popup.openOn(site);
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   await popup.page.locator("#key").fill("a");
   await popup.page.locator("#alias").fill("  ");
   await popup.page.getByRole("button", { name: "Save" }).click();
-  await expect(popup.page.getByText("Please choose an alias for your key.")).toBeVisible();
+  await expect(popup.page.getByText("Please choose an alias for your entry.")).toBeVisible();
 });
 
 test("edits a key without changing its place or the website's values", async ({ site, popup }) => {
@@ -167,7 +167,7 @@ test("edits a key without changing its place or the website's values", async ({ 
   await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });
   await popup.addKey({ storage: "Local storage", key: "b", alias: "Second" });
 
-  await popup.chooseAction("First", "Edit key");
+  await popup.chooseAction("First", "Edit entry");
   await expect(popup.page.locator("#localStorage")).toBeChecked();
   await expect(popup.page.locator("#key")).toHaveValue("a");
   await expect(popup.page.locator("#subKey")).toHaveValue("");
@@ -214,12 +214,12 @@ test("cancelling the form forgets what was typed", async ({ site, popup }) => {
   await popup.openOn(site);
   await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });
 
-  await popup.chooseAction("First", "Edit key");
+  await popup.chooseAction("First", "Edit entry");
   await popup.page.locator("#alias").fill("Changed");
   await popup.page.locator("#cancelFormBtn").click();
   await expect(popup.row("First")).toBeVisible();
 
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   await expect(popup.page.locator("#sessionStorage")).toBeChecked();
   await expect(popup.page.locator("#key")).toHaveValue("");
   await expect(popup.page.locator("#alias")).toHaveValue("");
@@ -234,12 +234,12 @@ test("keeps what was typed when the key can't be saved", async ({ site, popup })
       return Promise.reject(new Error("can't save"));
     };
   });
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   await popup.page.locator("#key").fill("a");
   await popup.page.locator("#alias").fill("First");
 
   await popup.page.getByRole("button", { name: "Save" }).click();
-  await expect(popup.page.getByText("Couldn't save your key.")).toBeVisible();
+  await expect(popup.page.getByText("Couldn't save your entry.")).toBeVisible();
   await expect(popup.page.locator("#key")).toHaveValue("a");
 
   await popup.page.getByRole("button", { name: "Save" }).click();
@@ -342,7 +342,7 @@ test("keeps what is being typed when another key is deleted", async ({ site, pop
   await popup.chooseAction("First", "Set value");
   await expect(popup.value("First")).toBeFocused();
   await popup.value("First").pressSequentially("draft");
-  await popup.chooseAction("Second", "Delete key");
+  await popup.chooseAction("Second", "Remove entry");
 
   await expect(popup.row("Second")).toHaveCount(0);
   await expect(popup.value("First")).toBeEditable();
@@ -386,8 +386,8 @@ test("can't add a key when the saved keys can't be read, so they aren't replaced
   });
 
   await popup.page.reload();
-  await expect(popup.page.getByText("Your keys couldn't be loaded")).toBeVisible();
-  await expect(popup.page.getByRole("button", { name: "Add key" })).toBeHidden();
+  await expect(popup.page.getByText("Your entries couldn't be loaded")).toBeVisible();
+  await expect(popup.page.getByRole("button", { name: "Add entry" })).toBeHidden();
   await expect(popup.page.locator("#emptyPage")).toBeHidden();
 
   await popup.page.reload();
@@ -398,7 +398,7 @@ test("can't add a key until the saved keys are loaded", async ({ site, popup }) 
   await popup.openOn(site);
   await holdBack(popup.page, "saved keys");
   await popup.page.reload();
-  await expect(popup.page.getByRole("button", { name: "Add key" })).toBeHidden();
+  await expect(popup.page.getByRole("button", { name: "Add entry" })).toBeHidden();
 
   await letThrough(popup.page);
   await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
@@ -411,7 +411,7 @@ test("keeps the form open when the values finish loading", async ({ site, popup 
 
   await holdBack(popup.page, "values");
   await popup.openOn(site);
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   await expect(popup.value("My local")).toHaveValue("");
 
   await letThrough(popup.page);

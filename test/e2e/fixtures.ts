@@ -42,7 +42,7 @@ export class Popup {
   }
 
   async addKey({ storage, key, subKey, domain, alias }: NewKey) {
-    await this.page.getByRole("button", { name: "Add key" }).click();
+    await this.page.getByRole("button", { name: "Add entry" }).click();
     await this.page.locator("#keyForm label", { hasText: storage }).click();
     await this.page.locator("#key").fill(key);
     if (subKey) await this.page.locator("#subKey").fill(subKey);
@@ -52,7 +52,7 @@ export class Popup {
     await expect(this.row(alias)).toBeVisible();
   }
 
-  async chooseAction(alias: string, action: "Set value" | "Edit key" | "Delete key") {
+  async chooseAction(alias: string, action: "Set value" | "Edit entry" | "Remove entry") {
     await this.row(alias).locator(".dropdown > button").click();
     await this.row(alias).getByRole("button", { name: action }).click();
   }

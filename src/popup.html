@@ -37,12 +37,12 @@
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
                 <button id="exportBtn" type="button" class="btn dropdown-item">
-                  <i class="fa-solid fa-file-export fa-lg me-2" style="color: var(--dark-gray)"></i>Export keys
+                  <i class="fa-solid fa-file-export fa-lg me-2" style="color: var(--dark-gray)"></i>Export entries
                 </button>
               </li>
               <li>
                 <a id="importLink" class="btn dropdown-item" href="import.html" target="_blank">
-                  <i class="fa-solid fa-file-import fa-lg me-2" style="color: var(--dark-gray)"></i>Import keys
+                  <i class="fa-solid fa-file-import fa-lg me-2" style="color: var(--dark-gray)"></i>Import entries
                 </a>
               </li>
             </ul>
@@ -53,10 +53,10 @@
     <section class="mt-1">
       <div id="emptyPage" class="flex flex-col align-items-center my-3 display-none">
         <img alt="empty page" class="mb-4" src="/images/empty-page.jpg" width="200" height="75" />
-        <em style="color: var(--medium-gray)">Key retriever is waiting for your new keys</em>
+        <em style="color: var(--medium-gray)">Key Retriever is waiting for your new entries</em>
       </div>
       <p id="failed" class="text-danger small display-none" role="alert">
-        Your keys couldn't be loaded. Close Key Retriever and open it again.
+        Your entries couldn't be loaded. Close Key Retriever and open it again.
       </p>
       <p id="unreadable" class="text-secondary small display-none">Some values can't be read on this page.</p>
       <ul id="keyList" class="list-group list-group-flush"></ul>
@@ -115,7 +115,7 @@
           <div class="form-floating mb-3">
             <input id="alias" type="text" class="form-control" name="alias" required />
             <label for="alias" class="form-label">Alias <span style="color: red">*</span></label>
-            <div id="aliasFeedback" class="invalid-feedback">Please choose an alias for your key.</div>
+            <div id="aliasFeedback" class="invalid-feedback">Please choose an alias for your entry.</div>
           </div>
           <p id="saveFailed" class="text-danger small" role="alert"></p>
         </form>
@@ -125,7 +125,7 @@
       <div id="keyListFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
         <button id="addKeyBtn" type="submit" class="btn btn-outline-success">
           <span class="btn-label"> <i class="fa-solid fa-circle-plus fa-lg me-1"></i></span>
-          Add key
+          Add entry
         </button>
       </div>
       <div id="keyFormFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">

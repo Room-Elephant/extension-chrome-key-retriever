@@ -138,7 +138,7 @@ test("a cookie of a domain the page can't use is missing and can't be set", asyn
 
 test("only asks for a domain for cookies, and checks it", async ({ site, popup }) => {
   await popup.openOn(site);
-  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
   const domain = popup.page.locator("#domain");
   await expect(domain).toBeHidden();
 
@@ -183,7 +183,7 @@ test("the domain of a key can be changed", async ({ context, site, popup }) => {
   await popup.addKey({ storage: "Cookies", key: "c", domain: "app.example.test", alias: "My cookie" });
   await expect(popup.value("My cookie")).toHaveValue("current");
 
-  await popup.chooseAction("My cookie", "Edit key");
+  await popup.chooseAction("My cookie", "Edit entry");
   await expect(popup.page.locator("#domain")).toHaveValue("app.example.test");
   await popup.page.locator("#domain").fill("not a domain");
   await popup.page.getByRole("button", { name: "Save" }).click();
