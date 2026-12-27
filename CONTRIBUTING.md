@@ -14,6 +14,14 @@ npm run watchDev
 
 This builds the extension into `dist_dev`, and again after each change. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `dist_dev`. Reload the extension there after a change.
 
+To have something to try it on, start the test page in another terminal:
+
+```sh
+npm run testPage
+```
+
+Then open http://app.key.localhost:8099/. It has one example of each kind of key, and says what to add and what Key Retriever should show.
+
 ## Building a release
 
 ```sh
@@ -65,19 +73,9 @@ A few tests in `test/e2e/firefox` do the main actions in Firefox, to find what o
 npm run test:firefox
 ```
 
-## Test page
-
-A website with one example of each kind of key, to try the extension by hand, for example before a release. It says what to add and what Key Retriever should show.
-
-```sh
-npm run testPage
-```
-
-Then open http://app.key.localhost:8099/.
-
 ## Releasing
 
-Push a tag with the new version, and GitHub builds the extension and publishes the release with the Chrome and Firefox ZIPs:
+Try the extension on the test page first. Then push a tag with the new version, and GitHub builds the extension and publishes the release with the Chrome and Firefox ZIPs:
 
 ```sh
 git tag v1.2.3
