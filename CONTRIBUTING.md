@@ -12,7 +12,7 @@ npm ci --ignore-scripts
 npm run watchDev
 ```
 
-This builds the extension into `dist_dev`, with its own icon, and again after each change. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `dist_dev`. Reload the extension there after a change.
+This builds the extension into `dist_dev`, and again after each change. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `dist_dev`. Reload the extension there after a change.
 
 ## Building a release
 
