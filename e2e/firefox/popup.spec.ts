@@ -52,6 +52,7 @@ test("keeps a cookie that is only for this host", async ({ site, popup }) => {
 
   await popup.setValue("Cookie", "new");
 
+  expect(await popup.value("Cookie")).toBe("new");
   await expect
     .poll(() => site.cookies())
     .toEqual([{ name: "c", value: "new", domain: "app.example.test", httpOnly: false }]);
@@ -79,6 +80,7 @@ test("creates a cookie that is missing", async ({ site, popup }) => {
 
   await popup.setValue("Cookie", "created");
 
+  expect(await popup.value("Cookie")).toBe("created");
   await expect
     .poll(() => site.cookies())
     .toEqual([{ name: "c", value: "created", domain: ".app.example.test", httpOnly: false }]);

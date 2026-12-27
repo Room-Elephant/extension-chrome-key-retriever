@@ -7,8 +7,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   projects: [
     { name: "chromium", testIgnore: "firefox/**" },
-    // Each test starts its own Firefox, and too many at once make them slow.
-    { name: "firefox", testMatch: "firefox/**/*.spec.ts", workers: 2 },
+    // Each test starts its own Firefox. The first start is slow, and so are too many at once.
+    { name: "firefox", testMatch: "firefox/**/*.spec.ts", workers: 2, timeout: 60_000 },
   ],
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
 });

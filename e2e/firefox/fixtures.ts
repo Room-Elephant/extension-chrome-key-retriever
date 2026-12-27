@@ -1,4 +1,4 @@
-import { expect, test as base } from "@playwright/test";
+import { test as base } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import http from "node:http";
 import { type AddressInfo } from "node:net";
@@ -63,8 +63,8 @@ export class Popup {
   async openOn(site: Site) {
     await this.goTo("popup.html");
     await this.driver.executeAsyncScript(async (url: string, done: () => void) => {
-      const [tab] = (await chrome.tabs.query({})).filter((tab) => tab.url === url);
-      await chrome.tabs.update(tab.id!, { active: true });
+      const tabs = await chrome.tabs.query({});
+      await chrome.tabs.update(tabs.find((tab) => tab.url === url)!.id!, { active: true });
       document.body.id = "before-reload";
       done();
       location.reload();
@@ -160,12 +160,12 @@ export class Popup {
     await this.clickIn(alias, `[id^=${button}]`);
   }
 
-  private async row(alias: string) {
+  private row(alias: string) {
     const xpath = `//ul[@id="keyList"]/li[.//*[text()="${alias}"]]`;
     return this.driver.wait(until.elementLocated(By.xpath(xpath)), TIMEOUT, `There is no key "${alias}"`);
   }
 
-  private async whenVisible(element: WebElement) {
+  private whenVisible(element: WebElement) {
     return this.driver.wait(until.elementIsVisible(element), TIMEOUT);
   }
 }
@@ -226,4 +226,4 @@ export const test = base.extend<{ downloads: string; siteUrl: string; firefox: D
   },
 });
 
-export { expect };
+export { expect } from "@playwright/test";
