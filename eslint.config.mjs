@@ -13,15 +13,17 @@ const pageGlobals = [
   "navigator",
   "fetch",
 ];
+// In the extension these are the popup's own, not the website's.
+const popupGlobals = ["document", "window", "localStorage", "sessionStorage"];
 
-/** Limits what the files in a folder of `src` can use. */
-function layer(folder, { globals, folders }) {
+/** Limits what some files of `src` can use. */
+function layer(files, { globals, imports }) {
   return {
-    files: [`src/${folder}/**/*.ts`],
+    files: [`src/${files}`],
     rules: {
       "no-restricted-globals": ["error", ...globals],
       "no-restricted-properties": ["error", ...globals.map((property) => ({ object: "globalThis", property }))],
-      "no-restricted-imports": ["error", { patterns: folders.map((name) => `**/${name}/**`) }],
+      "no-restricted-imports": ["error", { patterns: imports }],
     },
   };
 }
@@ -44,7 +46,33 @@ export default defineConfig([
       ],
     },
   },
-  layer("core", { globals: [...extensionGlobals, ...pageGlobals], folders: ["browser", "ui"] }),
-  layer("ui", { globals: extensionGlobals, folders: ["browser"] }),
-  layer("browser", { globals: ["document"], folders: ["ui"] }),
+  layer("core/**/*.ts", {
+    globals: [...extensionGlobals, ...pageGlobals],
+    imports: ["**/host/**", "**/savedKeys", "**/ui/**"],
+  }),
+  layer("ui/**/*.ts", { globals: extensionGlobals, imports: ["**/host/**", "**/savedKeys"] }),
+  layer("savedKeys.ts", { globals: popupGlobals, imports: ["**/host/**", "**/ui/**"] }),
+  layer("host/*.ts", { globals: popupGlobals, imports: ["**/injected/**", "**/savedKeys", "**/ui/**"] }),
+  // The only file that sends the injected code to the website.
+  layer("host/webStorage.ts", { globals: popupGlobals, imports: ["**/savedKeys", "**/ui/**"] }),
+  layer("popup.ts", { globals: extensionGlobals, imports: ["**/injected/**"] }),
+  layer("host/injected/**/*.ts", { globals: extensionGlobals, imports: [] }),
+  {
+    // Chrome copies each function to the website on its own, without the rest of the file.
+    files: ["src/host/injected/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ImportDeclaration[importKind!='type']",
+          message: "Injected functions can't use imports, only `import type`.",
+        },
+        {
+          selector:
+            ":matches(Program, Program > ExportNamedDeclaration) > :matches(VariableDeclaration, ClassDeclaration, TSEnumDeclaration)",
+          message: "Injected functions can't use anything declared outside of them.",
+        },
+      ],
+    },
+  },
 ]);

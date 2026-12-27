@@ -1,13 +1,12 @@
-import { PageKey, PageStorage, Type } from "../core/types";
-import { getCookies, setCookie } from "./cookie";
-import { getActiveTab } from "./tab";
+import { HostKey, HostStorage, Type } from "../core/types";
+import { getCookies, setCookie } from "./cookies";
 import { getWebStorageValues, setWebStorageValue } from "./webStorage";
 
-/** Gives access to the storage of the tab that is active when this is called. */
-function newPageStorage(): PageStorage {
+/** The way in to the storage of the host: the website in the tab that is active when this is called. */
+function newHostFacade(): HostStorage {
   const activeTab = getActiveTab();
 
-  async function getValues(type: Type, keys: PageKey[]) {
+  async function getValues(type: Type, keys: HostKey[]) {
     const tab = await activeTab;
     switch (type) {
       case Type.LOCAL:
@@ -19,7 +18,7 @@ function newPageStorage(): PageStorage {
     }
   }
 
-  async function setValue(type: Type, key: PageKey, value: string) {
+  async function setValue(type: Type, key: HostKey, value: string) {
     const tab = await activeTab;
     switch (type) {
       case Type.LOCAL:
@@ -37,4 +36,9 @@ function newPageStorage(): PageStorage {
   };
 }
 
-export default newPageStorage;
+async function getActiveTab(): Promise<chrome.tabs.Tab> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+export default newHostFacade;

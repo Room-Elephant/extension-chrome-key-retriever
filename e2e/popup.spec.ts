@@ -1,34 +1,34 @@
 import { expect, test } from "@playwright/test";
-import type { KeyService } from "../src/core/keyService";
+import type { KeyValues } from "../src/core/keyValues";
 import newPopup, { type PopupState } from "../src/core/popup";
-import { type StoredItem, Type, type ValueItem } from "../src/core/types";
+import { type SavedKey, Type, type KeyValue } from "../src/core/types";
 
-const item = (id: number): StoredItem => ({ id, type: Type.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
+const item = (id: number): SavedKey => ({ id, type: Type.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
 
 /** Starts the popup's logic without a browser. Each read of the values waits until the test answers it. */
-function startPopup(...items: StoredItem[]) {
+function startPopup(...keys: SavedKey[]) {
   const states: PopupState[] = [];
-  const reads: ((values: ValueItem[]) => void)[] = [];
-  let changedElsewhere: (items: StoredItem[]) => void = () => {};
-  const keys: KeyService = {
-    getItemsValue: () => new Promise((resolve) => reads.push(resolve)),
-    setItemValue: async () => "saved",
+  const reads: ((values: KeyValue[]) => void)[] = [];
+  let changedElsewhere: (keys: SavedKey[]) => void = () => {};
+  const keyValues: KeyValues = {
+    get: () => new Promise((resolve) => reads.push(resolve)),
+    set: async () => "saved",
   };
-  const store = {
-    getItems: async () => items,
-    saveItems: async () => {},
+  const savedKeys = {
+    getAll: async () => keys,
+    save: async () => {},
     onChange: (listener: typeof changedElsewhere) => (changedElsewhere = listener),
   };
-  const popup = newPopup(store, keys, (state) => states.push(state));
+  const popup = newPopup(savedKeys, keyValues, (state) => states.push(state));
   void popup.load();
 
   return {
     popup,
-    keys,
+    keyValues,
     states,
     reads,
     state: () => states[states.length - 1],
-    changeElsewhere: (items: StoredItem[]) => changedElsewhere(items),
+    changeElsewhere: (keys: SavedKey[]) => changedElsewhere(keys),
   };
 }
 
@@ -37,7 +37,7 @@ test("shows the keys before their values", async () => {
   await expect.poll(() => reads.length).toBe(1);
 
   expect(states).toHaveLength(1);
-  expect(state()).toMatchObject({ page: "list", rows: [{ item: item(1), mode: "closed" }] });
+  expect(state()).toMatchObject({ screen: "list", rows: [{ item: item(1), mode: "closed" }] });
 
   reads[0]([{ id: 1, value: "value" }]);
   await expect.poll(() => state().rows[0].value).toBe("value");
@@ -61,10 +61,10 @@ test("adding a key goes back to the list without waiting for the values", async 
   await expect.poll(() => reads.length).toBe(1);
 
   popup.openForm();
-  const { id: _id, ...newItem } = item(5);
-  void popup.addKey(newItem);
+  const { id: _id, ...newKey } = item(5);
+  void popup.addKey(newKey);
 
-  await expect.poll(() => state().page).toBe("list");
+  await expect.poll(() => state().screen).toBe("list");
   expect(state().rows.map((row) => row.item)).toEqual([item(4), item(5)]);
 });
 
@@ -89,7 +89,7 @@ test("keeps the open form and the draft when another window changes the keys", a
   popup.openForm();
   changeElsewhere([item(1), item(3)]);
 
-  expect(state().page).toBe("form");
+  expect(state().screen).toBe("form");
   expect(state().rows).toMatchObject([
     { item: item(1), mode: "editing", draft: "draft" },
     { item: item(3), mode: "closed" },
@@ -97,11 +97,11 @@ test("keeps the open form and the draft when another window changes the keys", a
 });
 
 test("cancelling an edit forgets the draft and the error", async () => {
-  const { popup, keys, state, reads } = startPopup(item(1));
+  const { popup, keyValues, state, reads } = startPopup(item(1));
   await expect.poll(() => reads.length).toBe(1);
   reads[0]([{ id: 1, value: "value" }]);
   await expect.poll(() => state().rows[0].value).toBe("value");
-  keys.setItemValue = async () => "failed";
+  keyValues.set = async () => "failed";
 
   popup.editValue(1);
   popup.changeDraft(1, "draft");

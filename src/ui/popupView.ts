@@ -1,7 +1,7 @@
 import { getElement, setVisible } from "./dom";
 import { parseCookieDomain } from "../core/cookieDomain";
 import { Popup, PopupState } from "../core/popup";
-import { NewStoredItem, Type } from "../core/types";
+import { NewKey, Type } from "../core/types";
 import newKeyRow, { KeyRow } from "./keyRow";
 
 /** Shows the state of the popup and passes on what the user does. It keeps no state of its own. */
@@ -19,13 +19,13 @@ function popupView(popup: Popup) {
     popup.closeForm();
   });
 
-  function render({ page, rows, unreadable }: PopupState) {
-    setVisible(getElement("emptyPage"), page === "list" && !rows.length);
-    setVisible(getElement("unreadable"), page === "list" && unreadable);
-    setVisible(keyList, page === "list");
-    setVisible(getElement("keyListFooter"), page === "list");
-    setVisible(getElement("addKeyForm"), page === "form");
-    setVisible(getElement("addKeyFooter"), page === "form");
+  function render({ screen, rows, unreadable }: PopupState) {
+    setVisible(getElement("emptyPage"), screen === "list" && !rows.length);
+    setVisible(getElement("unreadable"), screen === "list" && unreadable);
+    setVisible(keyList, screen === "list");
+    setVisible(getElement("keyListFooter"), screen === "list");
+    setVisible(getElement("addKeyForm"), screen === "form");
+    setVisible(getElement("addKeyFooter"), screen === "form");
 
     const ids = new Set(rows.map(({ item }) => item.id));
     for (const [id, { element }] of keyRows) {
@@ -46,17 +46,17 @@ function popupView(popup: Popup) {
   }
 
   async function saveForm() {
-    const newItem = readForm();
+    const newKey = readForm();
     form.classList.add("was-validated");
     if (!form.checkValidity()) return;
 
     form.classList.remove("was-validated");
     form.reset();
-    await popup.addKey(newItem);
+    await popup.addKey(newKey);
   }
 
   /** Also marks the fields that aren't right. */
-  function readForm(): NewStoredItem {
+  function readForm(): NewKey {
     const field = (name: string) => new FormData(form).get(name) as string;
     const type = field("storage") as Type;
     const alias = field("alias").trim();

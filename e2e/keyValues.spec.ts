@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import keyService from "../src/core/keyService";
-import { type PageStorage, type StoredItem, Type } from "../src/core/types";
+import newKeyValues from "../src/core/keyValues";
+import { type HostStorage, type SavedKey, Type } from "../src/core/types";
 
 function fakeStorage(values: Record<string, string>) {
   const stored = new Map(Object.entries(values));
-  const storage: PageStorage = {
+  const storage: HostStorage = {
     getValues: async (type, keys) => keys.map(({ key }) => stored.get(`${type}:${key}`)),
     setValue: async (type, { key }, value) => {
       stored.set(`${type}:${key}`, value);
@@ -14,7 +14,7 @@ function fakeStorage(values: Record<string, string>) {
   return { storage, stored };
 }
 
-const item = (id: number, type: Type, key: string, subKey?: string): StoredItem => ({
+const item = (id: number, type: Type, key: string, subKey?: string): SavedKey => ({
   id,
   type,
   key,
@@ -31,7 +31,7 @@ test("matches values to items by type, key and subkey", async () => {
     "local:null": "null",
   });
 
-  const values = await keyService(storage).getItemsValue([
+  const values = await newKeyValues(storage).get([
     item(1, Type.LOCAL, "a"),
     item(2, Type.SESSION, "a"),
     item(3, Type.COOKIE, "user", "token"),
@@ -63,7 +63,7 @@ for (const { name, before, after } of [
   test(`setting a subkey ${name}`, async () => {
     const { storage, stored } = fakeStorage(before === undefined ? {} : { "local:user": before });
 
-    expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe("saved");
+    expect(await newKeyValues(storage).set(item(1, Type.LOCAL, "user", "token"), "new")).toBe("saved");
 
     expect(stored.get("local:user")).toBe(after);
   });
@@ -83,8 +83,8 @@ for (const { type, before, shown, typed, after } of [
     const { storage, stored } = fakeStorage({ "local:user": `{"sub":${before}}` });
     const subKeyItem = item(1, Type.LOCAL, "user", "sub");
 
-    expect(await keyService(storage).getItemsValue([subKeyItem])).toEqual([{ id: 1, value: shown }]);
-    await keyService(storage).setItemValue(subKeyItem, typed);
+    expect(await newKeyValues(storage).get([subKeyItem])).toEqual([{ id: 1, value: shown }]);
+    await newKeyValues(storage).set(subKeyItem, typed);
 
     expect(stored.get("local:user")).toBe(`{"sub":${after}}`);
   });
@@ -94,7 +94,7 @@ test("doesn't overwrite a key when its current value can't be read", async () =>
   const { storage, stored } = fakeStorage({ "local:user": '{"name":"keep"}' });
   storage.getValues = () => Promise.reject(new Error("no access"));
 
-  expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe("failed");
+  expect(await newKeyValues(storage).set(item(1, Type.LOCAL, "user", "token"), "new")).toBe("failed");
 
   expect(stored.get("local:user")).toBe('{"name":"keep"}');
 });
@@ -105,7 +105,7 @@ test("still returns the other types when one can't be read", async () => {
   storage.getValues = (type, keys) =>
     type === Type.COOKIE ? getValues(type, keys) : Promise.reject(new Error("no access"));
 
-  const values = await keyService(storage).getItemsValue([item(1, Type.LOCAL, "l"), item(2, Type.COOKIE, "c")]);
+  const values = await newKeyValues(storage).get([item(1, Type.LOCAL, "l"), item(2, Type.COOKIE, "c")]);
 
   expect(values).toEqual([
     { id: 1, unreadable: true },

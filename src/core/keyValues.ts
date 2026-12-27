@@ -1,35 +1,35 @@
-import { PageStorage, SaveResult, StoredItem, Type, ValueItem } from "./types";
+import { HostStorage, SaveResult, SavedKey, Type, KeyValue } from "./types";
 import { getSubKey, setSubKey } from "./subKey";
 
-function keyService(pageStorage: PageStorage) {
-  async function getItemsValue(items: StoredItem[]): Promise<ValueItem[]> {
+function keyValues(hostStorage: HostStorage) {
+  async function get(items: SavedKey[]): Promise<KeyValue[]> {
     const values = await Promise.all(Object.values(Type).map((type) => getValuesOfType(items, type)));
     const valueById = new Map(values.flat().map((value) => [value.id, value]));
     return items.map(({ id }) => valueById.get(id) ?? { id });
   }
 
-  async function setItemValue(item: StoredItem, text: string): Promise<SaveResult> {
+  async function set(item: SavedKey, text: string): Promise<SaveResult> {
     const { type, key, subKey } = item;
     try {
       let value: string | undefined = text;
       if (subKey) {
-        const [currentValue] = await pageStorage.getValues(type, [item]);
+        const [currentValue] = await hostStorage.getValues(type, [item]);
         value = setSubKey(currentValue, subKey, text);
         if (value === undefined) return "invalid-json";
       }
-      return (await pageStorage.setValue(type, item, value)) ? "saved" : "failed";
+      return (await hostStorage.setValue(type, item, value)) ? "saved" : "failed";
     } catch (e) {
       console.log(`🐶 ~ could not set ${type} value for key ${key}:`, e);
       return "failed";
     }
   }
 
-  async function getValuesOfType(allItems: StoredItem[], type: Type): Promise<ValueItem[]> {
+  async function getValuesOfType(allItems: SavedKey[], type: Type): Promise<KeyValue[]> {
     const items = allItems.filter((item) => item.type === type);
     if (!items.length) return [];
 
     try {
-      const values = await pageStorage.getValues(type, items);
+      const values = await hostStorage.getValues(type, items);
       return items.map(({ id, subKey }, index) => {
         const value = values[index];
         return { id, value: subKey ? getSubKey(value, subKey) : value };
@@ -41,10 +41,10 @@ function keyService(pageStorage: PageStorage) {
   }
 
   return {
-    getItemsValue,
-    setItemValue,
+    get,
+    set,
   };
 }
 
-export default keyService;
-export type KeyService = ReturnType<typeof keyService>;
+export default keyValues;
+export type KeyValues = ReturnType<typeof keyValues>;
