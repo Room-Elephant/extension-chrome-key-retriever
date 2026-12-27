@@ -8,7 +8,6 @@ const ALIAS_ERRORS = {
   taken: "You already use this alias for this type of storage.",
 };
 
-/** The form to add or edit a key. */
 function newFormView(popup: Popup) {
   const element = getElement<HTMLFormElement>("key-form");
   const inputs = {
@@ -30,10 +29,10 @@ function newFormView(popup: Popup) {
 
     const { fields, errors, saveFailed } = form;
     for (const input of typeInputs) input.checked = input.value === fields.type;
-    setText(inputs.key, fields.key);
-    setText(inputs.subKey, fields.subKey);
-    setText(inputs.domain, fields.domain);
-    setText(inputs.alias, fields.alias);
+    inputs.key.value = fields.key;
+    inputs.subKey.value = fields.subKey;
+    inputs.domain.value = fields.domain;
+    inputs.alias.value = fields.alias;
 
     element.classList.toggle("was-validated", !!errors);
     inputs.key.setCustomValidity(errors?.key ?? "");
@@ -55,10 +54,6 @@ function newFormView(popup: Popup) {
   }
 
   return { render };
-}
-
-function setText(input: HTMLInputElement, text: string) {
-  if (input.value !== text) input.value = text; // Setting it moves the cursor, even to the same text.
 }
 
 export default newFormView;

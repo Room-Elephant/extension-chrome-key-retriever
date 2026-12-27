@@ -10,7 +10,6 @@ interface NewButton {
   classNames?: string;
   icon: Icon;
   label?: string;
-  /** Says what a button without a label does. */
   title?: string;
   onClick?: () => void;
 }
@@ -49,9 +48,8 @@ function newContainer(classNames: string, ...children: (Node | string)[]) {
   return container;
 }
 
-// Opens over the rest of the popup, like the button below the list, instead of making the list taller.
 const MENU_POSITION = {
-  strategy: "fixed",
+  strategy: "fixed", // Otherwise the open menu makes the list taller.
   modifiers: [
     { name: "preventOverflow", options: { padding: 6 } },
     { name: "offset", options: { offset: [0, 2] } },
@@ -94,7 +92,7 @@ function newMenuEntry(content: HTMLElement) {
 }
 
 function newLabelWithBadge(label: string, value: string) {
-  // Long values continue on the next line, because the end can be what tells them apart.
+  // Not cut off, because the end can be what tells long values apart.
   const badge = newText("badge text-bg-secondary text-wrap text-break text-start lh-sm me-3", value);
   return newContainer("mb-2", newText("me-2 fw-lighter", label), badge);
 }

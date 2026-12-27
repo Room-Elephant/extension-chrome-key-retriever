@@ -3,7 +3,6 @@ import { Popup, PopupState } from "../core/popup";
 import newFormView from "./formView";
 import newKeyRow, { KeyRow } from "./keyRow";
 
-/** Shows the state of the popup and passes on what the user does. It keeps no state of its own. */
 function popupView(popup: Popup) {
   const formView = newFormView(popup);
   const keyList = getElement("keyList");
