@@ -25,12 +25,12 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
-        
+        run: npm ci --ignore-scripts
+
       - name: Run ESLint
         run: npx eslint .
           --config .eslintrc.json
-          --ext .js
+          --ext .js,.ts
           --format @microsoft/eslint-formatter-sarif
           --output-file eslint-results.sarif
         continue-on-error: true
@@ -40,4 +40,3 @@ jobs:
         with:
           sarif_file: eslint-results.sarif
           wait-for-processing: true
-	
