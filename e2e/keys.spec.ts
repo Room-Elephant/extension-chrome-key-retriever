@@ -33,12 +33,12 @@ test("reads, views and copies values", async ({ site, popup }) => {
   await expect(popup.value("My cookie")).toHaveValue("cookie value");
 
   await expect(popup.value("My session")).toBeHidden();
-  await popup.chooseAction("My session", "View value");
+  await popup.toggleValue("My session", "View value");
   await expect(popup.value("My session")).toBeVisible();
-  await expect(popup.page.locator("#viewBtn-1")).toHaveText("Hide value");
-  await popup.chooseAction("My session", "Hide value");
+  await expect(popup.page.locator("#viewBtn-1")).toHaveAccessibleName("Hide value");
+  await popup.toggleValue("My session", "Hide value");
   await expect(popup.value("My session")).toBeHidden();
-  await expect(popup.page.locator("#viewBtn-1")).toHaveText("View value");
+  await expect(popup.page.locator("#viewBtn-1")).toHaveAccessibleName("View value");
 
   await popup.row("My local").locator("[id^=copyBtn]").click();
   await expect(popup.row("My local").locator(".fa-check")).toBeVisible();
@@ -76,11 +76,12 @@ test("shows empty and zero values, but not missing ones", async ({ site, popup }
   await popup.addKey({ storage: "Local storage", key: "user", subKey: "count", alias: "My count" });
   await popup.addKey({ storage: "Local storage", key: "missing", alias: "My missing" });
 
-  await popup.chooseAction("My empty", "View value");
+  await popup.toggleValue("My empty", "View value");
   await expect(popup.value("My empty")).toBeVisible();
-  await popup.chooseAction("My count", "View value");
+  await popup.toggleValue("My count", "View value");
   await expect(popup.value("My count")).toHaveValue("0");
-  await expect(popup.row("My missing").locator("[id^=viewBtn]")).toBeDisabled();
+  await expect(popup.row("My missing").locator("[id^=viewBtn]")).toBeHidden();
+  await expect(popup.row("My missing").locator("[id^=copyBtn]")).toBeHidden();
 });
 
 test("refresh picks up values changed by the page", async ({ site, popup }) => {
@@ -171,7 +172,7 @@ test("edits a key without changing its place or the website's values", async ({ 
   await popup.page.getByRole("button", { name: "Save" }).click();
 
   await expect(popup.value("Edited")).toHaveValue("abc");
-  await popup.chooseAction("Edited", "View value");
+  await popup.toggleValue("Edited", "View value");
   await expect(popup.row("Edited").locator(".badge")).toHaveText(["user", "token"]);
   await expect(popup.row("Edited").locator(".fa-folder-open")).toBeVisible();
   await expect(popup.page.locator("#keyList > li").first()).toContainText("Edited");
@@ -192,7 +193,7 @@ test("shows the whole name of a long key", async ({ site, popup }) => {
   await popup.openOn(site);
   await popup.addKey({ storage: "Local storage", key, alias: "Long" });
   await expect(popup.value("Long")).toHaveValue("user");
-  await popup.chooseAction("Long", "View value");
+  await popup.toggleValue("Long", "View value");
   await expect(popup.row("Long").getByText(key)).toBeVisible();
 
   const { width, contentWidth } = await popup.page
@@ -282,13 +283,26 @@ test("shows the saved value, also in other keys that contain it", async ({ site,
   await popup.addKey({ storage: "Local storage", key: "user", alias: "Whole key" });
   await popup.addKey({ storage: "Local storage", key: "user", subKey: "token", alias: "Only token" });
 
-  await popup.chooseAction("Only token", "View value");
+  await popup.toggleValue("Only token", "View value");
   await popup.setValue("Only token", "new");
 
   await expect(popup.value("Only token")).toBeVisible();
   await expect(popup.value("Only token")).toBeDisabled();
   await expect(popup.value("Only token")).toHaveValue("new");
   await expect(popup.value("Whole key")).toHaveValue('{"token":"new"}');
+});
+
+test("can't hide a value while it is being edited", async ({ site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("l", "local value"));
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
+  await popup.toggleValue("My local", "View value");
+
+  await popup.chooseAction("My local", "Set value");
+  await expect(popup.row("My local").getByRole("button", { name: "View value" })).toBeDisabled();
+
+  await popup.row("My local").getByRole("button", { name: "Apply" }).click();
+  await expect(popup.row("My local").getByRole("button", { name: "Hide value" })).toBeEnabled();
 });
 
 test("keeps what is being typed when another key is deleted", async ({ site, popup }) => {
