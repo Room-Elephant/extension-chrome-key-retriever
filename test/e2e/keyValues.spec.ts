@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import newKeyValues from "../src/core/keyValues";
-import { type HostStorage, type SavedKey, StorageType } from "../src/core/types";
+import newKeyValues from "../../src/core/keyValues";
+import { type HostStorage, type SavedKey, StorageType } from "../../src/core/types";
 
 function fakeStorage(values: Record<string, string>) {
   const stored = new Map(Object.entries(values));

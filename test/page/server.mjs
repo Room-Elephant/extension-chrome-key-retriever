@@ -1,4 +1,4 @@
-// A website to try Key Retriever on by hand: `node test-page/server.mjs`
+// A website to try Key Retriever on by hand: `npm run testPage`
 import console from "node:console";
 import { readFile } from "node:fs/promises";
 import http from "node:http";

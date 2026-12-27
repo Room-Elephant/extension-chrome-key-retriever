@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: firefox-report
-          path: playwright-report
+          path: test/report
           retention-days: 7
 
   chromium-tests:
@@ -105,5 +105,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: chromium-report
-          path: playwright-report
+          path: test/report
           retention-days: 7

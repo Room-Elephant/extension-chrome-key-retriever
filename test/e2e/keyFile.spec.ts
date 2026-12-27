@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "./fixtures";
-import { importKeys, keysToFile } from "../src/core/keyFile";
-import { type NewKey, type SavedKey, type SavedKeys, StorageType } from "../src/core/types";
+import { importKeys, keysToFile } from "../../src/core/keyFile";
+import { type NewKey, type SavedKey, type SavedKeys, StorageType } from "../../src/core/types";
 
 const token: NewKey = { type: StorageType.LOCAL, key: "user", subKey: "token", alias: "Token" };
 const cookie: NewKey = { type: StorageType.COOKIE, key: "c", domain: "example.test", alias: "Cookie" };

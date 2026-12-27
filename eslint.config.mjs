@@ -29,7 +29,7 @@ function layer(files, { globals, imports }) {
 }
 
 export default defineConfig([
-  globalIgnores(["dist_*/", "playwright-report/", "test-results/"]),
+  globalIgnores(["dist_*/", "test/report/", "test/results/"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   prettier,

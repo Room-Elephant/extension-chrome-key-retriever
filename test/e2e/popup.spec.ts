@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { EMPTY_FIELDS, type KeyFields } from "../src/core/keyForm";
-import type { KeyValue, KeyValues } from "../src/core/keyValues";
-import newPopup, { type PopupState } from "../src/core/popup";
-import { type SavedKey, StorageType } from "../src/core/types";
+import { EMPTY_FIELDS, type KeyFields } from "../../src/core/keyForm";
+import type { KeyValue, KeyValues } from "../../src/core/keyValues";
+import newPopup, { type PopupState } from "../../src/core/popup";
+import { type SavedKey, StorageType } from "../../src/core/types";
 
 const item = (id: number): SavedKey => ({ id, type: StorageType.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
 
