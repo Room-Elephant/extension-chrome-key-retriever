@@ -59,6 +59,9 @@ test("sets storage values", async ({ site, popup }) => {
   await popup.setValue("My local", "new local");
   await popup.setValue("My subkey", "new token");
 
+  await expect(popup.value("My session")).toHaveValue("new session");
+  await expect(popup.value("My local")).toHaveValue("new local");
+  await expect(popup.value("My subkey")).toHaveValue("new token");
   await expect.poll(() => site.evaluate(() => sessionStorage.getItem("s"))).toBe("new session");
   await expect.poll(() => site.evaluate(() => localStorage.getItem("l"))).toBe("new local");
   await expect

@@ -32,6 +32,7 @@ test("setting a missing cookie creates it", async ({ context, site, popup }) => 
 
   await popup.setValue("My cookie", "created");
 
+  await expect(popup.value("My cookie")).toHaveValue("created");
   await expect
     .poll(() => getCookies(context))
     .toEqual([{ name: "c", value: "created", domain: ".app.example.test", expires: -1 }]);
