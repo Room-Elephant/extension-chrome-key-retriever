@@ -38,7 +38,7 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/chrome": "^0.3.10",
-    "@types/node": "^20.19.43",
+    "@types/node": "^24.19.5",
     "addons-linter": "^10.18.0",
     "copy-webpack-plugin": "^14.0.0",
     "css-minimizer-webpack-plugin": "^8.0.0",
