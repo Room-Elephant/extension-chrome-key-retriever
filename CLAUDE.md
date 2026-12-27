@@ -42,6 +42,7 @@ Everything goes in one direction: a click calls an action of `src/core/popup.ts`
 ## Conventions
 
 - Write no comment by default. Add one only for a reason the code can't show, such as a browser's behaviour. If a comment would explain or excuse confusing code, fix the code instead. Use `/** */` for a whole declaration, without tags, and `//` for a step inside a function.
+- When a change adds or changes something users can see, update the test page in `test/page` too: a key in `CASES` if it needs new data, or a step in `STEPS`. It's for what is worth trying by hand, not a copy of the automated tests.
 - `README.md` is for users of the extension. Technical content goes in `CONTRIBUTING.md`.
 - Every pull request gets a label (`enhancement`, `bug`, `infra`, `documentation`, `refactor`, and also `dependencies` for updates) and links its related issues, with `Closes #N` only when it resolves them completely. Pull requests are squash-merged.
 - SonarCloud's check can pass with open issues. Fix those too before calling a pull request ready:
