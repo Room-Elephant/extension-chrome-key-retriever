@@ -5,8 +5,6 @@
     "target": "es2022",
     "strict": true,
     "sourceMap": true,
-    "rootDir": "src",
-    "noEmitOnError": true,
     "types": ["chrome"]
   },
   "include": ["src"]

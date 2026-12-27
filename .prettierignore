@@ -1,2 +1,1 @@
-dist_chrome/
-dist_firefox/
+*.md
