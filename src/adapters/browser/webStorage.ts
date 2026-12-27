@@ -1,24 +1,26 @@
+import { PageKey } from "../../domain/types";
+
 type WebStorage = "localStorage" | "sessionStorage";
 
 async function getWebStorageValues(
   tab: chrome.tabs.Tab,
   storage: WebStorage,
-  keys: string[],
-): Promise<Map<string, string>> {
+  keys: PageKey[],
+): Promise<(string | undefined)[]> {
   const [{ result }] = await chrome.scripting.executeScript({
     target: tabToTarget(tab),
-    args: [storage, keys],
+    args: [storage, keys.map(({ key }) => key)],
     func: readInPage,
   });
   if (!result) throw new Error(`The page doesn't allow reading its ${storage}`);
 
-  return new Map(result);
+  return result.map((value) => value ?? undefined);
 }
 
 async function setWebStorageValue(
   tab: chrome.tabs.Tab,
   storage: WebStorage,
-  key: string,
+  { key }: PageKey,
   value: string,
 ): Promise<boolean> {
   const [{ result }] = await chrome.scripting.executeScript({
@@ -36,11 +38,9 @@ function tabToTarget(tab: chrome.tabs.Tab): chrome.scripting.InjectionTarget {
 
 // The functions below run inside the page, so they can't use anything from outside their own body.
 
-function readInPage(storage: WebStorage, keys: string[]): [string, string][] | null {
+function readInPage(storage: WebStorage, keys: string[]): (string | null)[] | null {
   try {
-    return keys
-      .map((key): [string, string | null] => [key, window[storage].getItem(key)])
-      .filter((entry): entry is [string, string] => entry[1] !== null);
+    return keys.map((key) => window[storage].getItem(key));
   } catch {
     return null;
   }

@@ -1,4 +1,5 @@
 import { getElement, setVisible } from "../common";
+import { parseCookieDomain } from "../domain/keys/cookieDomain";
 import { Popup, PopupState } from "../domain/popup/popup";
 import { Type } from "../domain/types";
 import newKeyRow, { KeyRow } from "./keyRow";
@@ -44,14 +45,21 @@ function popupView(popup: Popup) {
   }
 
   async function saveForm() {
+    const field = (name: string) => new FormData(form).get(name) as string;
+    const type = field("storage") as Type;
+    const typedDomain = type === Type.COOKIE ? field("domain").trim() : "";
+    const domain = parseCookieDomain(typedDomain);
+
+    const wrongDomain = typedDomain && !domain;
+    getElement<HTMLInputElement>("domain").setCustomValidity(wrongDomain ? "Not a domain" : "");
     form.classList.add("was-validated");
     if (!form.checkValidity()) return;
 
-    const field = (name: string) => new FormData(form).get(name) as string;
     const newItem = {
-      type: field("storage") as Type,
+      type,
       key: field("key"),
       subKey: field("subKey") || undefined,
+      domain,
       alias: field("alias"),
     };
     form.classList.remove("was-validated");

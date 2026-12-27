@@ -1,25 +1,29 @@
-async function getCookies(tab: chrome.tabs.Tab, keys: string[]): Promise<Map<string, string>> {
-  const values = new Map<string, string>();
-  for (const { name, value } of await findCookies(tab)) {
-    if (keys.includes(name) && !values.has(name)) values.set(name, value);
-  }
-  return values;
+import { PageKey } from "../../domain/types";
+
+async function getCookies(tab: chrome.tabs.Tab, keys: PageKey[]): Promise<(string | undefined)[]> {
+  const cookies = await getPageCookies(tab);
+  return keys.map((key) => findCookie(cookies, key)?.value);
 }
 
-async function setCookie(tab: chrome.tabs.Tab, key: string, value: string): Promise<boolean> {
-  const existingCookie = (await findCookies(tab)).find(({ name }) => name === key);
+async function setCookie(tab: chrome.tabs.Tab, key: PageKey, value: string): Promise<boolean> {
+  const existingCookie = findCookie(await getPageCookies(tab), key);
   const details = existingCookie
     ? cookieToDetails(existingCookie)
-    : { name: key, domain: tabToStringDomain(tab), path: "/" };
+    : { name: key.key, domain: `.${key.domain ?? tabToUrl(tab).hostname}`, path: "/" };
 
   const cookie = await chrome.cookies.set({ ...details, url: tabToStringUrl(tab), value });
   return !!cookie;
 }
 
 /** The cookies the page can use. Cookies can share a name, the one with the most specific path comes first. */
-async function findCookies(tab: chrome.tabs.Tab) {
+async function getPageCookies(tab: chrome.tabs.Tab) {
   const cookies = await chrome.cookies.getAll({ url: tabToStringUrl(tab) });
   return cookies.sort((a, b) => b.path.length - a.path.length);
+}
+
+function findCookie(cookies: chrome.cookies.Cookie[], { key, domain }: PageKey) {
+  // Cookies shared with subdomains have a dot before the domain.
+  return cookies.find((cookie) => cookie.name === key && (!domain || cookie.domain.replace(/^\./, "") === domain));
 }
 
 function cookieToDetails({ hostOnly, session: _session, domain, ...details }: chrome.cookies.Cookie) {
@@ -29,13 +33,12 @@ function cookieToDetails({ hostOnly, session: _session, domain, ...details }: ch
 
 function tabToStringUrl(tab: chrome.tabs.Tab) {
   // Cookies can be limited to a path, so keep it.
-  const url = new URL(tab.url ?? "");
+  const url = tabToUrl(tab);
   return `${url.protocol}//${url.hostname}${url.pathname}`;
 }
 
-function tabToStringDomain(tab: chrome.tabs.Tab) {
-  const url = new URL(tab.url ?? "");
-  return `.${url.hostname}`;
+function tabToUrl(tab: chrome.tabs.Tab) {
+  return new URL(tab.url ?? "");
 }
 
 export { getCookies, setCookie };

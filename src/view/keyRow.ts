@@ -32,7 +32,7 @@ const ERRORS = {
 };
 
 /** One key in the list. The element stays the same while the key exists, `update` shows its new state. */
-function newKeyRow({ item: { id, type, alias, key, subKey } }: Row, popup: Popup) {
+function newKeyRow({ item: { id, type, alias, key, subKey, domain } }: Row, popup: Popup) {
   let shown: Row | undefined;
 
   const copyButton = newButton({ id: `copyBtn-${id}`, icon: COPY_ICON, onClick: copyValue });
@@ -74,8 +74,9 @@ function newKeyRow({ item: { id, type, alias, key, subKey } }: Row, popup: Popup
     }),
   );
 
-  const keyDetails = newContainer("flex flex-row", newLabelWithBadge("Key", key));
+  const keyDetails = newContainer("flex flex-row flex-wrap", newLabelWithBadge("Key", key));
   if (subKey) keyDetails.append(newLabelWithBadge("Subkey", subKey));
+  if (domain) keyDetails.append(newLabelWithBadge("Domain", domain));
 
   const element = document.createElement("li");
   element.className = "list-group-item";

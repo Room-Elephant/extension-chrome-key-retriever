@@ -7,6 +7,14 @@ const EXTENSION_PATH = path.resolve("dist_chrome");
 
 type StorageName = "Session storage" | "Local storage" | "Cookies";
 
+interface NewKey {
+  storage: StorageName;
+  key: string;
+  subKey?: string;
+  domain?: string;
+  alias: string;
+}
+
 export class Popup {
   constructor(
     readonly page: Page,
@@ -33,11 +41,12 @@ export class Popup {
     return this.row(alias).locator("textarea");
   }
 
-  async addKey({ storage, key, subKey, alias }: { storage: StorageName; key: string; subKey?: string; alias: string }) {
+  async addKey({ storage, key, subKey, domain, alias }: NewKey) {
     await this.page.getByRole("button", { name: "Add key" }).click();
     await this.page.locator("#addKeyForm label", { hasText: storage }).click();
     await this.page.locator("#key").fill(key);
     if (subKey) await this.page.locator("#subKey").fill(subKey);
+    if (domain) await this.page.locator("#domain").fill(domain);
     await this.page.locator("#alias").fill(alias);
     await this.page.getByRole("button", { name: "Save" }).click();
     await expect(this.row(alias)).toBeVisible();

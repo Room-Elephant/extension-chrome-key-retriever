@@ -1,4 +1,4 @@
-import { PageStorage, Type } from "../../domain/types";
+import { PageKey, PageStorage, Type } from "../../domain/types";
 import { getCookies, setCookie } from "./cookie";
 import { getActiveTab } from "./tab";
 import { getWebStorageValues, setWebStorageValue } from "./webStorage";
@@ -7,7 +7,7 @@ import { getWebStorageValues, setWebStorageValue } from "./webStorage";
 function browserFacade(): PageStorage {
   const activeTab = getActiveTab();
 
-  async function getValues(type: Type, keys: string[]) {
+  async function getValues(type: Type, keys: PageKey[]) {
     const tab = await activeTab;
     switch (type) {
       case Type.LOCAL:
@@ -19,7 +19,7 @@ function browserFacade(): PageStorage {
     }
   }
 
-  async function setValue(type: Type, key: string, value: string) {
+  async function setValue(type: Type, key: PageKey, value: string) {
     const tab = await activeTab;
     switch (type) {
       case Type.LOCAL:

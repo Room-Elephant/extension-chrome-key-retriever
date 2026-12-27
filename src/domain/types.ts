@@ -4,9 +4,15 @@ export enum Type {
   COOKIE = "cookie",
 }
 
-export interface StoredItem {
-  id: number;
+/** Where a value is in one of the page's storages. */
+export interface PageKey {
   key: string;
+  /** Only for cookies. Without it, the most specific cookie the page can use is meant. */
+  domain?: string;
+}
+
+export interface StoredItem extends PageKey {
+  id: number;
   subKey?: string;
   type: Type;
   alias: string;
@@ -25,9 +31,9 @@ export type SaveResult = "saved" | "failed" | "invalid-json";
 
 /** Reads and writes the raw values of the page. Both methods reject when the page can't be accessed. */
 export interface PageStorage {
-  /** Keys that don't exist are left out of the result. */
-  getValues(type: Type, keys: string[]): Promise<Map<string, string>>;
-  setValue(type: Type, key: string, value: string): Promise<boolean>;
+  /** Returns the values in the order of the keys, `undefined` for keys that don't exist. */
+  getValues(type: Type, keys: PageKey[]): Promise<(string | undefined)[]>;
+  setValue(type: Type, key: PageKey, value: string): Promise<boolean>;
 }
 
 /** Keeps the user's keys. */
