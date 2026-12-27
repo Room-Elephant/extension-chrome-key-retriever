@@ -89,10 +89,14 @@ Empty page image by brgfx and you can find it at <a  href="https://www.freepik.c
 
 # 🏗️ Code structure
 
-- `src/core`: the rules, and the state and actions of the popup. It doesn't know about the browser or the page, so it can be tested without them.
-- `src/browser`: reads and writes the open page's storage and cookies, and keeps the user's keys.
+The host is the website in the open tab. `src/host` is about the host, but only `src/host/injected` runs in it. Everything else runs in the extension.
+
+- `src/core`: the rules, and the state and actions of the popup. It doesn't know about the browser or the host, so it can be tested without them.
 - `src/ui`: draws the state and passes on what the user does.
-- `src/popup.ts`: connects the three.
+- `src/savedKeys.ts`: keeps the user's list of keys, in the extension's own storage.
+- `src/host`: reads and writes the host's cookies, local storage and session storage.
+- `src/host/injected`: the functions that `src/host/webStorage.ts` sends to the host.
+- `src/popup.ts`: connects all of them.
 
 `npm run lint` fails when a folder uses something it shouldn't.
 

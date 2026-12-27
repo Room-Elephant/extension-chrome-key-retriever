@@ -1,12 +1,12 @@
-import { PageKey } from "../core/types";
+import { HostKey } from "../core/types";
 
-async function getCookies(tab: chrome.tabs.Tab, keys: PageKey[]): Promise<(string | undefined)[]> {
-  const cookies = await getPageCookies(tab);
+async function getCookies(tab: chrome.tabs.Tab, keys: HostKey[]): Promise<(string | undefined)[]> {
+  const cookies = await getHostCookies(tab);
   return keys.map((key) => findCookie(cookies, key)?.value);
 }
 
-async function setCookie(tab: chrome.tabs.Tab, key: PageKey, value: string): Promise<boolean> {
-  const existingCookie = findCookie(await getPageCookies(tab), key);
+async function setCookie(tab: chrome.tabs.Tab, key: HostKey, value: string): Promise<boolean> {
+  const existingCookie = findCookie(await getHostCookies(tab), key);
   const details = existingCookie
     ? cookieToDetails(existingCookie)
     : { name: key.key, domain: `.${key.domain ?? tabToUrl(tab).hostname}`, path: "/" };
@@ -15,13 +15,13 @@ async function setCookie(tab: chrome.tabs.Tab, key: PageKey, value: string): Pro
   return !!cookie;
 }
 
-/** The cookies the page can use. Cookies can share a name, the one with the most specific path comes first. */
-async function getPageCookies(tab: chrome.tabs.Tab) {
+/** The cookies the host can use. Cookies can share a name, the one with the most specific path comes first. */
+async function getHostCookies(tab: chrome.tabs.Tab) {
   const cookies = await chrome.cookies.getAll({ url: tabToStringUrl(tab) });
   return cookies.sort((a, b) => b.path.length - a.path.length);
 }
 
-function findCookie(cookies: chrome.cookies.Cookie[], { key, domain }: PageKey) {
+function findCookie(cookies: chrome.cookies.Cookie[], { key, domain }: HostKey) {
   // Cookies shared with subdomains have a dot before the domain.
   return cookies.find((cookie) => cookie.name === key && (!domain || cookie.domain.replace(/^\./, "") === domain));
 }
