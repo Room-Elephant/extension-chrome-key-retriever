@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { Key } from "selenium-webdriver";
 import { expect, test } from "./fixtures";
 
 // The main actions, to find what only goes wrong in Firefox. The tests in Chromium have the details.
@@ -97,6 +98,41 @@ test("refreshes and copies a value", async ({ site, popup }) => {
 
   await popup.clickIn("Local", "[id^=copyBtn]");
   await popup.find("[id^=copyBtn][title=Copied]");
+});
+
+test("filters the keys of the website and fills the form with the chosen one", async ({ site, popup }) => {
+  await site.run((driver) =>
+    driver.executeScript(() => {
+      sessionStorage.setItem("theme", "dark");
+      sessionStorage.setItem("authToken", "abc");
+    }),
+  );
+  await popup.click("#addEntryBtn");
+  await popup.fill("#key", "auth");
+  await expect(async () => {
+    expect(await (await popup.find("#keySuggestions")).getText()).toBe("authToken");
+  }).toPass({ timeout: 5_000 });
+
+  await popup.click("#keySuggestions > li");
+  await popup.fill("#alias", "Token");
+  await popup.click("#saveEntryBtn");
+
+  expect(await popup.view("Token")).toBe("abc");
+});
+
+test("Tab goes from a long list of keys to the next field", async ({ site, popup, firefox }) => {
+  await site.run((driver) =>
+    driver.executeScript(() => {
+      for (let i = 0; i < 50; i++) sessionStorage.setItem(`key ${i}`, "");
+    }),
+  );
+  await popup.click("#addEntryBtn");
+  await popup.click("#key");
+  await popup.find("#keySuggestions > li");
+
+  await popup.fill("#key", Key.TAB);
+
+  expect(await firefox.switchTo().activeElement().getAttribute("id")).toBe("subKey");
 });
 
 test("exports the entries and imports them again", async ({ site, popup, downloads, firefox }) => {

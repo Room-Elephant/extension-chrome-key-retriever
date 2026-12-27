@@ -1,4 +1,5 @@
 import { getElement, setVisible } from "./dom";
+import newKeyInput from "./keyInput";
 import { EntryFields } from "../core/entryForm";
 import { Form, Popup } from "../core/popup";
 import { StorageType } from "../core/types";
@@ -10,8 +11,9 @@ const ALIAS_ERRORS = {
 
 function newFormView(popup: Popup) {
   const element = getElement<HTMLFormElement>("entry-form");
+  const keyInput = newKeyInput(popup.chooseKey);
   const inputs = {
-    key: getElement<HTMLInputElement>("key"),
+    key: keyInput.input,
     subKey: getElement<HTMLInputElement>("subKey"),
     domain: getElement<HTMLInputElement>("domain"),
     alias: getElement<HTMLInputElement>("alias"),
@@ -25,11 +27,14 @@ function newFormView(popup: Popup) {
   function render(form?: Form) {
     setVisible(getElement("entryForm"), !!form);
     setVisible(getElement("entryFormFooter"), !!form);
-    if (!form) return;
+    if (!form) {
+      keyInput.close();
+      return;
+    }
 
-    const { fields, errors, saveFailed } = form;
+    const { fields, keySuggestions, errors, saveFailed } = form;
     for (const input of typeInputs) input.checked = input.value === fields.type;
-    inputs.key.value = fields.key;
+    keyInput.render(fields.key, keySuggestions);
     inputs.subKey.value = fields.subKey;
     inputs.domain.value = fields.domain;
     inputs.alias.value = fields.alias;

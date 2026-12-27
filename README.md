@@ -44,6 +44,8 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 
 &nbsp;&nbsp;&nbsp;&nbsp; 😎 **List**: Watch your chosen keys of session/local/cookie storage
 
+&nbsp;&nbsp;&nbsp;&nbsp; 🔎 **Suggestions**: Choose from the keys the website has now, or type any other
+
 &nbsp;&nbsp;&nbsp;&nbsp; 🪄 **JSON**: You can even select a sub key inside a JSON value
 
 &nbsp;&nbsp;&nbsp;&nbsp; 🌐 **Domain**: Choose which domain's cookie to use when several share a name

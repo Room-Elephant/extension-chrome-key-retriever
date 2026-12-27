@@ -1,7 +1,8 @@
 import { entriesToFile } from "./entryFile";
 import { EMPTY_FIELDS, EntryErrors, EntryFields, entryToFields, fieldsToEntry, findErrors, nextId } from "./entryForm";
 import { EntryValues, SaveResult } from "./entryValues";
-import { Entry, EntryStore } from "./types";
+import { KeySuggestions } from "./keySuggestions";
+import { Entry, EntryStore, HostKey } from "./types";
 
 export interface Row {
   entry: Entry;
@@ -15,6 +16,7 @@ export interface Form {
   /** The entry that is being edited. Not set when adding one. */
   id?: number;
   fields: EntryFields;
+  keySuggestions: HostKey[];
   /** Not set until the user tries to save. */
   errors?: EntryErrors;
   saveFailed: boolean;
@@ -31,9 +33,16 @@ export interface PopupState {
 }
 
 /** Everything the user can do in the popup. Calls `render` with the new state after each change. */
-function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state: PopupState) => void) {
+function popup(
+  entryStore: EntryStore,
+  entryValues: EntryValues,
+  keySuggestions: KeySuggestions,
+  render: (state: PopupState) => void,
+) {
   let state: PopupState = { screen: "loading", rows: [], unreadable: false };
   let lastRead = 0;
+  let lastSuggestionsRead = 0;
+  let lastOpenedForm = 0;
 
   async function load() {
     entryStore.onChange((entries) => void setEntries(entries));
@@ -49,8 +58,12 @@ function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state:
   }
 
   function openForm(id?: number) {
+    lastOpenedForm++;
     const entry = getEntries().find((entry) => entry.id === id);
-    update({ form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, saveFailed: false } });
+    update({
+      form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, keySuggestions: [], saveFailed: false },
+    });
+    void readSuggestions();
   }
 
   function closeForm() {
@@ -60,7 +73,30 @@ function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state:
   function changeForm(fields: EntryFields) {
     const { form } = state;
     if (!form) return;
-    update({ form: { ...form, fields, errors: form.errors && findFormErrors(form.id, fields), saveFailed: false } });
+    const isOtherType = fields.type !== form.fields.type;
+    update({
+      form: {
+        ...form,
+        fields,
+        keySuggestions: isOtherType ? [] : form.keySuggestions,
+        errors: form.errors && findFormErrors(form.id, fields),
+        saveFailed: false,
+      },
+    });
+    if (isOtherType) void readSuggestions();
+  }
+
+  function chooseKey({ key, domain = "" }: HostKey) {
+    if (state.form) changeForm({ ...state.form.fields, key, domain });
+  }
+
+  async function readSuggestions() {
+    if (!state.form) return;
+    const read = ++lastSuggestionsRead;
+    const suggestions = await keySuggestions.get(state.form.fields.type);
+    // The form can be closed by now, or show another type of storage.
+    if (read !== lastSuggestionsRead || !state.form) return;
+    update({ form: { ...state.form, keySuggestions: suggestions } });
   }
 
   async function saveForm() {
@@ -73,6 +109,7 @@ function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state:
       return;
     }
 
+    const openedForm = lastOpenedForm;
     const entries = getEntries();
     const id = form.id ?? nextId(entries);
     const savedEntry = { ...fieldsToEntry(form.fields), id };
@@ -84,10 +121,12 @@ function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state:
       await entryStore.save(newEntries);
     } catch (e) {
       console.log("🐶 ~ could not save the entry:", e);
-      update({ form: { ...form, errors, saveFailed: true } });
+      const { form } = state; // It can have changed while saving, be closed, or be another one.
+      if (form && openedForm === lastOpenedForm)
+        update({ form: { ...form, errors: findFormErrors(form.id, form.fields), saveFailed: true } });
       return;
     }
-    await setEntries(newEntries, { form: undefined });
+    await setEntries(newEntries, openedForm === lastOpenedForm ? { form: undefined } : {});
   }
 
   function findFormErrors(id: number | undefined, fields: EntryFields) {
@@ -138,6 +177,7 @@ function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state:
   }
 
   async function refresh() {
+    void readSuggestions();
     const read = ++lastRead;
     const values = await entryValues.get(getEntries());
     if (read !== lastRead) return; // A newer read has started, these values can be old.
@@ -179,6 +219,7 @@ function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state:
     openForm,
     closeForm,
     changeForm,
+    chooseKey,
     saveForm,
     removeEntry,
     exportEntries,
