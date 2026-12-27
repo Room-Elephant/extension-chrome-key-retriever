@@ -1,4 +1,4 @@
-import { getElement, setVisible } from "./dom";
+import { downloadFile, getElement, setVisible } from "./dom";
 import { Popup, PopupState } from "../core/popup";
 import newFormView from "./formView";
 import newKeyRow, { KeyRow } from "./keyRow";
@@ -11,6 +11,8 @@ function popupView(popup: Popup) {
 
   getElement("addKeyBtn").addEventListener("click", () => popup.openForm());
   getElement("refreshBtn").addEventListener("click", popup.refresh);
+  const exportButton = getElement<HTMLButtonElement>("exportBtn");
+  exportButton.addEventListener("click", () => downloadFile("key-retriever-keys.json", popup.exportKeys()));
 
   function render({ screen, form, rows, unreadable }: PopupState) {
     const showList = screen === "list" && !form;
@@ -19,6 +21,7 @@ function popupView(popup: Popup) {
     setVisible(getElement("unreadable"), showList && unreadable);
     setVisible(keyList, showList);
     setVisible(getElement("keyListFooter"), showList);
+    exportButton.disabled = !rows.length;
     formView.render(form);
 
     const ids = new Set(rows.map(({ item }) => item.id));

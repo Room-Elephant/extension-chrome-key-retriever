@@ -6,10 +6,10 @@ const assets = require("./webpack.assets.js");
 module.exports = {
   mode: "development",
   devtool: "inline-source-map",
-  entry: "./src/popup.ts",
+  entry: { popup: "./src/popup.ts", import: "./src/import.ts" },
   output: {
     path: path.resolve(__dirname, "dist_dev"),
-    filename: "popup.js",
+    filename: "[name].js",
     clean: true,
   },
   resolve: {
@@ -43,6 +43,7 @@ module.exports = {
           },
         },
         { from: "./src/popup.html", to: "popup.html" },
+        { from: "./src/import.html", to: "import.html" },
         { from: "./src/popup.css", to: "popup.css" },
         ...assets,
         { from: "./images", to: "images" },

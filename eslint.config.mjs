@@ -55,7 +55,7 @@ export default defineConfig([
   layer("host/*.ts", { globals: popupGlobals, imports: ["**/injected/**", "**/savedKeys", "**/ui/**"] }),
   // The only file that sends the injected code to the website.
   layer("host/webStorage.ts", { globals: popupGlobals, imports: ["**/savedKeys", "**/ui/**"] }),
-  layer("popup.ts", { globals: extensionGlobals, imports: ["**/injected/**"] }),
+  layer("{popup,import}.ts", { globals: extensionGlobals, imports: ["**/injected/**"] }),
   layer("host/injected/**/*.ts", { globals: extensionGlobals, imports: [] }),
   {
     // Chrome copies each function to the website on its own, without the rest of the file.

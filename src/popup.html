@@ -16,9 +16,35 @@
           <img alt="logo" src="../images/icon48.png" width="48" height="48" class="me-3" />
           <h4>Key Retriever</h4>
         </div>
-        <button id="refreshBtn" type="button" class="btn" style="color: var(--green)">
-          <i class="fa-solid fa-arrows-rotate fa-lg"></i>
-        </button>
+        <div class="flex flex-row">
+          <button id="refreshBtn" type="button" class="btn px-2" title="Refresh values" style="color: var(--green)">
+            <i class="fa-solid fa-arrows-rotate fa-lg" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown">
+            <button
+              id="menuBtn"
+              type="button"
+              class="btn px-2"
+              title="More options"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="fa-solid fa-ellipsis-vertical" style="color: var(--dark-gray)" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <button id="exportBtn" type="button" class="btn dropdown-item">
+                  <i class="fa-solid fa-file-export fa-fw fa-lg me-2" style="color: var(--dark-gray)"></i>Export keys
+                </button>
+              </li>
+              <li>
+                <a id="importLink" class="btn dropdown-item" href="import.html" target="_blank">
+                  <i class="fa-solid fa-file-import fa-fw fa-lg me-2" style="color: var(--dark-gray)"></i>Import keys
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </header>
     <section class="mt-1">
