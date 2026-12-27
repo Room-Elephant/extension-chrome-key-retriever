@@ -58,7 +58,6 @@ for (const { name, before, after } of [
   { name: "keeps the other subkeys", before: '{"token":"old","name":"keep"}', after: '{"token":"new","name":"keep"}' },
   { name: "adds a missing subkey", before: '{"name":"keep"}', after: '{"name":"keep","token":"new"}' },
   { name: "creates a missing key", before: undefined, after: '{"token":"new"}' },
-  { name: "replaces a value that isn't an object", before: "not json", after: '{"token":"new"}' },
 ]) {
   test(`setting a subkey ${name}`, async () => {
     const { storage, stored } = fakeStorage(before === undefined ? {} : { "local:user": before });
@@ -68,6 +67,31 @@ for (const { name, before, after } of [
     expect(stored.get("local:user")).toBe(after);
   });
 }
+
+for (const { name, before, subKey } of [
+  { name: "text", before: "not json", subKey: "token" },
+  { name: "JSON text", before: '"text"', subKey: "token" },
+  { name: "null", before: "null", subKey: "token" },
+  { name: "a list, by name", before: "[1,2]", subKey: "token" },
+  { name: "a list, by its length", before: "[1,2]", subKey: "length" },
+  { name: "a list, by a position it doesn't have", before: "[1,2]", subKey: "5" },
+]) {
+  test(`refuses to set a subkey of ${name}`, async () => {
+    const { storage, stored } = fakeStorage({ "local:user": before });
+
+    expect(await newKeyValues(storage).set(item(1, Type.LOCAL, "user", subKey), "1")).toBe("no-subkeys");
+
+    expect(stored.get("local:user")).toBe(before);
+  });
+}
+
+test("sets a position of a list", async () => {
+  const { storage, stored } = fakeStorage({ "local:list": '["a","b"]' });
+
+  expect(await newKeyValues(storage).set(item(1, Type.LOCAL, "list", "1"), "new")).toBe("saved");
+
+  expect(stored.get("local:list")).toBe('["a","new"]');
+});
 
 for (const { type, before, shown, typed, after } of [
   { type: "text", before: '"5"', shown: "5", typed: "6", after: '"6"' },

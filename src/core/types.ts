@@ -27,7 +27,7 @@ export interface KeyValue {
   unreadable?: boolean;
 }
 
-export type SaveResult = "saved" | "failed" | "invalid-json";
+export type SaveResult = "saved" | "failed" | "invalid-json" | "no-subkeys";
 
 /** Reads and writes the raw values of the host. Both methods reject when the host can't be accessed. */
 export interface HostStorage {
@@ -38,6 +38,7 @@ export interface HostStorage {
 
 /** Keeps the user's keys. */
 export interface SavedKeys {
+  /** Rejects when the keys can't be read, which isn't the same as having none. */
   getAll(): Promise<SavedKey[]>;
   save(keys: SavedKey[]): Promise<void>;
   /** Also called for changes made by another window. */

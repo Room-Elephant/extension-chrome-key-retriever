@@ -20,6 +20,7 @@ function popupView(popup: Popup) {
   });
 
   function render({ screen, rows, unreadable }: PopupState) {
+    setVisible(getElement("failed"), screen === "failed");
     setVisible(getElement("emptyPage"), screen === "list" && !rows.length);
     setVisible(getElement("unreadable"), screen === "list" && unreadable);
     setVisible(keyList, screen === "list");

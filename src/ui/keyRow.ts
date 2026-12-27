@@ -29,6 +29,7 @@ const HIDE_OPTION = {
 const ERRORS = {
   failed: "Couldn't save the value on this page.",
   "invalid-json": "This sub-key holds JSON, and this isn't valid JSON.",
+  "no-subkeys": "The value of this key can't hold this sub-key.",
 };
 
 /** One key in the list. The element stays the same while the key exists, `update` shows its new state. */

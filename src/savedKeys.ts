@@ -1,13 +1,8 @@
 import { SavedKeys, SavedKey } from "./core/types";
 
 async function getAll(): Promise<SavedKey[]> {
-  try {
-    const { storeItems } = await chrome.storage.local.get<{ storeItems?: SavedKey[] }>(["storeItems"]);
-    return storeItems ?? [];
-  } catch (e) {
-    console.log("🐶 ~ could not get the saved keys:", e);
-    return [];
-  }
+  const { storeItems } = await chrome.storage.local.get<{ storeItems?: SavedKey[] }>(["storeItems"]);
+  return storeItems ?? [];
 }
 
 async function save(storeItems: SavedKey[]) {

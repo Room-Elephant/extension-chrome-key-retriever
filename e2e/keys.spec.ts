@@ -234,6 +234,35 @@ test("doesn't replace an object with text that isn't valid JSON", async ({ site,
   await expect.poll(() => site.evaluate(() => localStorage.getItem("user"))).toBe('{"roles":["a","b"]}');
 });
 
+test("doesn't replace text when setting its subkey", async ({ site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("user", "hello"));
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "user", subKey: "token", alias: "Token" });
+
+  await popup.setValue("Token", "new");
+
+  await expect(popup.row("Token").getByRole("alert")).toContainText("can't hold this sub-key");
+  expect(await site.evaluate(() => localStorage.getItem("user"))).toBe("hello");
+});
+
+test("can't add a key when the saved keys can't be read, so they aren't replaced", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
+  await popup.page.addInitScript(() => {
+    if (sessionStorage.getItem("failed")) return;
+    sessionStorage.setItem("failed", "once");
+    chrome.storage.local.get = () => Promise.reject(new Error("can't read"));
+  });
+
+  await popup.page.reload();
+  await expect(popup.page.getByText("Your keys couldn't be loaded")).toBeVisible();
+  await expect(popup.page.getByRole("button", { name: "Add key" })).toBeHidden();
+  await expect(popup.page.locator("#emptyPage")).toBeHidden();
+
+  await popup.page.reload();
+  await expect(popup.row("My local")).toBeVisible();
+});
+
 test("can't add a key until the saved keys are loaded", async ({ site, popup }) => {
   await popup.openOn(site);
   await holdBack(popup.page, "saved keys");
