@@ -24,11 +24,11 @@
         accept=".json,application/json"
         aria-label="File with keys"
       />
-      <div class="mt-3" role="status">
-        <p id="added" class="mb-1"></p>
-        <p id="skipped" class="text-secondary small"></p>
-        <p id="importError" class="text-danger"></p>
-      </div>
+      <output class="d-block mt-3">
+        <span id="added" class="d-block mb-1"></span>
+        <span id="skipped" class="d-block text-secondary small"></span>
+        <span id="importError" class="d-block text-danger"></span>
+      </output>
     </main>
     <script type="module" src="import.js"></script>
   </body>
