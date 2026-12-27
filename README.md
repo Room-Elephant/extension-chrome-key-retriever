@@ -52,6 +52,8 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 
 &nbsp;&nbsp;&nbsp;&nbsp; 🛠️ **Edit**: Change a key after adding it.
 
+&nbsp;&nbsp;&nbsp;&nbsp; 📤 **Export and import**: Save your keys to a file, to use them in another browser or share them. The values aren't included.
+
 &nbsp;&nbsp;&nbsp;&nbsp; ✅ **Copy**: Save the key value directly to your clipboard.
 
 &nbsp;&nbsp;&nbsp;&nbsp; 👀 **View**: Quickly check your key value.
@@ -98,7 +100,8 @@ The host is the website in the open tab. `src/host` is about the host, but only 
 - `src/savedKeys.ts`: keeps the user's list of keys, in the extension's own storage.
 - `src/host`: reads and writes the host's cookies, local storage and session storage.
 - `src/host/injected`: the functions that `src/host/webStorage.ts` sends to the host.
-- `src/popup.ts`: connects all of them.
+- `src/popup.ts`: connects all of them for the popup.
+- `src/import.ts`: the same for the page to import keys, which opens in a tab.
 
 `npm run lint` fails when a folder uses something it shouldn't.
 

@@ -1,4 +1,5 @@
-import { EMPTY_FIELDS, fieldsToKey, findErrors, KeyErrors, KeyFields, keyToFields } from "./keyForm";
+import { keysToFile } from "./keyFile";
+import { EMPTY_FIELDS, fieldsToKey, findErrors, KeyErrors, KeyFields, keyToFields, nextId } from "./keyForm";
 import { KeyValues, SaveResult } from "./keyValues";
 import { SavedKey, SavedKeys } from "./types";
 
@@ -76,7 +77,7 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     }
 
     const keys = getKeys();
-    const id = form.id ?? Math.max(0, ...keys.map((item) => item.id)) + 1;
+    const id = form.id ?? nextId(keys);
     const savedKey = { ...fieldsToKey(form.fields), id };
     // A key can be deleted in another window while it is being edited, so it isn't always there to replace.
     const newKeys = keys.some((item) => item.id === id)
@@ -103,6 +104,10 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     const keys = getKeys().filter((item) => item.id !== id);
     await savedKeys.save(keys);
     await setKeys(keys);
+  }
+
+  function exportKeys() {
+    return keysToFile(getKeys());
   }
 
   function toggleValue(id: number) {
@@ -179,6 +184,7 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     changeForm,
     saveForm,
     deleteKey,
+    exportKeys,
     toggleValue,
     editValue,
     cancelEdit,

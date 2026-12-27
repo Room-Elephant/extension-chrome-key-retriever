@@ -4,7 +4,7 @@ const packageFolder = (name) => path.dirname(require.resolve(`${name}/package.js
 const bootstrap = packageFolder("bootstrap");
 const fontAwesome = packageFolder("@fortawesome/fontawesome-free");
 
-/** The files of npm packages that popup.html loads, for the CopyPlugin. */
+/** The files of npm packages that popup.html and import.html load, for the CopyPlugin. */
 module.exports = [
   { from: `${bootstrap}/dist/css/bootstrap.min.css`, to: "assets/bootstrap/" },
   { from: `${bootstrap}/dist/js/bootstrap.bundle.min.js`, to: "assets/bootstrap/" },

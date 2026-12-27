@@ -19,7 +19,7 @@ export interface KeyErrors {
 
 const EMPTY_FIELDS: KeyFields = { type: StorageType.SESSION, key: "", subKey: "", domain: "", alias: "" };
 
-function keyToFields({ type, key, subKey = "", domain = "", alias }: SavedKey): KeyFields {
+function keyToFields({ type, key, subKey = "", domain = "", alias }: NewKey): KeyFields {
   return { type, key, subKey, domain, alias };
 }
 
@@ -47,8 +47,12 @@ function findErrors({ type, key, domain, alias }: KeyFields, otherKeys: SavedKey
   return errors;
 }
 
+function nextId(keys: SavedKey[]): number {
+  return Math.max(0, ...keys.map(({ id }) => id)) + 1;
+}
+
 function normalizeAlias(alias: string) {
   return alias.trim().toLowerCase();
 }
 
-export { EMPTY_FIELDS, fieldsToKey, findErrors, keyToFields };
+export { EMPTY_FIELDS, fieldsToKey, findErrors, keyToFields, nextId };

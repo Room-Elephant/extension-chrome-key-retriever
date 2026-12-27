@@ -8,10 +8,10 @@ const assets = require("./webpack.assets.js");
 
 module.exports = {
   mode: "none",
-  entry: "./src/popup.ts",
+  entry: { popup: "./src/popup.ts", import: "./src/import.ts" },
   output: {
     path: path.join(__dirname, "dist"),
-    filename: "popup.js",
+    filename: "[name].js",
   },
   plugins: [
     new CopyPlugin({
@@ -23,6 +23,7 @@ module.exports = {
             return content.toString().replace("../images/", "/images/");
           },
         },
+        { from: "./src/import.html", to: "import.html" },
         { from: "./src/popup.css", to: "popup.css" },
         ...assets,
         { from: "./images", to: "images" },

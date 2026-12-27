@@ -24,12 +24,25 @@ section {
   overflow-y: auto;
 }
 
+body:has(header .dropdown-menu.show) {
+  min-height: 12em;
+}
+
 section:has(.dropdown-menu.show) {
   min-height: 10em;
 }
 
 #key-form:not(:has(#cookies:checked)) #domainField {
   display: none;
+}
+
+body:has(.import-page) {
+  overflow: auto;
+}
+
+.import-page {
+  max-width: 40em;
+  margin: 2em auto;
 }
 
 .display-none {

@@ -13,4 +13,12 @@ function getElement<T extends HTMLElement = HTMLElement>(id: string): T {
   return element as T;
 }
 
-export { addClassesToElement, getElement, setVisible };
+function downloadFile(name: string, json: string): void {
+  const link = document.createElement("a");
+  link.download = name;
+  // Unlike a blob, this still works when the popup closes before the file is saved.
+  link.href = `data:application/json;charset=utf-8,${encodeURIComponent(json)}`;
+  link.click();
+}
+
+export { addClassesToElement, downloadFile, getElement, setVisible };
