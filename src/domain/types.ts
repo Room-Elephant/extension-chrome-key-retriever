@@ -13,6 +13,8 @@ export interface StoredItem {
   value?: string;
 }
 
+export type NewStoredItem = Omit<StoredItem, "id" | "value">;
+
 export type ValueItem = Pick<StoredItem, "id" | "value">;
 
 /** Reads and writes the raw values of the page. Both methods reject when the page can't be accessed. */

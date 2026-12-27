@@ -1,5 +1,5 @@
-import { Type, ValueItem } from "./domain/types";
-import { Item } from "./types/item";
+import { getElement } from "./common";
+import { NewStoredItem, StoredItem, Type, ValueItem } from "./domain/types";
 import { Action } from "./types/action";
 import { Page } from "./types/page";
 import { newSessionItem, newLocalItem, newCookieItem } from "./view/items";
@@ -13,7 +13,14 @@ const DEFAULT_PAGE = {
   listActions: false,
 };
 
-function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
+interface PageActions {
+  storeSave: (item: NewStoredItem) => void;
+  storeDelete: (id: number) => void;
+  storeSet: (item: StoredItem, value: string) => Promise<void>;
+  refreshValues: (items: StoredItem[]) => void;
+}
+
+function appPage({ storeSave, storeDelete, storeSet, refreshValues }: PageActions) {
   const PAGES = {
     EMPTY: {
       ...DEFAULT_PAGE,
@@ -32,18 +39,18 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
       addKeyFooter: true,
     },
   };
-  let presentationItems: Item[] = [];
+  let presentationItems: StoredItem[] = [];
   let valueItems: ValueItem[] = [];
 
-  document.getElementById("addKeyBtn").addEventListener("click", () => show(PAGES.ADD));
+  getElement("addKeyBtn").addEventListener("click", () => show(PAGES.ADD));
 
-  document.getElementById("refreshBtn").addEventListener("click", () => refreshValues(presentationItems));
+  getElement("refreshBtn").addEventListener("click", () => refreshValues(presentationItems));
 
-  document.getElementById("saveKeyBtn").addEventListener("click", () => {
+  getElement("saveKeyBtn").addEventListener("click", () => {
     if (formValidation()) onSaveItem();
   });
 
-  document.getElementById("cancelAddKeyBtn").addEventListener("click", () => {
+  getElement("cancelAddKeyBtn").addEventListener("click", () => {
     removeFormValidation();
     if (!presentationItems.length) {
       show(PAGES.EMPTY);
@@ -91,10 +98,10 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     [...viewCards].forEach((card) => card.classList.add("display-none"));
   }
 
-  function renderPresentationList(items: Item[]) {
+  function renderPresentationList(items: StoredItem[]) {
     presentationItems = items;
 
-    const keyListElement = document.getElementById("keyList");
+    const keyListElement = getElement("keyList");
     keyListElement.textContent = "";
 
     const actions: Action = {
@@ -124,48 +131,32 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     valueItems = itemValues || valueItems;
     if (newValue) {
       const updatableItem = valueItems.find(({ id }) => id === newValue.id);
-      updatableItem.value = newValue.value;
+      if (updatableItem) updatableItem.value = newValue.value;
     }
 
-    const itemsByValue = presentationItems.reduce(
-      (acc, curr) => {
-        const valueItem = valueItems.find(({ id }) => id === curr.id);
-        if (valueItem.value) {
-          acc.withValue = acc.withValue || [];
-          acc.withValue.push(valueItem);
-        } else {
-          acc.emptyValue = acc.emptyValue || [];
-          acc.emptyValue.push(valueItem);
-        }
+    presentationItems.forEach(({ id }) => renderValue(id, valueItems.find((item) => item.id === id)?.value));
+  }
 
-        return acc;
-      },
-      {} as { withValue?: ValueItem[]; emptyValue?: ValueItem[] },
-    );
+  function renderValue(id: number, value: string | undefined) {
+    const copyBtn = getElement(`copyBtn-${id}`);
+    const textArea = getElement<HTMLTextAreaElement>(`token-${id}`);
+    const viewBtn = getElement<HTMLButtonElement>(`viewBtn-${id}`);
 
-    itemsByValue.withValue?.forEach(({ id, value }) => {
-      const copyBtn = document.getElementById(`copyBtn-${id}`);
-      const textArea = document.getElementById(`token-${id}`) as HTMLTextAreaElement;
-      const viewBtn = document.getElementById(`viewBtn-${id}`) as HTMLButtonElement;
-
+    if (value) {
       copyBtn.classList.remove("display-none");
       textArea.defaultValue = value;
       // Once the user has typed in the text area, it only shows changes made through `value`.
       textArea.value = value;
       viewBtn.disabled = false;
-    });
+      return;
+    }
 
-    itemsByValue.emptyValue?.forEach(({ id }) => {
-      const copyBtn = document.getElementById(`copyBtn-${id}`);
-      const textArea = document.getElementById(`token-${id}`);
-      const viewBtn = document.getElementById(`viewBtn-${id}`) as HTMLButtonElement;
+    if (copyBtn.classList.contains("display-none")) return;
 
-      if (copyBtn.classList.contains("display-none")) return;
-
-      copyBtn.classList.add("display-none");
-      textArea.innerText = "";
-      viewBtn.disabled = true;
-    });
+    copyBtn.classList.add("display-none");
+    textArea.defaultValue = "";
+    textArea.value = "";
+    viewBtn.disabled = true;
   }
 
   function onSaveItem() {
@@ -176,21 +167,20 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
   }
 
   function onDeleteItem(itemId: number) {
-    const idToRemove = presentationItems.find((element) => itemId === element.id).id;
-
-    storeDelete(idToRemove);
+    storeDelete(itemId);
   }
 
   async function onSetItemValue(itemId: number, value: string) {
     const item = presentationItems.find(({ id }) => id === itemId);
+    if (!item) return;
+
     await storeSet(item, value);
 
-    const viewBtn = document.getElementById(`viewBtn-${itemId}`);
-    onViewValue(itemId, viewBtn);
+    onViewValue(itemId, getElement(`viewBtn-${itemId}`));
   }
 
   function onCopyValue(element: HTMLButtonElement, itemId: number) {
-    const token = document.getElementById(`token-${itemId}`)?.textContent;
+    const token = getElement(`token-${itemId}`).textContent;
     navigator.clipboard.writeText(token).then(
       function () {
         const icon = element.lastChild as HTMLElement;
@@ -217,7 +207,7 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     const keyDetails = document.getElementById(`key-${id}`);
 
     const icon = element.firstElementChild as HTMLElement;
-    const text = element.lastChild;
+    const text = element.lastChild as Text;
 
     if (icon.classList.contains("fa-eye")) {
       textArea.classList.remove("display-none");
@@ -234,13 +224,13 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     }
   }
 
-  function getFormData() {
+  function getFormData(): NewStoredItem {
     const alias: string = (document.getElementById("alias") as HTMLInputElement).value;
     const key: string = (document.getElementById("key") as HTMLInputElement).value;
     const subKey: string | undefined = (document.getElementById("subKey") as HTMLInputElement).value || undefined;
-    const storageType: string = (document.querySelector('input[name="storage"]:checked') as HTMLInputElement).value;
+    const type = (document.querySelector('input[name="storage"]:checked') as HTMLInputElement).value as Type;
 
-    return { alias, key, subKey, type: storageType };
+    return { alias, key, subKey, type };
   }
 
   function clearFormData() {
@@ -259,7 +249,7 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
   }
 
   function removeFormValidation() {
-    const form = document.getElementById("add-key-form");
+    const form = getElement("add-key-form");
     form.classList.remove("was-validated");
   }
 

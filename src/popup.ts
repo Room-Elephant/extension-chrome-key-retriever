@@ -2,8 +2,7 @@ import appPage from "./page";
 import browserFacade from "./adapters/browser/browserFacade";
 import appStore from "./adapters/persistence/store";
 import keyService from "./domain/keys/keyService";
-import { StoredItem } from "./domain/types";
-import { Item } from "./types/item";
+import { NewStoredItem, StoredItem } from "./domain/types";
 
 const store = appStore(onStoreUpdate);
 const keys = keyService(browserFacade());
@@ -18,8 +17,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   onStoreUpdate(await store.getItems());
 });
 
-async function onStoreUpdate(items: Item[]) {
-  if (!items?.length) {
+async function onStoreUpdate(items: StoredItem[]) {
+  if (!items.length) {
     page.show(page.PAGES.EMPTY);
     return;
   }
@@ -28,11 +27,11 @@ async function onStoreUpdate(items: Item[]) {
   page.show(page.PAGES.LIST);
 }
 
-function onSaveItem(formData) {
+function onSaveItem(formData: NewStoredItem) {
   store.addItem(formData);
 }
 
-function onDeleteKeys(itemId) {
+function onDeleteKeys(itemId: number) {
   store.removeItem(itemId);
 }
 

@@ -1,35 +1,34 @@
-import { addClassesToElement } from "../common";
-import { Item } from "../types/item";
-import { Icon, Option } from "../types/options";
+import { addClassesToElement, getElement } from "../common";
+import { Option } from "../types/options";
 import { Action } from "../types/action";
 import { NewItem } from "../types/components";
 import { newListItem, newButton, newTextArea, newDropdown, newLabelWithBadge } from "./components";
-import { Type } from "../domain/types";
+import { StoredItem, Type } from "../domain/types";
 
-function newSessionItem(item: Item, actions: Action) {
+function newSessionItem(item: StoredItem, actions: Action) {
   return newItem({ storageType: Type.SESSION, item, actions });
 }
 
-function newLocalItem(item: Item, actions: Action) {
+function newLocalItem(item: StoredItem, actions: Action) {
   return newItem({ storageType: Type.LOCAL, item, actions });
 }
 
-function newCookieItem(item: Item, actions: Action) {
+function newCookieItem(item: StoredItem, actions: Action) {
   return newItem({ storageType: Type.COOKIE, item, actions });
 }
 
 function newItem({ storageType, item, actions }: NewItem) {
   return newListItem({
     item: {
-      ...item,
+      id: item.id,
       text: item.alias,
       icon: iconByStorageType(storageType),
     },
     actions: itemActions({ id: item.id }),
-    footer: itemFooter({ ...item }),
+    footer: itemFooter(item),
   });
 
-  function itemActions({ id }: { id: Item["id"] }) {
+  function itemActions({ id }: { id: StoredItem["id"] }) {
     const copyButton = newButton({
       icon: {
         classNames: "fa-solid fa-copy fa-lg",
@@ -47,7 +46,7 @@ function newItem({ storageType, item, actions }: NewItem) {
     return [{ action: copyButton, visible: false }, { action: moreActionsButton }];
   }
 
-  function itemFooter({ id, key, subKey }: { id: Item["id"]; key: Item["key"]; subKey?: Item["subKey"] }) {
+  function itemFooter({ id, key, subKey }: StoredItem) {
     const footerBody = document.createElement("div");
     addClassesToElement(footerBody, "flex flex-col mb-2");
 
@@ -78,7 +77,7 @@ function newItem({ storageType, item, actions }: NewItem) {
     const applyButton = newButton({
       classNames: "btn btn-outline-success",
       onClick: () => {
-        const textArea = document.getElementById(`token-${item.id}`) as HTMLTextAreaElement;
+        const textArea = getElement<HTMLTextAreaElement>(`token-${item.id}`);
         textArea.disabled = true;
 
         hideApplyFooter(item.id);
@@ -89,7 +88,7 @@ function newItem({ storageType, item, actions }: NewItem) {
       label: "Apply",
       icon: {
         classNames: "fa-solid fa-floppy-disk fa-lg me-1",
-      } as Icon,
+      },
     });
 
     const cancelButton = newButton({
@@ -110,7 +109,7 @@ function newItem({ storageType, item, actions }: NewItem) {
   }
 }
 
-function moreActions({ id, actions }) {
+function moreActions({ id, actions }: { id: number; actions: Action }) {
   const options: Option[] = [
     {
       id: `viewBtn-${id}`,
@@ -150,27 +149,27 @@ function moreActions({ id, actions }) {
   return newDropdown({ options });
 }
 
-function showFooter(id: string) {
-  const textArea = document.getElementById(`token-${id}`) as HTMLTextAreaElement;
+function showFooter(id: number) {
+  const textArea = getElement<HTMLTextAreaElement>(`token-${id}`);
   textArea.classList.remove("display-none");
   textArea.disabled = false;
   textArea.focus();
-  const keyDetails = document.getElementById(`key-${id}`);
+  const keyDetails = getElement(`key-${id}`);
   keyDetails.classList.remove("display-none");
-  const textAreaFooter = document.getElementById(`textAreaFooter-${id}`);
+  const textAreaFooter = getElement(`textAreaFooter-${id}`);
   textAreaFooter.classList.remove("display-none");
 }
 
 function hideTokenArea(id: number) {
-  const textArea = document.getElementById(`token-${id}`) as HTMLTextAreaElement;
+  const textArea = getElement<HTMLTextAreaElement>(`token-${id}`);
   textArea.classList.add("display-none");
   textArea.disabled = true;
-  const keyDetails = document.getElementById(`key-${id}`);
+  const keyDetails = getElement(`key-${id}`);
   keyDetails.classList.add("display-none");
 }
 
 function hideApplyFooter(id: number) {
-  const textAreaFooter = document.getElementById(`textAreaFooter-${id}`);
+  const textAreaFooter = getElement(`textAreaFooter-${id}`);
   textAreaFooter.classList.add("display-none");
 }
 
