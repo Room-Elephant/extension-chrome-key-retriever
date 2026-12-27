@@ -143,11 +143,7 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     const valueById = new Map(values.map(({ id, value }) => [id, value]));
     update({
       unreadable: values.some(({ unreadable }) => unreadable),
-      rows: state.rows.map((row) => {
-        const value = valueById.get(row.item.id);
-        const nothingToView = row.mode === "viewing" && value === undefined;
-        return { ...row, value, mode: nothingToView ? "closed" : row.mode };
-      }),
+      rows: state.rows.map((row) => ({ ...row, value: valueById.get(row.item.id) })),
     });
   }
 

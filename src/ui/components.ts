@@ -10,28 +10,35 @@ interface NewButton {
   classNames?: string;
   icon: Icon;
   label?: string;
+  /** Says what a button without a label does. */
+  title?: string;
   onClick?: () => void;
 }
 
 function newIcon({ classNames, color }: Icon) {
   const icon = document.createElement("i");
+  icon.ariaHidden = "true"; // Otherwise screen readers read its symbol instead of the title of the button.
   addClassesToElement(icon, classNames);
   if (color) icon.style.color = `var(--${color})`;
   return icon;
 }
 
-function newButton({ id, classNames, icon, label, onClick }: NewButton) {
+function newButton({ id, classNames, icon, label, title, onClick }: NewButton) {
   const button = document.createElement("button");
   button.type = "button";
   if (id) button.id = id;
   addClassesToElement(button, classNames ? `btn ${classNames}` : "btn");
   if (onClick) button.addEventListener("click", onClick);
 
-  setButtonContent(button, { icon, label });
+  setButtonContent(button, { icon, label, title });
   return button;
 }
 
-function setButtonContent(button: HTMLButtonElement, { icon, label = "" }: Pick<NewButton, "icon" | "label">) {
+function setButtonContent(
+  button: HTMLButtonElement,
+  { icon, label = "", title = "" }: Pick<NewButton, "icon" | "label" | "title">,
+) {
+  button.title = title;
   button.replaceChildren(newIcon(icon), label);
 }
 
@@ -44,7 +51,10 @@ function newContainer(classNames: string, ...children: (Node | string)[]) {
 
 /** A menu behind a "more" button. Each group of options is separated by a line. */
 function newDropdown(...groups: HTMLButtonElement[][]) {
-  const toggle = newButton({ icon: { classNames: "fa-solid fa-ellipsis-vertical", color: "dark-gray" } });
+  const toggle = newButton({
+    classNames: "px-2",
+    icon: { classNames: "fa-solid fa-ellipsis-vertical", color: "dark-gray" },
+  });
   toggle.dataset.bsToggle = "dropdown";
   toggle.setAttribute("aria-expanded", "false");
 

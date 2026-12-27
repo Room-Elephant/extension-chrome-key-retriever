@@ -25,7 +25,7 @@ section {
 }
 
 section:has(.dropdown-menu.show) {
-  min-height: 12em;
+  min-height: 10em;
 }
 
 #key-form:not(:has(#cookies:checked)) #domainField {
@@ -64,6 +64,10 @@ section:has(.dropdown-menu.show) {
   color: white;
   background-color: var(--dark-gray);
   border-color: var(--dark-gray);
+}
+
+.btn:disabled {
+  border-color: transparent;
 }
 
 .text-bg-secondary {

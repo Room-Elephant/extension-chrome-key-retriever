@@ -17,14 +17,12 @@ const STORAGE_ICONS = {
   [StorageType.COOKIE]: { classNames: "fa-solid fa-cookie-bite fa-lg me-2", color: "yellow" },
 };
 
-const COPY_ICON = { classNames: "fa-solid fa-copy fa-lg", color: "dark-gray" };
-const COPIED_ICON = { classNames: "fa-solid fa-check fa-lg", color: "green" };
+const COPY = { icon: { classNames: "fa-solid fa-copy fa-lg", color: "dark-gray" }, title: "Copy value" };
+const COPIED = { icon: { classNames: "fa-solid fa-check fa-lg", color: "green" }, title: "Copied" };
 
-const VIEW_OPTION = { icon: { classNames: "fa-solid fa-eye fa-lg me-2", color: "dark-gray" }, label: "View value" };
-const HIDE_OPTION = {
-  icon: { classNames: "fa-solid fa-eye-slash fa-lg me-2", color: "dark-gray" },
-  label: "Hide value",
-};
+// `fa-fw` gives both icons the same width, so the buttons don't move.
+const VIEW = { icon: { classNames: "fa-solid fa-eye fa-fw fa-lg", color: "dark-gray" }, title: "View value" };
+const HIDE = { icon: { classNames: "fa-solid fa-eye-slash fa-fw fa-lg", color: "dark-gray" }, title: "Hide value" };
 
 const ERRORS = {
   failed: "Couldn't save the value on this page.",
@@ -36,8 +34,13 @@ const ERRORS = {
 function newKeyRow(id: number, popup: Popup) {
   let shown: Row | undefined;
 
-  const copyButton = newButton({ id: `copyBtn-${id}`, icon: COPY_ICON, onClick: copyValue });
-  const viewButton = newButton({ id: `viewBtn-${id}`, ...VIEW_OPTION, onClick: () => popup.toggleValue(id) });
+  const copyButton = newButton({ id: `copyBtn-${id}`, classNames: "px-2", ...COPY, onClick: copyValue });
+  const viewButton = newButton({
+    id: `viewBtn-${id}`,
+    classNames: "px-2",
+    ...VIEW,
+    onClick: () => popup.toggleValue(id),
+  });
   const setButton = newButton({
     id: `setBtn-${id}`,
     icon: { classNames: "fa-solid fa-wand-magic-sparkles fa-lg me-2", color: "dark-gray" },
@@ -63,6 +66,7 @@ function newKeyRow(id: number, popup: Popup) {
   textArea.rows = 1;
   textArea.addEventListener("input", () => popup.changeDraft(id, textArea.value));
 
+  const noValue = newText("text-secondary small", "No value to show.");
   const error = newText("text-danger small", "");
   error.role = "alert";
 
@@ -90,9 +94,9 @@ function newKeyRow(id: number, popup: Popup) {
     newContainer(
       "flex justify-content-between align-items-center w-100",
       title,
-      newContainer("flex flex-row", copyButton, newDropdown([viewButton, setButton], [editButton, deleteButton])),
+      newContainer("flex flex-row", copyButton, viewButton, newDropdown([setButton], [editButton, deleteButton])),
     ),
-    newContainer("flex flex-col mb-2", keyDetails, textArea, error),
+    newContainer("flex flex-col mb-2", keyDetails, textArea, noValue, error),
     editActions,
   );
 
@@ -103,11 +107,13 @@ function newKeyRow(id: number, popup: Popup) {
     shown = row;
 
     setVisible(copyButton, value !== undefined);
-    viewButton.disabled = value === undefined;
-    setButtonContent(viewButton, mode === "viewing" ? HIDE_OPTION : VIEW_OPTION);
+    // While editing, hiding the value would lose what was typed.
+    viewButton.disabled = mode === "editing";
+    setButtonContent(viewButton, mode === "viewing" ? HIDE : VIEW);
 
     setVisible(keyDetails, mode !== "closed");
-    setVisible(textArea, mode !== "closed");
+    setVisible(textArea, mode === "editing" || (mode === "viewing" && value !== undefined));
+    setVisible(noValue, mode === "viewing" && value === undefined);
     setVisible(editActions, mode === "editing");
     error.textContent = row.error ? ERRORS[row.error] : "";
 
@@ -128,8 +134,8 @@ function newKeyRow(id: number, popup: Popup) {
     if (shown?.value === undefined) return;
     try {
       await navigator.clipboard.writeText(shown.value);
-      setButtonContent(copyButton, { icon: COPIED_ICON });
-      setTimeout(() => setButtonContent(copyButton, { icon: COPY_ICON }), 1000);
+      setButtonContent(copyButton, COPIED);
+      setTimeout(() => setButtonContent(copyButton, COPY), 1000);
     } catch (e) {
       console.log("🐶 ~ could not copy text due to:", e);
     }
