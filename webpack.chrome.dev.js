@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 const CopyPlugin = require("copy-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const assets = require("./webpack.assets.js");
@@ -36,7 +36,7 @@ module.exports = {
           to: "manifest.json",
           transform(content) {
             const manifest = JSON.parse(content.toString());
-            if (manifest.action && manifest.action.default_popup) {
+            if (manifest.action?.default_popup) {
               manifest.action.default_popup = manifest.action.default_popup.replace("src/popup.html", "popup.html");
             }
             return JSON.stringify(manifest, null, 2);
