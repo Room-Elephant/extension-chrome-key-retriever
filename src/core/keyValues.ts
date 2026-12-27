@@ -11,11 +11,12 @@ function keyValues(hostStorage: HostStorage) {
   async function set(item: SavedKey, text: string): Promise<SaveResult> {
     const { type, key, subKey } = item;
     try {
-      let value: string | undefined = text;
+      let value = text;
       if (subKey) {
         const [currentValue] = await hostStorage.getValues(type, [item]);
-        value = setSubKey(currentValue, subKey, text);
-        if (value === undefined) return "invalid-json";
+        const result = setSubKey(currentValue, subKey, text);
+        if ("error" in result) return result.error;
+        value = result.value;
       }
       return (await hostStorage.setValue(type, item, value)) ? "saved" : "failed";
     } catch (e) {

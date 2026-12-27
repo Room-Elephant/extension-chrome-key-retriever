@@ -154,3 +154,20 @@ test("only asks for a domain for cookies, and checks it", async ({ site, popup }
   await expect(popup.row("My key")).toBeVisible();
   await expect(popup.row("My key").getByText("Domain")).toHaveCount(0);
 });
+
+test("uses the cookies of the address the website has moved to", async ({ context, site, popup }) => {
+  const cookie = { name: "c", domain: "app.example.test", expires: EXPIRES };
+  await context.addCookies([
+    { ...cookie, value: "one", path: "/one" },
+    { ...cookie, value: "two", path: "/two" },
+  ]);
+  await site.goto(`${SITE_URL}one`);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+  await expect(popup.value("My cookie")).toHaveValue("one");
+
+  await site.evaluate(() => history.pushState(null, "", "/two"));
+  await popup.page.locator("#refreshBtn").click();
+
+  await expect(popup.value("My cookie")).toHaveValue("two");
+});

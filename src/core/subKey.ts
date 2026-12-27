@@ -1,36 +1,43 @@
 /** Text strings are shown as they are, anything else as JSON. */
 function getSubKey(value: string | undefined, subKey: string): string | undefined {
   const object = parseObject(value);
-  if (!Object.hasOwn(object, subKey)) return undefined;
+  if (!object || !Object.hasOwn(object, subKey)) return undefined;
 
   const subValue = object[subKey];
   return typeof subValue === "string" ? subValue : JSON.stringify(subValue);
 }
 
-/** Returns nothing when the subkey holds an object or a list and the text isn't valid JSON. */
-function setSubKey(value: string | undefined, subKey: string, text: string): string | undefined {
-  const object = parseObject(value);
-  const current = Object.hasOwn(object, subKey) ? object[subKey] : "";
+/** Refuses changes that would lose what the value or its subkey holds now. */
+function setSubKey(
+  value: string | undefined,
+  subKey: string,
+  text: string,
+): { value: string } | { error: "invalid-json" | "no-subkeys" } {
+  const object = value === undefined ? {} : parseObject(value);
+  if (!object) return { error: "no-subkeys" };
+  // A list only has the positions it already holds.
+  if (Array.isArray(object) && !Object.keys(object).includes(subKey)) return { error: "no-subkeys" };
 
+  const current = Object.hasOwn(object, subKey) ? object[subKey] : "";
   let subValue: unknown = text;
   // Keeps numbers, booleans and objects from turning into text when they're edited.
   if (typeof current !== "string") {
     try {
       subValue = JSON.parse(text);
     } catch {
-      if (typeof current === "object" && current !== null) return undefined;
+      if (typeof current === "object" && current !== null) return { error: "invalid-json" };
     }
   }
-  return JSON.stringify(Object.assign(object, { [subKey]: subValue }));
+  return { value: JSON.stringify(Object.assign(object, { [subKey]: subValue })) };
 }
 
-/** Values that aren't a JSON object count as an empty one. */
-function parseObject(value: string | undefined): Record<string, unknown> {
+/** Returns nothing for values that aren't a JSON object or list. */
+function parseObject(value: string | undefined): Record<string, unknown> | undefined {
   try {
-    const parsed: unknown = JSON.parse(value ?? "{}");
-    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : {};
+    const parsed: unknown = JSON.parse(value ?? "");
+    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
   } catch {
-    return {};
+    return undefined;
   }
 }
 

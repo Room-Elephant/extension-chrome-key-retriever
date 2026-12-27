@@ -11,7 +11,8 @@ export interface Row {
 }
 
 export interface PopupState {
-  screen: "loading" | "list" | "form";
+  /** "failed" when the saved keys can't be read. Adding a key then would replace all of them. */
+  screen: "loading" | "failed" | "list" | "form";
   rows: Row[];
   /** Some of the values couldn't be read from the host. */
   unreadable: boolean;
@@ -24,7 +25,15 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
 
   async function load() {
     savedKeys.onChange((keys) => void setKeys(keys));
-    await setKeys(await savedKeys.getAll(), "list");
+    let keys: SavedKey[];
+    try {
+      keys = await savedKeys.getAll();
+    } catch (e) {
+      console.log("🐶 ~ could not get the saved keys:", e);
+      update({ screen: "failed" });
+      return;
+    }
+    await setKeys(keys, "list");
   }
 
   function openForm() {
