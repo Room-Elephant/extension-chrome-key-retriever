@@ -49,7 +49,7 @@ jobs:
           (cd dist_firefox && zip -r "../release/key-retriever-firefox-${GITHUB_REF_NAME#v}.zip" .)
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: Release ${{ github.ref_name }}
           generate_release_notes: true
