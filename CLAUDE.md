@@ -35,7 +35,6 @@ Everything goes in one direction: a click calls an action of `src/core/popup.ts`
 
 - The user's entries are in `chrome.storage.local` under `storeItems`. Never rename it or its fields, or users lose their entries. The test "still works with entries saved by version 1.0.1" guards this.
 - An "entry" is what the user saves in Key Retriever, and a "key" or "sub-key" is the name of the item on the website.
-- Partitioned cookies aren't supported (#210).
 - Firefox and Chrome can behave differently. Check a claim about browsers in both before relying on it or writing it in a comment.
 - The tests open the popup in a tab, not from the toolbar. What depends on the real popup has to be checked by hand: for example, Escape always closes it in Firefox, but in Chrome the page can prevent that.
 - In layout tests, make the window 400 pixels wide before measuring. It's much wider by default, and then the storage buttons don't wrap like they do in the popup.
