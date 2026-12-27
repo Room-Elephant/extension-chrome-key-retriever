@@ -185,6 +185,22 @@ test("edits a key without changing its place or the website's values", async ({ 
   await expect(popup.value("Edited")).toHaveValue("abc");
 });
 
+test("shows the whole name of a long key", async ({ site, popup }) => {
+  const key = "CognitoIdentityServiceProvider.4f8a1b2c3d4e5f6a7b8c9d0e1f.LastAuthUser";
+  await site.evaluate((key) => localStorage.setItem(key, "user"), key);
+  await popup.page.setViewportSize({ width: 432, height: 600 });
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key, alias: "Long" });
+  await expect(popup.value("Long")).toHaveValue("user");
+  await popup.chooseAction("Long", "View value");
+  await expect(popup.row("Long").getByText(key)).toBeVisible();
+
+  const { width, contentWidth } = await popup.page
+    .locator("section")
+    .evaluate((section) => ({ width: section.clientWidth, contentWidth: section.scrollWidth }));
+  expect(contentWidth).toBe(width);
+});
+
 test("cancelling the form forgets what was typed", async ({ site, popup }) => {
   await popup.openOn(site);
   await popup.addKey({ storage: "Local storage", key: "a", alias: "First" });

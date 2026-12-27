@@ -74,7 +74,9 @@ function newMenuEntry(content: HTMLElement) {
 }
 
 function newLabelWithBadge(label: string, value: string) {
-  return newContainer("mb-2", newText("me-2 fw-lighter", label), newText("badge text-bg-secondary me-3", value));
+  // Long values continue on the next line, because the end can be what tells them apart.
+  const badge = newText("badge text-bg-secondary text-wrap text-break text-start lh-sm me-3", value);
+  return newContainer("mb-2", newText("me-2 fw-lighter", label), badge);
 }
 
 function newText(classNames: string, text: string) {
