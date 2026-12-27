@@ -41,24 +41,8 @@ jobs:
       - name: Check types
         run: npm run typecheck
 
-  firefox-package:
-    name: Firefox package
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: ".nvmrc"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      - name: Build and check with Mozilla's linter
+      # Only the manifest is different in Chrome, so this checks the code of both.
+      - name: Build the Firefox package and check it with Mozilla's linter
         run: npm run lintFirefox
 
   firefox-tests:
