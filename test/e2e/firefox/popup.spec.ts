@@ -104,16 +104,24 @@ test("filters the keys of the website and fills the form with the chosen one", a
   await site.run((driver) =>
     driver.executeScript(() => {
       sessionStorage.setItem("theme", "dark");
-      sessionStorage.setItem("authToken", "abc");
+      sessionStorage.setItem("authUser", '{"name":"n","token":"abc"}');
     }),
   );
   await popup.click("#addEntryBtn");
   await popup.fill("#key", "auth");
   await expect(async () => {
-    expect(await (await popup.find("#keySuggestions")).getText()).toBe("authToken");
+    expect(await (await popup.find("#keySuggestions")).getText()).toBe("authUser");
   }).toPass({ timeout: 5_000 });
 
   await popup.click("#keySuggestions > li");
+  await popup.fill("#subKey", "tok");
+  await expect(async () => {
+    expect(await (await popup.find("#subKeySuggestions")).getText()).toBe("token");
+  }).toPass({ timeout: 5_000 });
+  const field = await (await popup.find("#subKey")).getRect();
+  const list = await (await popup.find("#subKeySuggestions")).getRect();
+  expect(list.y).toBeCloseTo(field.y + field.height, 0);
+  await popup.click("#subKeySuggestions > li");
   await popup.fill("#alias", "Token");
   await popup.click("#saveEntryBtn");
 

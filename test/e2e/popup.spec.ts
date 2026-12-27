@@ -24,8 +24,11 @@ function startPopup(...entries: Entry[]) {
     set: async () => "saved",
   };
   const suggestionReads: { type: StorageType; answer: (keys: HostKey[]) => void }[] = [];
-  const keySuggestions = {
-    get: (type: StorageType) => new Promise<HostKey[]>((answer) => suggestionReads.push({ type, answer })),
+  const subKeyReads: { key: HostKey; answer: (subKeys: string[]) => void }[] = [];
+  const suggestions = {
+    getKeys: (type: StorageType) => new Promise<HostKey[]>((answer) => suggestionReads.push({ type, answer })),
+    getSubKeys: (_type: StorageType, key: HostKey) =>
+      new Promise<string[]>((answer) => subKeyReads.push({ key, answer })),
   };
   const saved: Entry[][] = [];
   const entryStore = {
@@ -33,7 +36,7 @@ function startPopup(...entries: Entry[]) {
     save: async (entries: Entry[]): Promise<void> => void saved.push(entries),
     onChange: (listener: typeof changedElsewhere) => (changedElsewhere = listener),
   };
-  const popup = newPopup(entryStore, entryValues, keySuggestions, (state) => states.push(state));
+  const popup = newPopup(entryStore, entryValues, suggestions, (state) => states.push(state));
   void popup.load();
 
   return {
@@ -44,6 +47,7 @@ function startPopup(...entries: Entry[]) {
     states,
     reads,
     suggestionReads,
+    subKeyReads,
     state: () => states[states.length - 1],
     changeElsewhere: (entries: Entry[]) => changedElsewhere(entries),
   };
@@ -293,6 +297,20 @@ test("ignores the keys of a storage that is no longer chosen", async () => {
   expect(state().form).toMatchObject({ keySuggestions: [{ key: "cookie" }], fields: { key: "key", alias: "alias" } });
 });
 
+test("doesn't suggest the sub-keys of another cookie while the domain is wrong", async () => {
+  const { popup, state, subKeyReads } = startPopup();
+  await expect.poll(() => state()?.screen).toBe("list");
+  const typed = fields({ type: StorageType.COOKIE });
+
+  popup.openForm();
+  popup.changeForm(typed);
+  popup.changeForm({ ...typed, domain: "example..test" });
+  for (const { answer } of subKeyReads) answer(["token"]);
+  await new Promise((resolve) => setTimeout(resolve));
+
+  expect(state().form?.subKeySuggestions).toEqual([]);
+});
+
 test("choosing a key replaces the domain too, and nothing else", async () => {
   const { popup, state } = startPopup();
   await expect.poll(() => state()?.screen).toBe("list");
@@ -304,4 +322,35 @@ test("choosing a key replaces the domain too, and nothing else", async () => {
   expect(state().form?.fields).toEqual({ ...typed, key: "a", domain: "example.test" });
   popup.chooseKey({ key: "b" });
   expect(state().form?.fields).toEqual({ ...typed, key: "b", domain: "" });
+});
+
+test("reads the sub-keys again when the key or its domain changes, and ignores older reads", async () => {
+  const { popup, state, subKeyReads } = startPopup();
+  await expect.poll(() => state()?.screen).toBe("list");
+  const typed = fields({ type: StorageType.COOKIE, key: "user" });
+
+  popup.openForm();
+  popup.changeForm(typed);
+  popup.changeForm({ ...typed, domain: ".example.test" });
+  popup.changeForm({ ...typed, domain: ".example.test", alias: "other", subKey: "t" });
+  expect(subKeyReads.map(({ key }) => key)).toEqual([
+    { key: "", domain: undefined },
+    { key: "user", domain: undefined },
+    { key: "user", domain: "example.test" },
+  ]);
+
+  subKeyReads[2].answer(["token"]);
+  await expect.poll(() => state().form?.subKeySuggestions).toEqual(["token"]);
+  subKeyReads[1].answer(["old"]);
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(state().form?.subKeySuggestions).toEqual(["token"]);
+
+  popup.chooseSubKey("token");
+  expect(state().form).toMatchObject({ fields: { key: "user", subKey: "token" }, subKeySuggestions: ["token"] });
+  popup.changeForm({ ...typed, key: "users" });
+  expect(state().form?.subKeySuggestions).toEqual([]);
+
+  const reads = subKeyReads.length;
+  void popup.refresh();
+  expect(subKeyReads).toHaveLength(reads + 1);
 });

@@ -1,7 +1,7 @@
 import { entriesToFile } from "./entryFile";
 import { EMPTY_FIELDS, EntryErrors, EntryFields, entryToFields, fieldsToEntry, findErrors, nextId } from "./entryForm";
 import { EntryValues, SaveResult } from "./entryValues";
-import { KeySuggestions } from "./keySuggestions";
+import { Suggestions } from "./suggestions";
 import { Entry, EntryStore, HostKey } from "./types";
 
 export interface Row {
@@ -17,6 +17,7 @@ export interface Form {
   id?: number;
   fields: EntryFields;
   keySuggestions: HostKey[];
+  subKeySuggestions: string[];
   /** Not set until the user tries to save. */
   errors?: EntryErrors;
   saveFailed: boolean;
@@ -36,12 +37,13 @@ export interface PopupState {
 function popup(
   entryStore: EntryStore,
   entryValues: EntryValues,
-  keySuggestions: KeySuggestions,
+  suggestions: Suggestions,
   render: (state: PopupState) => void,
 ) {
   let state: PopupState = { screen: "loading", rows: [], unreadable: false };
   let lastRead = 0;
-  let lastSuggestionsRead = 0;
+  let lastKeysRead = 0;
+  let lastSubKeysRead = 0;
   let lastOpenedForm = 0;
 
   async function load() {
@@ -60,10 +62,10 @@ function popup(
   function openForm(id?: number) {
     lastOpenedForm++;
     const entry = getEntries().find((entry) => entry.id === id);
-    update({
-      form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, keySuggestions: [], saveFailed: false },
-    });
-    void readSuggestions();
+    const fields = entry ? entryToFields(entry) : EMPTY_FIELDS;
+    update({ form: { id, fields, keySuggestions: [], subKeySuggestions: [], saveFailed: false } });
+    void readKeys();
+    void readSubKeys();
   }
 
   function closeForm() {
@@ -74,29 +76,48 @@ function popup(
     const { form } = state;
     if (!form) return;
     const isOtherType = fields.type !== form.fields.type;
+    const isOtherKey = isOtherType || fields.key !== form.fields.key || fields.domain !== form.fields.domain;
     update({
       form: {
         ...form,
         fields,
         keySuggestions: isOtherType ? [] : form.keySuggestions,
+        subKeySuggestions: isOtherKey ? [] : form.subKeySuggestions,
         errors: form.errors && findFormErrors(form.id, fields),
         saveFailed: false,
       },
     });
-    if (isOtherType) void readSuggestions();
+    if (isOtherType) void readKeys();
+    if (isOtherKey) void readSubKeys();
   }
 
   function chooseKey({ key, domain = "" }: HostKey) {
     if (state.form) changeForm({ ...state.form.fields, key, domain });
   }
 
-  async function readSuggestions() {
+  function chooseSubKey(subKey: string) {
+    if (state.form) changeForm({ ...state.form.fields, subKey });
+  }
+
+  async function readKeys() {
     if (!state.form) return;
-    const read = ++lastSuggestionsRead;
-    const suggestions = await keySuggestions.get(state.form.fields.type);
+    const read = ++lastKeysRead;
+    const keySuggestions = await suggestions.getKeys(state.form.fields.type);
     // The form can be closed by now, or show another type of storage.
-    if (read !== lastSuggestionsRead || !state.form) return;
-    update({ form: { ...state.form, keySuggestions: suggestions } });
+    if (read !== lastKeysRead || !state.form) return;
+    update({ form: { ...state.form, keySuggestions } });
+  }
+
+  async function readSubKeys() {
+    if (!state.form) return;
+    const read = ++lastSubKeysRead;
+    const { fields } = state.form;
+    if (findErrors(fields, []).domain) return; // It would read a cookie of another domain.
+    const { type, key, domain } = fieldsToEntry(fields);
+    const subKeySuggestions = await suggestions.getSubKeys(type, { key, domain });
+    // The form can be closed by now, or have another key.
+    if (read !== lastSubKeysRead || !state.form) return;
+    update({ form: { ...state.form, subKeySuggestions } });
   }
 
   async function saveForm() {
@@ -177,7 +198,8 @@ function popup(
   }
 
   async function refresh() {
-    void readSuggestions();
+    void readKeys();
+    void readSubKeys();
     const read = ++lastRead;
     const values = await entryValues.get(getEntries());
     if (read !== lastRead) return; // A newer read has started, these values can be old.
@@ -220,6 +242,7 @@ function popup(
     closeForm,
     changeForm,
     chooseKey,
+    chooseSubKey,
     saveForm,
     removeEntry,
     exportEntries,
