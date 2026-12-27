@@ -4,7 +4,7 @@ import { StoredItem } from "../types/storedItem";
 
 async function getSessionValues(tab: chrome.tabs.Tab, sessionStoreItems: StoredItem[]): Promise<StoredItem[]> {
   try {
-    return executeRequest(tab, [sessionStoreItems], getSessionValue) as Promise<StoredItem[]>;
+    return (await executeRequest(tab, [sessionStoreItems], getSessionValue)) as StoredItem[];
   } catch (e) {
     console.log("🐶 ~ could not read session values:", e);
   }
@@ -13,7 +13,7 @@ async function getSessionValues(tab: chrome.tabs.Tab, sessionStoreItems: StoredI
 
 async function getLocalValues(tab: chrome.tabs.Tab, localStoreItems: StoredItem[]): Promise<StoredItem[]> {
   try {
-    return executeRequest(tab, [localStoreItems], getLocalValue) as Promise<StoredItem[]>;
+    return (await executeRequest(tab, [localStoreItems], getLocalValue)) as StoredItem[];
   } catch (e) {
     console.log("🐶 ~ could not read local values:", e);
   }
@@ -22,7 +22,7 @@ async function getLocalValues(tab: chrome.tabs.Tab, localStoreItems: StoredItem[
 
 async function getCookieValues(tab: chrome.tabs.Tab, cookieStoreItems: StoredItem[]): Promise<StoredItem[]> {
   try {
-    return getCookie(tab, cookieStoreItems);
+    return await getCookie(tab, cookieStoreItems);
   } catch (e) {
     console.log("🐶 ~ could not read cookie values:", e);
   }
