@@ -22,17 +22,11 @@ section {
   /* Reaches the side of the popup, so the scrollbar is next to the keys and not over their buttons. */
   margin-right: -1em;
   padding-right: 1em;
+  /* Room for the menu of a key, so the popup doesn't grow when it opens. */
+  min-height: 10em;
   max-height: 28em;
   overflow-x: hidden;
   overflow-y: auto;
-}
-
-body:has(header .dropdown-menu.show) {
-  min-height: 12em;
-}
-
-section:has(.dropdown-menu.show) {
-  min-height: 10em;
 }
 
 #key-form:not(:has(#cookies:checked)) #domainField {

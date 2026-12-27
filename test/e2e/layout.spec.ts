@@ -50,3 +50,20 @@ test("loads the font with the icons", async ({ site, popup }) => {
   await expect.poll(statuses).toContain("loaded");
   expect(await statuses()).not.toContain("error");
 });
+
+test("keeps its height when a menu opens", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "user", alias: "Token" });
+  const height = () => popup.page.evaluate(() => document.body.offsetHeight);
+  const closed = await height();
+
+  for (const toggle of [popup.page.locator("#menuBtn"), popup.row("Token").locator("[data-bs-toggle=dropdown]")]) {
+    await toggle.click();
+    const menu = popup.page.locator(".dropdown-menu.show");
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    expect(await height()).toBe(closed);
+
+    await toggle.click();
+    await expect(menu).toBeHidden();
+  }
+});
