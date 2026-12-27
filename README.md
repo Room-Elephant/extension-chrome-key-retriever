@@ -1,93 +1,48 @@
-
 <div align="center">
-	<img src="https://repository-images.githubusercontent.com/658112380/1ca66916-3b00-43e2-84fd-9e1379a3d7bb"  width="200"  />
+	<img src="https://repository-images.githubusercontent.com/658112380/1ca66916-3b00-43e2-84fd-9e1379a3d7bb" alt="Key Retriever logo" width="200" />
 	<h1>Key Retriever</h1>
-	<p>🔮 Choose what to watch of your session, local or cookie storage keys/sub keys.</p>
+	<p>🔮 Choose what to watch of your session storage, local storage and cookies.</p>
 </div>
-<br/>
 
-# ⚡️ Get it now on: 
-<a href="https://chromewebstore.google.com/detail/key-retriever/fohkmpiceldnikhpoohmddgbodbnhmfl"  target="_blank">
-  <img  src="https://developer.chrome.com/static/docs/webstore/branding/image/206x58-chrome-web-bcb82d15b2486.png"  width="200"  />
-</a>
-<a href="https://addons.mozilla.org/en-US/firefox/addon/key-retriever/"  target="_blank">
-  <img  src="https://blog.mozilla.org/addons/files/2015/11/get-the-addon.png"  height="56"  />
-</a>
+## ⚡️ Get it now on
 
+<a href="https://chromewebstore.google.com/detail/key-retriever/fohkmpiceldnikhpoohmddgbodbnhmfl"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/206x58-chrome-web-bcb82d15b2486.png" alt="Available in the Chrome Web Store" width="200" /></a>
+<a href="https://addons.mozilla.org/en-US/firefox/addon/key-retriever/"><img src="https://blog.mozilla.org/addons/files/2015/11/get-the-addon.png" alt="Get the add-on for Firefox" height="56" /></a>
 
-<br/>
+## 🐶 Description
 
-# 🐶 Description
-Tired of scavenging daily your dev console for your most used keys? Look no further! With Key Retriever extension, you're just one click away from accessing your most important session, local, or cookie storage keys.
+Tired of digging through the dev console for the same keys every day? Add your keys to Key Retriever, and their values are one click away: view, copy or change them on the website you have open.
 
-Say goodbye to console struggles! Choose and add your keys to Key Retriever, and watch the magic unfold. Easily view, copy, or modify their values, all without sifting through the dev console chaos.
+![The Key Retriever popup with a list of tokens, each with buttons to copy and view its value](./docs/KeyRetriever-preview.png)
 
-Oh, and there's more! No more JSON digging for a single key - Key Retriever lets you map those sub keys directly. And for those pesky unreadable names, don't fret! Give them aliases for a clear understanding of what each key represents.
+🎨 See more images [here](docs/).
 
-![Key Retriever preview](./docs/KeyRetriever-preview.png)
+It works with 🗂️ session storage, 📦 local storage and 🍪 cookies, including HTTP-only cookies.
 
-🎨 You can check other promotional material [here](docs/)
+## 🚀 Features
 
-<br/>
+- 👀 **View and copy**: See a value or copy it to your clipboard with one click.
+- ✏️ **Modify**: Set or update the value on the website.
+- 🪄 **JSON**: Go straight to a sub-key inside a JSON value.
+- 🔎 **Suggestions**: Choose from the keys and sub-keys the website has now, or type any other.
+- 💅 **Alias**: Give your keys names that make sense to you.
+- 📤 **Export and import**: Save your entries to a file, to use them in another browser or share them. The values aren't included.
 
-# 🗃️ Supported storage types
+## 🔒 Privacy
 
-&nbsp;&nbsp;&nbsp;&nbsp; 🗂️ Session storage
+Key Retriever asks for access to all websites and their cookies because you can use it on any website. It only reads the website in the open tab, when you open Key Retriever, and never sends your data anywhere. See the [privacy policy](PRIVACY_POLICY.md).
 
-&nbsp;&nbsp;&nbsp;&nbsp; 📦 Local storage
-
-&nbsp;&nbsp;&nbsp;&nbsp; 🍪 Cookies - including http only cookies
-
-<br/>
-
-# 🚀 Features
-
-&nbsp;&nbsp;&nbsp;&nbsp; 😎 **List**: Watch your chosen keys of session/local/cookie storage
-
-&nbsp;&nbsp;&nbsp;&nbsp; 🔎 **Suggestions**: Choose from the keys and sub keys the website has now, or type any other
-
-&nbsp;&nbsp;&nbsp;&nbsp; 🪄 **JSON**: You can even select a sub key inside a JSON value
-
-&nbsp;&nbsp;&nbsp;&nbsp; 🌐 **Domain**: Choose which domain's cookie to use when several share a name
-
-&nbsp;&nbsp;&nbsp;&nbsp; 💅 **Alias**: Give relevant names to your chosen keys.
-
-&nbsp;&nbsp;&nbsp;&nbsp; 🛠️ **Edit**: Change a key after adding it.
-
-&nbsp;&nbsp;&nbsp;&nbsp; 📤 **Export and import**: Save your keys to a file, to use them in another browser or share them. The values aren't included.
-
-&nbsp;&nbsp;&nbsp;&nbsp; ✅ **Copy**: Save the key value directly to your clipboard.
-
-&nbsp;&nbsp;&nbsp;&nbsp; 👀 **View**: Quickly check your key value.
-
-&nbsp;&nbsp;&nbsp;&nbsp; ✏️ **Modify**: Set or update the original value.
-
-<br/>
-
-# ⚙️ Enhancements and issues
+## ⚙️ Enhancements and issues
 
 For any enhancement or issue you can open a new ticket [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/issues/new/choose).
 
 To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-<br/>
+## 🥷 Maintainers
 
-# 🥷 Contributors
+[@JPedroBorges](https://github.com/JPedroBorges) and [@Marianarodrigues7](https://github.com/Marianarodrigues7)
 
- <div> 
-  <a href="https://github.com/JPedroBorges" data-hovercard-type="user" data-hovercard-url="/users/JPedroBorges/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self">
-    <img src="https://avatars.githubusercontent.com/u/12955328?s=64&amp;v=4" alt="@JPedroBorges" size="32" height="32" width="32" style=" border-radius: 50%;">
-  </a>
-  <a href="https://github.com/Marianarodrigues7" data-hovercard-type="user" data-hovercard-url="/users/Marianarodrigues7/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self">
-    <img src="https://avatars.githubusercontent.com/u/29409357?s=64&amp;v=4" alt="@Marianarodrigues7" size="32" height="32" width="32" style=" border-radius: 50%;">
-  </a>
-  <a href="https://github.com/rubenfranca" data-hovercard-type="user" data-hovercard-url="/users/rubenfranca/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self">
-    <img src="https://avatars.githubusercontent.com/u/22746695?s=64&amp;v=4" alt="@rubenfranca" size="32" height="32" width="32" style=" border-radius: 50%;">
-  </a>
-</div>
-<br/>
-
-# 🙇 Thanks to
+## 🙇 Thanks to
 
 Extension icon by Chanut-is-Industries and you can find it at <a  href="https://www.flaticon.com/free-icons/golden-retriever"  title="golden retriever icons">Golden retriever icons</a> on Flaticon
 
