@@ -237,5 +237,27 @@ test("shows all the spaces of a key", async ({ site, popup }) => {
   await popup.page.getByRole("button", { name: "Add entry" }).click();
   await popup.page.locator("#key").click();
 
+  await expect(options(popup.page)).toHaveCount(1);
   await expect.poll(() => options(popup.page).evaluate((option) => (option as HTMLElement).innerText)).toBe("a  b");
+});
+
+test("shows all the keys until the user types, also when there is a key already", async ({ site, popup }) => {
+  await site.evaluate(() => ["authToken", "theme"].forEach((key) => sessionStorage.setItem(key, "")));
+  await popup.openOn(site);
+  await popup.addEntry({ storage: "Session storage", key: "authToken", alias: "My key" });
+  await popup.chooseAction("My key", "Edit entry");
+  const { page } = popup;
+
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveText(["authToken", "theme"]);
+  await options(page).last().click();
+  await expect(page.locator("#key")).toHaveValue("theme");
+
+  await page.locator("#key").click();
+  await expect(options(page)).toHaveCount(2);
+  await page.locator("#key").fill("auth");
+  await expect(options(page)).toHaveText(["authToken"]);
+  await page.locator("#key").press("Escape");
+  await page.locator("#key").press("ArrowDown");
+  await expect(options(page)).toHaveText(["authToken"]);
 });

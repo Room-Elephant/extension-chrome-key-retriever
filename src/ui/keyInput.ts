@@ -10,11 +10,18 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   let suggestions: HostKey[] = [];
   let matches: HostKey[] = [];
   let isOpen = false;
+  let isTyping = false;
   let active = -1;
 
-  input.addEventListener("focus", open);
+  input.addEventListener("focus", () => {
+    isTyping = false;
+    open();
+  });
   input.addEventListener("click", open);
-  input.addEventListener("input", open);
+  input.addEventListener("input", () => {
+    isTyping = true;
+    open();
+  });
   input.addEventListener("blur", close);
   input.addEventListener("keydown", onKeyDown);
   // Otherwise a click takes the focus from the field, which closes the list before the click arrives.
@@ -46,6 +53,7 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   function choose(suggestion: HostKey) {
+    isTyping = false;
     close();
     onChoose(suggestion);
   }
@@ -82,7 +90,9 @@ function newKeyInput(onChoose: (suggestion: HostKey) => void) {
   }
 
   function draw() {
-    const newMatches = isOpen ? filterSuggestions(suggestions, input.value) : [];
+    // Before the user types, the field can have the key of an entry, which would hide the others.
+    const search = isTyping ? input.value : "";
+    const newMatches = isOpen ? filterSuggestions(suggestions, search) : [];
     // A click is lost when its option is replaced before the mouse button is released.
     if (!haveSameKeys(matches, newMatches)) list.replaceChildren(...newMatches.map((match, i) => newOption(match, i)));
     matches = newMatches;
