@@ -45,10 +45,10 @@ The host is the website in the open tab. `src/host` is about the host, but only 
 npm run prettier
 npm run lint
 npm run typecheck
-npm run lintFirefox
+npm run buildFirefox && npm run lintFirefox
 ```
 
-`lintFirefox` builds the Firefox version and runs the same checks as the Firefox add-ons site. Only errors make it fail. The two warnings about `innerHTML` come from Bootstrap.
+`lintFirefox` runs the same checks as the Firefox add-ons site on `dist_firefox`. Only errors make it fail. The two warnings about `innerHTML` come from Bootstrap.
 
 ## Browser tests
 

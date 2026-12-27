@@ -17,7 +17,7 @@
     "test:firefox": "npm run buildFirefox && playwright test --project=firefox",
     "buildChrome": "webpack --env target=chrome",
     "buildFirefox": "webpack --env target=firefox",
-    "lintFirefox": "npm run buildFirefox && addons-linter dist_firefox"
+    "lintFirefox": "addons-linter dist_firefox"
   },
   "repository": {
     "type": "git",

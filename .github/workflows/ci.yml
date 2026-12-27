@@ -41,8 +41,11 @@ jobs:
       - name: Check types
         run: npm run typecheck
 
+      - name: Build Firefox
+        run: npm run buildFirefox
+
       # Only the manifest is different in Chrome, so this checks the code of both.
-      - name: Build the Firefox package and check it with Mozilla's linter
+      - name: Check the build with Mozilla's linter
         run: npm run lintFirefox
 
   firefox-tests:
