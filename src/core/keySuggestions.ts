@@ -2,7 +2,6 @@ import { HostKey, HostStorage, StorageType } from "./types";
 
 /** The keys that the host has now, to choose from instead of typing one. */
 function keySuggestions(hostStorage: HostStorage) {
-  /** Returns none when the host can't be read, because a key can always be typed. */
   async function get(type: StorageType): Promise<HostKey[]> {
     try {
       return toSuggestions(await hostStorage.getKeys(type));
