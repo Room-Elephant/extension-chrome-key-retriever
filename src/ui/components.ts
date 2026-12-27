@@ -1,4 +1,4 @@
-import { addClassesToElement } from "../common";
+import { addClassesToElement } from "./dom";
 
 interface Icon {
   classNames: string;

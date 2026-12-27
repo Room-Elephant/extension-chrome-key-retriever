@@ -1,5 +1,5 @@
-import { KeyService } from "../keys/keyService";
-import { KeyStore, NewStoredItem, SaveResult, StoredItem } from "../types";
+import { KeyService } from "./keyService";
+import { KeyStore, NewStoredItem, SaveResult, StoredItem } from "./types";
 
 export interface Row {
   item: StoredItem;

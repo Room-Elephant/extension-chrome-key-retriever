@@ -1,4 +1,4 @@
-import { PageKey } from "../../domain/types";
+import { PageKey } from "../core/types";
 
 type WebStorage = "localStorage" | "sessionStorage";
 

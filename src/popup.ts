@@ -1,11 +1,11 @@
-import browserFacade from "./adapters/browser/browserFacade";
-import appStore from "./adapters/persistence/store";
-import keyService from "./domain/keys/keyService";
-import newPopup from "./domain/popup/popup";
-import popupView from "./view/popupView";
+import keyStore from "./browser/keyStore";
+import newPageStorage from "./browser/pageStorage";
+import keyService from "./core/keyService";
+import newPopup from "./core/popup";
+import popupView from "./ui/popupView";
 
 document.addEventListener("DOMContentLoaded", () => {
-  const popup = newPopup(appStore, keyService(browserFacade()), (state) => view.render(state));
+  const popup = newPopup(keyStore, keyService(newPageStorage()), (state) => view.render(state));
   const view = popupView(popup);
   void popup.load();
 });

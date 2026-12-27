@@ -1,7 +1,7 @@
-import { getElement, setVisible } from "../common";
-import { parseCookieDomain } from "../domain/keys/cookieDomain";
-import { Popup, PopupState } from "../domain/popup/popup";
-import { Type } from "../domain/types";
+import { getElement, setVisible } from "./dom";
+import { parseCookieDomain } from "../core/cookieDomain";
+import { Popup, PopupState } from "../core/popup";
+import { Type } from "../core/types";
 import newKeyRow, { KeyRow } from "./keyRow";
 
 /** Shows the state of the popup and passes on what the user does. It keeps no state of its own. */

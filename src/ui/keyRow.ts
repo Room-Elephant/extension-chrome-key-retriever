@@ -1,6 +1,6 @@
-import { setVisible } from "../common";
-import { Popup, Row } from "../domain/popup/popup";
-import { Type } from "../domain/types";
+import { setVisible } from "./dom";
+import { Popup, Row } from "../core/popup";
+import { Type } from "../core/types";
 import {
   newButton,
   newContainer,
