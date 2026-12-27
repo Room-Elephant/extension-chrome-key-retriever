@@ -1,6 +1,43 @@
+# Security updates ignore the schedule and the cooldown.
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    # Wait before using a new version, in case it's broken or malicious.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    labels: ["dependencies", "infra"]
+    # A package goes in the first group that matches it.
+    groups:
+      security:
+        applies-to: "security-updates"
+        patterns: ["*"]
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      # Major versions of these packages usually have to be updated together.
+      eslint:
+        patterns: ["eslint", "eslint-*", "@eslint/*", "typescript-eslint", "globals"]
+      webpack:
+        patterns: ["webpack", "webpack-*", "*-webpack-plugin", "ts-loader"]
+    ignore:
+      # typescript-eslint doesn't support TypeScript 6.1 and later yet. Remove this once it does.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
+      # Must match the Node version in .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    labels: ["dependencies", "infra"]
+    groups:
+      actions:
+        patterns: ["*"]
