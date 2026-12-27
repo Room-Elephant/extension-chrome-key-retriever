@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const packageFolder = (name) => path.dirname(require.resolve(`${name}/package.json`));
 const bootstrap = packageFolder("bootstrap");
