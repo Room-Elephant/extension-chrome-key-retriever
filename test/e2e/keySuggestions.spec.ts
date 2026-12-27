@@ -131,3 +131,12 @@ test("the list doesn't cover the next field when the whole key is typed", async 
   await page.locator("#subKey").click();
   await expect(page.locator("#subKey")).toBeFocused();
 });
+
+test("doesn't suggest keys with a line break, because a text field removes it", async ({ site, popup }) => {
+  await site.evaluate(() => ["a\nb", "a\rb", "ab c"].forEach((key) => sessionStorage.setItem(key, "")));
+  await popup.openOn(site);
+  await popup.page.getByRole("button", { name: "Add entry" }).click();
+
+  await popup.page.locator("#key").click();
+  await expect(options(popup.page)).toHaveText(["ab c"]);
+});

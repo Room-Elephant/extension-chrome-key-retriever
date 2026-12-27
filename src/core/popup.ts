@@ -118,7 +118,8 @@ function popup(
       await entryStore.save(newEntries);
     } catch (e) {
       console.log("🐶 ~ could not save the entry:", e);
-      update({ form: { ...form, errors, saveFailed: true } });
+      const { form } = state; // It can have changed while saving, or be closed.
+      if (form) update({ form: { ...form, errors: findFormErrors(form.id, form.fields), saveFailed: true } });
       return;
     }
     await setEntries(newEntries, { form: undefined });

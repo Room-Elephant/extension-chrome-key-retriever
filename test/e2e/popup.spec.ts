@@ -174,6 +174,28 @@ test("keeps the form when the entry can't be saved", async () => {
   expect(state().form?.saveFailed).toBe(false);
 });
 
+test("a failed save keeps what changed in the form while saving", async () => {
+  const { popup, entryStore, state, suggestionReads } = startPopup();
+  await expect.poll(() => state()?.screen).toBe("list");
+  let failSave = () => {};
+  entryStore.save = () => new Promise((_, reject) => (failSave = () => reject(new Error("can't save"))));
+
+  popup.openForm();
+  popup.changeForm(fields({ type: StorageType.SESSION }));
+  const saved = popup.saveForm();
+  suggestionReads[0].answer([{ key: "session" }]);
+  await expect.poll(() => state().form?.keySuggestions).toEqual([{ key: "session" }]);
+  popup.changeForm(fields({ type: StorageType.SESSION, alias: "typed later" }));
+  failSave();
+  await saved;
+
+  expect(state().form).toMatchObject({
+    fields: { alias: "typed later" },
+    keySuggestions: [{ key: "session" }],
+    saveFailed: true,
+  });
+});
+
 test("keeps the open form and the draft when another window changes the entries", async () => {
   const { popup, state, reads, changeElsewhere } = startPopup(entry(1), entry(2));
   await expect.poll(() => reads.length).toBe(1);

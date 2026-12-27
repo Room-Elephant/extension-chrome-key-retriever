@@ -19,6 +19,7 @@ function toSuggestions(hostKeys: HostKey[]): HostKey[] {
   const domainsByKey = new Map<string, Set<string | undefined>>();
   for (const { key, domain } of hostKeys) {
     if (!key) continue; // An entry can't have an empty key.
+    if (/[\r\n]/.test(key)) continue; // The text field would remove the line break, which makes it another key.
     domainsByKey.set(key, (domainsByKey.get(key) ?? new Set()).add(domain));
   }
   return [...domainsByKey]
