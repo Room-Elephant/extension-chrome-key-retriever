@@ -31,8 +31,8 @@
       </p>
       <p id="unreadable" class="text-secondary small display-none">Some values can't be read on this page.</p>
       <ul id="keyList" class="list-group list-group-flush"></ul>
-      <div id="addKeyForm" class="display-none">
-        <form id="add-key-form" novalidate>
+      <div id="keyForm" class="display-none">
+        <form id="key-form" novalidate>
           <div class="my-3">
             <div class="flex flex-row">
               <div class="btn-group" role="group">
@@ -88,6 +88,7 @@
             <label for="alias" class="form-label">Alias <span style="color: red">*</span></label>
             <div id="aliasFeedback" class="invalid-feedback">Please choose an alias for your key.</div>
           </div>
+          <p id="saveFailed" class="text-danger small" role="alert"></p>
         </form>
       </div>
     </section>
@@ -98,8 +99,8 @@
           Add key
         </button>
       </div>
-      <div id="addKeyFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
-        <button id="cancelAddKeyBtn" type="button" class="btn me-1">
+      <div id="keyFormFooter" class="flex flex-row justify-content-end w-100 align-items-center display-none">
+        <button id="cancelFormBtn" type="button" class="btn me-1">
           <i class="fa-solid fa-circle-arrow-left fa-lg" style="color: var(--dark-gray)"></i>
         </button>
         <button id="saveKeyBtn" type="button" class="btn btn-outline-success">

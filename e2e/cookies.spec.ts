@@ -171,3 +171,24 @@ test("uses the cookies of the address the website has moved to", async ({ contex
 
   await expect(popup.value("My cookie")).toHaveValue("two");
 });
+
+test("the domain of a key can be changed", async ({ context, site, popup }) => {
+  const cookie = { name: "c", path: "/", expires: EXPIRES };
+  await context.addCookies([
+    { ...cookie, value: "current", domain: "app.example.test" },
+    { ...cookie, value: "parent", domain: ".example.test" },
+  ]);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", domain: "app.example.test", alias: "My cookie" });
+  await expect(popup.value("My cookie")).toHaveValue("current");
+
+  await popup.chooseAction("My cookie", "Edit key");
+  await expect(popup.page.locator("#domain")).toHaveValue("app.example.test");
+  await popup.page.locator("#domain").fill("not a domain");
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.page.getByText("Please use a domain like example.com.")).toBeVisible();
+  await popup.page.locator("#domain").fill("example.test");
+  await popup.page.getByRole("button", { name: "Save" }).click();
+
+  await expect(popup.value("My cookie")).toHaveValue("parent");
+});

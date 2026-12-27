@@ -1,6 +1,6 @@
 import { setVisible } from "./dom";
 import { Popup, Row } from "../core/popup";
-import { StorageType } from "../core/types";
+import { SavedKey, StorageType } from "../core/types";
 import {
   newButton,
   newContainer,
@@ -33,7 +33,7 @@ const ERRORS = {
 };
 
 /** One key in the list. The element stays the same while the key exists, `update` shows its new state. */
-function newKeyRow({ item: { id, type, alias, key, subKey, domain } }: Row, popup: Popup) {
+function newKeyRow(id: number, popup: Popup) {
   let shown: Row | undefined;
 
   const copyButton = newButton({ id: `copyBtn-${id}`, icon: COPY_ICON, onClick: copyValue });
@@ -43,6 +43,12 @@ function newKeyRow({ item: { id, type, alias, key, subKey, domain } }: Row, popu
     icon: { classNames: "fa-solid fa-wand-magic-sparkles fa-lg me-2", color: "dark-gray" },
     label: "Set value",
     onClick: () => popup.editValue(id),
+  });
+  const editButton = newButton({
+    id: `editBtn-${id}`,
+    icon: { classNames: "fa-solid fa-pen fa-lg me-2", color: "dark-gray" },
+    label: "Edit key",
+    onClick: () => popup.openForm(id),
   });
   const deleteButton = newButton({
     id: `deleteBtn-${id}`,
@@ -75,25 +81,25 @@ function newKeyRow({ item: { id, type, alias, key, subKey, domain } }: Row, popu
     }),
   );
 
-  const keyDetails = newContainer("flex flex-row flex-wrap", newLabelWithBadge("Key", key));
-  if (subKey) keyDetails.append(newLabelWithBadge("Subkey", subKey));
-  if (domain) keyDetails.append(newLabelWithBadge("Domain", domain));
+  const title = newContainer("flex align-items-center");
+  const keyDetails = newContainer("flex flex-row flex-wrap");
 
   const element = document.createElement("li");
   element.className = "list-group-item";
   element.append(
     newContainer(
       "flex justify-content-between align-items-center w-100",
-      newContainer("flex align-items-center", newIcon(STORAGE_ICONS[type]), newText("", alias)),
-      newContainer("flex flex-row", copyButton, newDropdown([viewButton, setButton], [deleteButton])),
+      title,
+      newContainer("flex flex-row", copyButton, newDropdown([viewButton, setButton], [editButton, deleteButton])),
     ),
     newContainer("flex flex-col mb-2", keyDetails, textArea, error),
     editActions,
   );
 
   function update(row: Row) {
-    const { value, mode, draft } = row;
+    const { item, value, mode, draft } = row;
     const startsEditing = mode === "editing" && shown?.mode !== "editing";
+    if (item !== shown?.item) showItem(item);
     shown = row;
 
     setVisible(copyButton, value !== undefined);
@@ -109,6 +115,13 @@ function newKeyRow({ item: { id, type, alias, key, subKey, domain } }: Row, popu
     if (textArea.value !== text) textArea.value = text; // Setting it moves the cursor, even to the same text.
     textArea.disabled = mode !== "editing";
     if (startsEditing) textArea.focus();
+  }
+
+  function showItem({ type, alias, key, subKey, domain }: SavedKey) {
+    title.replaceChildren(newIcon(STORAGE_ICONS[type]), newText("", alias));
+    keyDetails.replaceChildren(newLabelWithBadge("Key", key));
+    if (subKey) keyDetails.append(newLabelWithBadge("Subkey", subKey));
+    if (domain) keyDetails.append(newLabelWithBadge("Domain", domain));
   }
 
   async function copyValue() {
