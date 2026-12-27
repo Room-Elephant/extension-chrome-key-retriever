@@ -32,9 +32,9 @@ function newFormView(popup: Popup) {
       return;
     }
 
-    const { fields, suggestions, errors, saveFailed } = form;
+    const { fields, keySuggestions, errors, saveFailed } = form;
     for (const input of typeInputs) input.checked = input.value === fields.type;
-    keyInput.render(fields.key, suggestions);
+    keyInput.render(fields.key, keySuggestions);
     inputs.subKey.value = fields.subKey;
     inputs.domain.value = fields.domain;
     inputs.alias.value = fields.alias;

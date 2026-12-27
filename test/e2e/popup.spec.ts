@@ -236,11 +236,11 @@ test("ignores the keys of a storage that is no longer chosen", async () => {
   popup.changeForm(fields({ type: StorageType.COOKIE }));
   expect(suggestionReads.map(({ type }) => type)).toEqual([StorageType.SESSION, StorageType.COOKIE]);
   suggestionReads[1].answer([{ key: "cookie" }]);
-  await expect.poll(() => state().form?.suggestions).toEqual([{ key: "cookie" }]);
+  await expect.poll(() => state().form?.keySuggestions).toEqual([{ key: "cookie" }]);
   suggestionReads[0].answer([{ key: "session" }]);
   await new Promise((resolve) => setTimeout(resolve));
 
-  expect(state().form).toMatchObject({ suggestions: [{ key: "cookie" }], fields: { key: "key", alias: "alias" } });
+  expect(state().form).toMatchObject({ keySuggestions: [{ key: "cookie" }], fields: { key: "key", alias: "alias" } });
 });
 
 test("choosing a key replaces the domain too, and nothing else", async () => {

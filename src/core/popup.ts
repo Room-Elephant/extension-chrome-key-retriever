@@ -16,8 +16,7 @@ export interface Form {
   /** The entry that is being edited. Not set when adding one. */
   id?: number;
   fields: EntryFields;
-  /** The keys the host has in the chosen storage. Empty until they are read. */
-  suggestions: HostKey[];
+  keySuggestions: HostKey[];
   /** Not set until the user tries to save. */
   errors?: EntryErrors;
   saveFailed: boolean;
@@ -59,7 +58,9 @@ function popup(
 
   function openForm(id?: number) {
     const entry = getEntries().find((entry) => entry.id === id);
-    update({ form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, suggestions: [], saveFailed: false } });
+    update({
+      form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, keySuggestions: [], saveFailed: false },
+    });
     void readSuggestions();
   }
 
@@ -75,7 +76,7 @@ function popup(
       form: {
         ...form,
         fields,
-        suggestions: isOtherType ? [] : form.suggestions,
+        keySuggestions: isOtherType ? [] : form.keySuggestions,
         errors: form.errors && findFormErrors(form.id, fields),
         saveFailed: false,
       },
@@ -93,7 +94,7 @@ function popup(
     const suggestions = await keySuggestions.get(state.form.fields.type);
     // The form can be closed by now, or show another type of storage.
     if (read !== lastSuggestionsRead || !state.form) return;
-    update({ form: { ...state.form, suggestions } });
+    update({ form: { ...state.form, keySuggestions: suggestions } });
   }
 
   async function saveForm() {
