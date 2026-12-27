@@ -41,7 +41,7 @@ Everything goes in one direction: a click calls an action of `src/core/popup.ts`
 
 ## Conventions
 
-- Comments only say what the code can't, such as a reason. Don't describe what the name, the type or the next line already says, and try a better name first. Use `/** */` for a whole declaration, without tags, and `//` for a step inside a function.
+- Write no comment by default. Add one only for a reason the code can't show, such as a browser's behaviour. If a comment would explain or excuse confusing code, fix the code instead. Use `/** */` for a whole declaration, without tags, and `//` for a step inside a function.
 - `README.md` is for users of the extension. Technical content goes in `CONTRIBUTING.md`.
 - Every pull request gets a label (`enhancement`, `bug`, `infra`, `documentation`, `refactor`, and also `dependencies` for updates) and links its related issues, with `Closes #N` only when it resolves them completely. Pull requests are squash-merged.
 - SonarCloud's check can pass with open issues. Fix those too before calling a pull request ready:
