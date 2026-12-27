@@ -1,10 +1,12 @@
 import appPage from "./page";
-import appStore from "./handler/store";
-import appManager from "./manager";
+import browserFacade from "./adapters/browser/browserFacade";
+import appStore from "./adapters/persistence/store";
+import keyService from "./domain/keys/keyService";
+import { StoredItem } from "./domain/types";
 import { Item } from "./types/item";
 
 const store = appStore(onStoreUpdate);
-const manager = appManager();
+const keys = keyService(browserFacade());
 const page = appPage({
   storeSave: onSaveItem,
   storeDelete: onDeleteKeys,
@@ -22,7 +24,7 @@ async function onStoreUpdate(items: Item[]) {
     return;
   }
   page.renderPresentationList(items);
-  page.renderValueElements({ itemValues: await manager.getItemsValue(items) });
+  page.renderValueElements({ itemValues: await keys.getItemsValue(items) });
   page.show(page.PAGES.LIST);
 }
 
@@ -34,11 +36,13 @@ function onDeleteKeys(itemId) {
   store.removeItem(itemId);
 }
 
-async function onSetItemValue(item, value) {
-  await manager.setItemValue(item, value);
+async function onSetItemValue(item: StoredItem, value: string) {
+  const saved = await keys.setItemValue(item, value);
+  if (!saved) return;
+
   page.renderValueElements({ newValue: { id: item.id, value } });
 }
 
-async function onRefreshValues(items) {
-  page.renderValueElements({ itemValues: await manager.getItemsValue(items) });
+async function onRefreshValues(items: StoredItem[]) {
+  page.renderValueElements({ itemValues: await keys.getItemsValue(items) });
 }

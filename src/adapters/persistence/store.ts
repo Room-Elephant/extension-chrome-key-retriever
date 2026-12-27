@@ -1,5 +1,5 @@
-import { Item } from "../types/item";
-import { StoredItem } from "../types/storedItem";
+import { Item } from "../../types/item";
+import { StoredItem } from "../../domain/types";
 
 function appStore(onStoreUpdate: (items: StoredItem[]) => Promise<void>) {
   let storeItems: Item[] = [];

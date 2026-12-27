@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+import keyService from "../src/domain/keys/keyService";
+import { type PageStorage, type StoredItem, Type } from "../src/domain/types";
+
+function fakeStorage(values: Record<string, string>) {
+  const stored = new Map(Object.entries(values));
+  const storage: PageStorage = {
+    getValues: async (type, keys) =>
+      new Map(keys.filter((key) => stored.has(`${type}:${key}`)).map((key) => [key, stored.get(`${type}:${key}`)!])),
+    setValue: async (type, key, value) => {
+      stored.set(`${type}:${key}`, value);
+      return true;
+    },
+  };
+  return { storage, stored };
+}
+
+const item = (id: number, type: Type, key: string, subKey?: string): StoredItem => ({
+  id,
+  type,
+  key,
+  subKey,
+  alias: key,
+});
+
+test("matches values to items by type, key and subkey", async () => {
+  const { storage } = fakeStorage({
+    "local:a": "local a",
+    "session:a": "session a",
+    "cookie:user": '{"token":"abc"}',
+    "local:text": "not json",
+    "local:null": "null",
+  });
+
+  const values = await keyService(storage).getItemsValue([
+    item(1, Type.LOCAL, "a"),
+    item(2, Type.SESSION, "a"),
+    item(3, Type.COOKIE, "user", "token"),
+    item(4, Type.COOKIE, "user"),
+    item(5, Type.LOCAL, "missing"),
+    item(6, Type.LOCAL, "missing", "token"),
+    item(7, Type.LOCAL, "text", "token"),
+    item(8, Type.LOCAL, "null", "token"),
+  ]);
+
+  expect(values).toEqual([
+    { id: 1, value: "local a" },
+    { id: 2, value: "session a" },
+    { id: 3, value: "abc" },
+    { id: 4, value: '{"token":"abc"}' },
+    { id: 5, value: undefined },
+    { id: 6, value: undefined },
+    { id: 7, value: undefined },
+    { id: 8, value: undefined },
+  ]);
+});
+
+for (const { name, before, after } of [
+  { name: "keeps the other subkeys", before: '{"token":"old","name":"keep"}', after: '{"token":"new","name":"keep"}' },
+  { name: "adds a missing subkey", before: '{"name":"keep"}', after: '{"name":"keep","token":"new"}' },
+  { name: "creates a missing key", before: undefined, after: '{"token":"new"}' },
+  { name: "replaces a value that isn't an object", before: "not json", after: '{"token":"new"}' },
+]) {
+  test(`setting a subkey ${name}`, async () => {
+    const { storage, stored } = fakeStorage(before === undefined ? {} : { "local:user": before });
+
+    expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe(true);
+
+    expect(stored.get("local:user")).toBe(after);
+  });
+}
+
+test("doesn't overwrite a key when its current value can't be read", async () => {
+  const { storage, stored } = fakeStorage({ "local:user": '{"name":"keep"}' });
+  storage.getValues = () => Promise.reject(new Error("no access"));
+
+  expect(await keyService(storage).setItemValue(item(1, Type.LOCAL, "user", "token"), "new")).toBe(false);
+
+  expect(stored.get("local:user")).toBe('{"name":"keep"}');
+});
+
+test("still returns the other types when one can't be read", async () => {
+  const { storage } = fakeStorage({ "cookie:c": "cookie" });
+  const getValues = storage.getValues;
+  storage.getValues = (type, keys) =>
+    type === Type.COOKIE ? getValues(type, keys) : Promise.reject(new Error("no access"));
+
+  const values = await keyService(storage).getItemsValue([item(1, Type.LOCAL, "l"), item(2, Type.COOKIE, "c")]);
+
+  expect(values).toEqual([
+    { id: 1, value: undefined },
+    { id: 2, value: "cookie" },
+  ]);
+});

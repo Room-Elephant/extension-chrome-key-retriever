@@ -1,9 +1,8 @@
-import { Types } from "./types/constants";
+import { Type, ValueItem } from "./domain/types";
 import { Item } from "./types/item";
 import { Action } from "./types/action";
 import { Page } from "./types/page";
 import { newSessionItem, newLocalItem, newCookieItem } from "./view/items";
-import { ValueItem } from "./types/storedItem";
 
 const DEFAULT_PAGE = {
   emptyPage: false,
@@ -108,13 +107,13 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     presentationItems.forEach((presentationItem) => {
       let item: HTMLLIElement;
       switch (presentationItem.type) {
-        case Types.SESSION:
+        case Type.SESSION:
           item = newSessionItem(presentationItem, actions);
           break;
-        case Types.LOCAL:
+        case Type.LOCAL:
           item = newLocalItem(presentationItem, actions);
           break;
-        case Types.COOKIE:
+        case Type.COOKIE:
           item = newCookieItem(presentationItem, actions);
       }
       keyListElement.appendChild(item);
