@@ -89,7 +89,7 @@ function newKeyRow(id: number, popup: Popup) {
   const keyDetails = newContainer("flex flex-row flex-wrap");
 
   const element = document.createElement("li");
-  element.className = "list-group-item";
+  element.className = "list-group-item px-0";
   element.append(
     newContainer(
       "flex justify-content-between align-items-center w-100",

@@ -14,11 +14,14 @@ body {
 }
 
 header {
-  padding: 0.4em;
+  padding: 0.4em 0;
   color: var(--dark-gray);
 }
 
 section {
+  /* Reaches the side of the popup, so the scrollbar is next to the keys and not over their buttons. */
+  margin-right: -1em;
+  padding-right: 1em;
   max-height: 28em;
   overflow-x: hidden;
   overflow-y: auto;
