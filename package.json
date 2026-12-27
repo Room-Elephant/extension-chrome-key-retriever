@@ -33,11 +33,9 @@
   "homepage": "https://github.com/Room-Elephant/extension-chrome-key-retriever#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fortawesome/fontawesome-free": "^6.7.2",
     "@playwright/test": "^1.66.1",
     "@types/chrome": "^0.3.10",
     "@types/node": "^20.19.43",
-    "bootstrap": "^5.3.9",
     "copy-webpack-plugin": "^14.0.0",
     "css-minimizer-webpack-plugin": "^8.0.0",
     "eslint": "^10.17.0",
@@ -54,5 +52,9 @@
     "webpack": "^5.88.2",
     "webpack-cli": "^7.3.1",
     "webpack-merge": "^6.0.1"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "bootstrap": "^5.3.9"
   }
 }
