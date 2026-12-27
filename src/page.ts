@@ -146,11 +146,13 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
 
     itemsByValue.withValue?.forEach(({ id, value }) => {
       const copyBtn = document.getElementById(`copyBtn-${id}`);
-      const textArea = document.getElementById(`token-${id}`);
+      const textArea = document.getElementById(`token-${id}`) as HTMLTextAreaElement;
       const viewBtn = document.getElementById(`viewBtn-${id}`) as HTMLButtonElement;
 
       copyBtn.classList.remove("display-none");
-      textArea.innerText = value;
+      textArea.defaultValue = value;
+      // Once the user has typed in the text area, it only shows changes made through `value`.
+      textArea.value = value;
       viewBtn.disabled = false;
     });
 
@@ -216,20 +218,20 @@ function appPage({ storeSave, storeDelete, storeSet, refreshValues }) {
     const keyDetails = document.getElementById(`key-${id}`);
 
     const icon = element.firstElementChild as HTMLElement;
-    const text = element.lastElementChild as HTMLElement;
+    const text = element.lastChild;
 
     if (icon.classList.contains("fa-eye")) {
       textArea.classList.remove("display-none");
       keyDetails?.classList.remove("display-none");
       icon.classList.remove("fa-eye");
       icon.classList.add("fa-eye-slash");
-      text.innerText = "Hide value";
+      text.nodeValue = "Hide value";
     } else {
       textArea.classList.add("display-none");
       keyDetails?.classList.add("display-none");
       icon.classList.remove("fa-eye-slash");
       icon.classList.add("fa-eye");
-      text.innerText = "View value";
+      text.nodeValue = "View value";
     }
   }
 
