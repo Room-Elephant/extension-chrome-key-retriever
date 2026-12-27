@@ -115,6 +115,40 @@ test("keeps keys after reopening, until they are deleted", async ({ site, popup 
   await expect(popup.page.locator("#emptyPage")).toBeVisible();
 });
 
+test("doesn't allow the same alias twice for a storage type", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "a", alias: "Token" });
+  const message = popup.page.getByText("You already use this alias for this type of storage.");
+
+  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.locator("label", { hasText: "Local storage" }).click();
+  await popup.page.locator("#key").fill("b");
+  await popup.page.locator("#alias").fill(" token ");
+  await expect(message).toBeHidden();
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(message).toBeVisible();
+
+  // The message follows what's in the form.
+  await popup.page.locator("#alias").fill("Other");
+  await expect(message).toBeHidden();
+  await popup.page.locator("#alias").fill("Token");
+  await expect(message).toBeVisible();
+  await popup.page.locator("label", { hasText: "Session storage" }).click();
+  await expect(message).toBeHidden();
+
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.row("Token")).toHaveCount(2);
+});
+
+test("doesn't accept an alias with only spaces", async ({ site, popup }) => {
+  await popup.openOn(site);
+  await popup.page.getByRole("button", { name: "Add key" }).click();
+  await popup.page.locator("#key").fill("a");
+  await popup.page.locator("#alias").fill("  ");
+  await popup.page.getByRole("button", { name: "Save" }).click();
+  await expect(popup.page.getByText("Please choose an alias for your key.")).toBeVisible();
+});
+
 test("still works with keys saved by version 1.0.1", async ({ context, site, popup }) => {
   await site.evaluate(() => localStorage.setItem("user", '{"token":"abc"}'));
   await context.addCookies([{ name: "c", value: "old", domain: ".example.test", path: "/" }]);

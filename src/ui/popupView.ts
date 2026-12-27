@@ -1,7 +1,7 @@
 import { getElement, setVisible } from "./dom";
 import { parseCookieDomain } from "../core/cookieDomain";
 import { Popup, PopupState } from "../core/popup";
-import { Type } from "../core/types";
+import { NewStoredItem, Type } from "../core/types";
 import newKeyRow, { KeyRow } from "./keyRow";
 
 /** Shows the state of the popup and passes on what the user does. It keeps no state of its own. */
@@ -13,6 +13,7 @@ function popupView(popup: Popup) {
   getElement("addKeyBtn").addEventListener("click", popup.openForm);
   getElement("refreshBtn").addEventListener("click", popup.refresh);
   getElement("saveKeyBtn").addEventListener("click", saveForm);
+  form.addEventListener("input", readForm);
   getElement("cancelAddKeyBtn").addEventListener("click", () => {
     form.classList.remove("was-validated");
     popup.closeForm();
@@ -45,26 +46,32 @@ function popupView(popup: Popup) {
   }
 
   async function saveForm() {
-    const field = (name: string) => new FormData(form).get(name) as string;
-    const type = field("storage") as Type;
-    const typedDomain = type === Type.COOKIE ? field("domain").trim() : "";
-    const domain = parseCookieDomain(typedDomain);
-
-    const wrongDomain = typedDomain && !domain;
-    getElement<HTMLInputElement>("domain").setCustomValidity(wrongDomain ? "Not a domain" : "");
+    const newItem = readForm();
     form.classList.add("was-validated");
     if (!form.checkValidity()) return;
 
-    const newItem = {
-      type,
-      key: field("key"),
-      subKey: field("subKey") || undefined,
-      domain,
-      alias: field("alias"),
-    };
     form.classList.remove("was-validated");
     form.reset();
     await popup.addKey(newItem);
+  }
+
+  /** Also marks the fields that aren't right. */
+  function readForm(): NewStoredItem {
+    const field = (name: string) => new FormData(form).get(name) as string;
+    const type = field("storage") as Type;
+    const alias = field("alias").trim();
+    const typedDomain = type === Type.COOKIE ? field("domain").trim() : "";
+    const domain = parseCookieDomain(typedDomain);
+
+    getElement<HTMLInputElement>("domain").setCustomValidity(typedDomain && !domain ? "Not a domain" : "");
+
+    let aliasError = "";
+    if (!alias) aliasError = "Please choose an alias for your key.";
+    else if (popup.isAliasTaken({ type, alias })) aliasError = "You already use this alias for this type of storage.";
+    getElement<HTMLInputElement>("alias").setCustomValidity(aliasError);
+    getElement("aliasFeedback").textContent = aliasError;
+
+    return { type, key: field("key"), subKey: field("subKey") || undefined, domain, alias };
   }
 
   return { render };

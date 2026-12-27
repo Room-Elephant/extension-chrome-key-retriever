@@ -35,6 +35,11 @@ function popup(store: KeyStore, keys: KeyService, render: (state: PopupState) =>
     update({ page: "list" });
   }
 
+  /** Keys of the same storage type need different aliases, otherwise they look the same in the list. */
+  function isAliasTaken({ type, alias }: Pick<StoredItem, "type" | "alias">) {
+    return state.rows.some(({ item }) => item.type === type && normalizeAlias(item.alias) === normalizeAlias(alias));
+  }
+
   async function addKey(newItem: NewStoredItem) {
     const items = state.rows.map(({ item }) => item);
     const id = Math.max(0, ...items.map((item) => item.id)) + 1;
@@ -121,6 +126,7 @@ function popup(store: KeyStore, keys: KeyService, render: (state: PopupState) =>
     load,
     openForm,
     closeForm,
+    isAliasTaken,
     addKey,
     deleteKey,
     toggleValue,
@@ -130,6 +136,10 @@ function popup(store: KeyStore, keys: KeyService, render: (state: PopupState) =>
     saveValue,
     refresh,
   };
+}
+
+function normalizeAlias(alias: string) {
+  return alias.trim().toLowerCase();
 }
 
 export default popup;
