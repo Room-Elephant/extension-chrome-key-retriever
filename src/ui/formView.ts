@@ -1,5 +1,5 @@
 import { getElement, setVisible } from "./dom";
-import { KeyFields } from "../core/keyForm";
+import { EntryFields } from "../core/entryForm";
 import { Form, Popup } from "../core/popup";
 import { StorageType } from "../core/types";
 
@@ -9,7 +9,7 @@ const ALIAS_ERRORS = {
 };
 
 function newFormView(popup: Popup) {
-  const element = getElement<HTMLFormElement>("key-form");
+  const element = getElement<HTMLFormElement>("entry-form");
   const inputs = {
     key: getElement<HTMLInputElement>("key"),
     subKey: getElement<HTMLInputElement>("subKey"),
@@ -19,12 +19,12 @@ function newFormView(popup: Popup) {
   const typeInputs = element.querySelectorAll<HTMLInputElement>("input[name=storage]");
 
   element.addEventListener("input", () => popup.changeForm(readFields()));
-  getElement("saveKeyBtn").addEventListener("click", popup.saveForm);
+  getElement("saveEntryBtn").addEventListener("click", popup.saveForm);
   getElement("cancelFormBtn").addEventListener("click", popup.closeForm);
 
   function render(form?: Form) {
-    setVisible(getElement("keyForm"), !!form);
-    setVisible(getElement("keyFormFooter"), !!form);
+    setVisible(getElement("entryForm"), !!form);
+    setVisible(getElement("entryFormFooter"), !!form);
     if (!form) return;
 
     const { fields, errors, saveFailed } = form;
@@ -42,7 +42,7 @@ function newFormView(popup: Popup) {
     getElement("saveFailed").textContent = saveFailed ? "Couldn't save your entry. Please try again." : "";
   }
 
-  function readFields(): KeyFields {
+  function readFields(): EntryFields {
     const type = [...typeInputs].find((input) => input.checked)?.value as StorageType;
     return {
       type,

@@ -20,7 +20,7 @@ const TIMEOUT = 5_000;
 // Selenium sends usage statistics otherwise.
 process.env.SE_AVOID_STATS ??= "true";
 
-interface NewKey {
+interface NewEntry {
   storage: "sessionStorage" | "localStorage" | "cookies";
   key: string;
   subKey?: string;
@@ -94,18 +94,18 @@ export class Popup {
     await this.waitUntilLoaded();
   }
 
-  async addKey({ storage, key, subKey, domain, alias }: NewKey) {
-    await this.click("#addKeyBtn");
+  async addEntry({ storage, key, subKey, domain, alias }: NewEntry) {
+    await this.click("#addEntryBtn");
     await this.click(`label[for=${storage}]`);
     await this.fill("#key", key);
     if (subKey) await this.fill("#subKey", subKey);
     if (domain) await this.fill("#domain", domain);
     await this.fill("#alias", alias);
-    await this.click("#saveKeyBtn");
+    await this.click("#saveEntryBtn");
     await this.row(alias);
   }
 
-  /** Shows the value of a key and returns it. */
+  /** Shows the value of an entry and returns it. */
   async view(alias: string) {
     await this.clickIn(alias, "[id^=viewBtn]");
     return this.value(alias);
@@ -125,12 +125,12 @@ export class Popup {
     await this.clickIn(alias, ".btn-outline-success");
   }
 
-  async deleteKey(alias: string) {
-    await this.chooseAction(alias, "deleteBtn");
+  async removeEntry(alias: string) {
+    await this.chooseAction(alias, "removeBtn");
   }
 
   async aliases() {
-    const names = await this.driver.findElements(By.css("#keyList > li > div:first-child > div:first-child"));
+    const names = await this.driver.findElements(By.css("#entryList > li > div:first-child > div:first-child"));
     return Promise.all(names.map((name) => name.getText()));
   }
 
@@ -155,14 +155,14 @@ export class Popup {
     await this.driver.wait(() => this.driver.executeScript(() => document.readyState === "complete"), TIMEOUT);
   }
 
-  private async chooseAction(alias: string, button: "setBtn" | "deleteBtn") {
+  private async chooseAction(alias: string, button: "setBtn" | "removeBtn") {
     await this.clickIn(alias, ".dropdown > button");
     await this.clickIn(alias, `[id^=${button}]`);
   }
 
   private row(alias: string) {
-    const xpath = `//ul[@id="keyList"]/li[.//*[text()="${alias}"]]`;
-    return this.driver.wait(until.elementLocated(By.xpath(xpath)), TIMEOUT, `There is no key "${alias}"`);
+    const xpath = `//ul[@id="entryList"]/li[.//*[text()="${alias}"]]`;
+    return this.driver.wait(until.elementLocated(By.xpath(xpath)), TIMEOUT, `There is no entry "${alias}"`);
   }
 
   private whenVisible(element: WebElement) {

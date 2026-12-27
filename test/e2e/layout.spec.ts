@@ -7,13 +7,13 @@ async function edges(element: Locator) {
   return { left: box.x, center: box.x + box.width / 2, right: box.x + box.width };
 }
 
-test("lines up the header, the keys and the button to add one", async ({ site, popup }) => {
+test("lines up the header, the entries and the button to add one", async ({ site, popup }) => {
   await popup.openOn(site);
-  await popup.addKey({ storage: "Local storage", key: "user", alias: "Token" });
+  await popup.addEntry({ storage: "Local storage", key: "user", alias: "Token" });
   const row = popup.row("Token");
   const header = popup.page.locator("header");
 
-  const { right } = await edges(popup.page.locator("#addKeyBtn"));
+  const { right } = await edges(popup.page.locator("#addEntryBtn"));
   expect((await edges(header.locator("#menuBtn"))).right).toBeCloseTo(right, 0);
   expect((await edges(row.locator("[data-bs-toggle=dropdown]"))).right).toBeCloseTo(right, 0);
 
@@ -24,18 +24,18 @@ test("lines up the header, the keys and the button to add one", async ({ site, p
   expect((await edges(header.locator("img"))).left).toBeCloseTo(storageIcon.left, 0);
 });
 
-test("keeps the scrollbar next to the keys, not over their buttons", async ({ site, popup }) => {
+test("keeps the scrollbar next to the entries, not over their buttons", async ({ site, popup }) => {
   await popup.openOn(site);
 
   const list = await edges(popup.page.locator("section"));
   expect(list.right).toBeCloseTo(await popup.page.evaluate(() => document.documentElement.clientWidth), 0);
 });
 
-test("lines up the names of the keys, whatever their icon", async ({ site, popup }) => {
+test("lines up the names of the entries, whatever their icon", async ({ site, popup }) => {
   await popup.openOn(site);
-  await popup.addKey({ storage: "Session storage", key: "s", alias: "Session" });
-  await popup.addKey({ storage: "Local storage", key: "l", alias: "Local" });
-  await popup.addKey({ storage: "Cookies", key: "c", alias: "Cookie" });
+  await popup.addEntry({ storage: "Session storage", key: "s", alias: "Session" });
+  await popup.addEntry({ storage: "Local storage", key: "l", alias: "Local" });
+  await popup.addEntry({ storage: "Cookies", key: "c", alias: "Cookie" });
 
   const { left } = await edges(popup.row("Session").getByText("Session"));
   expect((await edges(popup.row("Local").getByText("Local"))).left).toBeCloseTo(left, 0);
@@ -53,7 +53,7 @@ test("loads the font with the icons", async ({ site, popup }) => {
 
 test("keeps its height when a menu opens", async ({ site, popup }) => {
   await popup.openOn(site);
-  await popup.addKey({ storage: "Local storage", key: "user", alias: "Token" });
+  await popup.addEntry({ storage: "Local storage", key: "user", alias: "Token" });
   const height = () => popup.page.evaluate(() => document.body.offsetHeight);
   const closed = await height();
   // The browser makes the popup only as tall as its content.

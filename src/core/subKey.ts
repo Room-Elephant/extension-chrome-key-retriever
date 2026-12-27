@@ -7,7 +7,7 @@ function getSubKey(value: string | undefined, subKey: string): string | undefine
   return typeof subValue === "string" ? subValue : JSON.stringify(subValue);
 }
 
-/** Refuses changes that would lose what the value or its subkey holds now. */
+/** Refuses changes that would lose what the value or its sub-key holds now. */
 function setSubKey(
   value: string | undefined,
   subKey: string,

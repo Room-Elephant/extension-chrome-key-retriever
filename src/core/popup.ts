@@ -1,10 +1,10 @@
-import { keysToFile } from "./keyFile";
-import { EMPTY_FIELDS, fieldsToKey, findErrors, KeyErrors, KeyFields, keyToFields, nextId } from "./keyForm";
-import { KeyValues, SaveResult } from "./keyValues";
-import { SavedKey, SavedKeys } from "./types";
+import { entriesToFile } from "./entryFile";
+import { EMPTY_FIELDS, EntryErrors, EntryFields, entryToFields, fieldsToEntry, findErrors, nextId } from "./entryForm";
+import { EntryValues, SaveResult } from "./entryValues";
+import { Entry, EntryStore } from "./types";
 
 export interface Row {
-  item: SavedKey;
+  entry: Entry;
   value?: string;
   mode: "closed" | "viewing" | "editing";
   draft: string;
@@ -12,16 +12,16 @@ export interface Row {
 }
 
 export interface Form {
-  /** The key that is being edited. Not set when adding one. */
+  /** The entry that is being edited. Not set when adding one. */
   id?: number;
-  fields: KeyFields;
+  fields: EntryFields;
   /** Not set until the user tries to save. */
-  errors?: KeyErrors;
+  errors?: EntryErrors;
   saveFailed: boolean;
 }
 
 export interface PopupState {
-  /** "failed" when the saved keys can't be read. Adding a key then would replace all of them. */
+  /** "failed" when the saved entries can't be read. Adding an entry then would replace all of them. */
   screen: "loading" | "failed" | "list";
   /** Shown instead of the list while it is set. */
   form?: Form;
@@ -31,33 +31,33 @@ export interface PopupState {
 }
 
 /** Everything the user can do in the popup. Calls `render` with the new state after each change. */
-function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: PopupState) => void) {
+function popup(entryStore: EntryStore, entryValues: EntryValues, render: (state: PopupState) => void) {
   let state: PopupState = { screen: "loading", rows: [], unreadable: false };
   let lastRead = 0;
 
   async function load() {
-    savedKeys.onChange((keys) => void setKeys(keys));
-    let keys: SavedKey[];
+    entryStore.onChange((entries) => void setEntries(entries));
+    let entries: Entry[];
     try {
-      keys = await savedKeys.getAll();
+      entries = await entryStore.getAll();
     } catch (e) {
-      console.log("🐶 ~ could not get the saved keys:", e);
+      console.log("🐶 ~ could not get the saved entries:", e);
       update({ screen: "failed" });
       return;
     }
-    await setKeys(keys, { screen: "list" });
+    await setEntries(entries, { screen: "list" });
   }
 
   function openForm(id?: number) {
-    const item = getKeys().find((item) => item.id === id);
-    update({ form: { id, fields: item ? keyToFields(item) : EMPTY_FIELDS, saveFailed: false } });
+    const entry = getEntries().find((entry) => entry.id === id);
+    update({ form: { id, fields: entry ? entryToFields(entry) : EMPTY_FIELDS, saveFailed: false } });
   }
 
   function closeForm() {
     update({ form: undefined });
   }
 
-  function changeForm(fields: KeyFields) {
+  function changeForm(fields: EntryFields) {
     const { form } = state;
     if (!form) return;
     update({ form: { ...form, fields, errors: form.errors && findFormErrors(form.id, fields), saveFailed: false } });
@@ -73,38 +73,38 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
       return;
     }
 
-    const keys = getKeys();
-    const id = form.id ?? nextId(keys);
-    const savedKey = { ...fieldsToKey(form.fields), id };
-    // A key can be deleted in another window while it is being edited, so it isn't always there to replace.
-    const newKeys = keys.some((item) => item.id === id)
-      ? keys.map((item) => (item.id === id ? savedKey : item))
-      : [...keys, savedKey];
+    const entries = getEntries();
+    const id = form.id ?? nextId(entries);
+    const savedEntry = { ...fieldsToEntry(form.fields), id };
+    // An entry can be removed in another window while it is being edited, so it isn't always there to replace.
+    const newEntries = entries.some((entry) => entry.id === id)
+      ? entries.map((entry) => (entry.id === id ? savedEntry : entry))
+      : [...entries, savedEntry];
     try {
-      await savedKeys.save(newKeys);
+      await entryStore.save(newEntries);
     } catch (e) {
-      console.log("🐶 ~ could not save the key:", e);
+      console.log("🐶 ~ could not save the entry:", e);
       update({ form: { ...form, errors, saveFailed: true } });
       return;
     }
-    await setKeys(newKeys, { form: undefined });
+    await setEntries(newEntries, { form: undefined });
   }
 
-  function findFormErrors(id: number | undefined, fields: KeyFields) {
+  function findFormErrors(id: number | undefined, fields: EntryFields) {
     return findErrors(
       fields,
-      getKeys().filter((item) => item.id !== id),
+      getEntries().filter((entry) => entry.id !== id),
     );
   }
 
-  async function deleteKey(id: number) {
-    const keys = getKeys().filter((item) => item.id !== id);
-    await savedKeys.save(keys);
-    await setKeys(keys);
+  async function removeEntry(id: number) {
+    const entries = getEntries().filter((entry) => entry.id !== id);
+    await entryStore.save(entries);
+    await setEntries(entries);
   }
 
-  function exportKeys() {
-    return keysToFile(getKeys());
+  function exportEntries() {
+    return entriesToFile(getEntries());
   }
 
   function toggleValue(id: number) {
@@ -124,49 +124,49 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
   }
 
   async function saveValue(id: number) {
-    const row = state.rows.find(({ item }) => item.id === id);
+    const row = state.rows.find(({ entry }) => entry.id === id);
     if (!row) return;
 
-    const result = await keyValues.set(row.item, row.draft);
+    const result = await entryValues.set(row.entry, row.draft);
     if (result !== "saved") {
       updateRow(id, () => ({ error: result }));
       return;
     }
     updateRow(id, () => ({ mode: "viewing", value: row.draft }));
-    // Other keys can show the same value, or a part of it.
+    // Other entries can show the same value, or a part of it.
     await refresh();
   }
 
   async function refresh() {
     const read = ++lastRead;
-    const values = await keyValues.get(getKeys());
+    const values = await entryValues.get(getEntries());
     if (read !== lastRead) return; // A newer read has started, these values can be old.
 
     const valueById = new Map(values.map(({ id, value }) => [id, value]));
     update({
       unreadable: values.some(({ unreadable }) => unreadable),
-      rows: state.rows.map((row) => ({ ...row, value: valueById.get(row.item.id) })),
+      rows: state.rows.map((row) => ({ ...row, value: valueById.get(row.entry.id) })),
     });
   }
 
-  async function setKeys(keys: SavedKey[], change: Partial<PopupState> = {}) {
-    // Reading the values can take a while, so show the keys first.
+  async function setEntries(entries: Entry[], change: Partial<PopupState> = {}) {
+    // Reading the values can take a while, so show the entries first.
     update({
       ...change,
-      rows: keys.map((item) => {
-        const row = state.rows.find((row) => row.item.id === item.id);
-        return row && haveSameValue(row.item, item) ? { ...row, item } : { item, mode: "closed", draft: "" };
+      rows: entries.map((entry) => {
+        const row = state.rows.find((row) => row.entry.id === entry.id);
+        return row && haveSameValue(row.entry, entry) ? { ...row, entry } : { entry, mode: "closed", draft: "" };
       }),
     });
     await refresh();
   }
 
-  function getKeys() {
-    return state.rows.map(({ item }) => item);
+  function getEntries() {
+    return state.rows.map(({ entry }) => entry);
   }
 
   function updateRow(id: number, change: (row: Row) => Partial<Row>) {
-    update({ rows: state.rows.map((row) => (row.item.id === id ? { ...row, ...change(row) } : row)) });
+    update({ rows: state.rows.map((row) => (row.entry.id === id ? { ...row, ...change(row) } : row)) });
   }
 
   function update(change: Partial<PopupState>) {
@@ -180,8 +180,8 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
     closeForm,
     changeForm,
     saveForm,
-    deleteKey,
-    exportKeys,
+    removeEntry,
+    exportEntries,
     toggleValue,
     editValue,
     cancelEdit,
@@ -192,7 +192,7 @@ function popup(savedKeys: SavedKeys, keyValues: KeyValues, render: (state: Popup
 }
 
 /** Whether both point to the same value, so an open row can stay open after an edit. */
-function haveSameValue(a: SavedKey, b: SavedKey) {
+function haveSameValue(a: Entry, b: Entry) {
   return a.type === b.type && a.key === b.key && a.subKey === b.subKey && a.domain === b.domain;
 }
 

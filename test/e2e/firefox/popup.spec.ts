@@ -13,8 +13,8 @@ test("reads and sets session and local storage", async ({ site, popup }) => {
       localStorage.setItem("user", '{"token":"old token","name":"keep"}');
     }),
   );
-  await popup.addKey({ storage: "sessionStorage", key: "s", alias: "Session" });
-  await popup.addKey({ storage: "localStorage", key: "user", subKey: "token", alias: "Token" });
+  await popup.addEntry({ storage: "sessionStorage", key: "s", alias: "Session" });
+  await popup.addEntry({ storage: "localStorage", key: "user", subKey: "token", alias: "Token" });
   expect(await popup.view("Session")).toBe("old session");
   expect(await popup.view("Token")).toBe("old token");
 
@@ -34,7 +34,7 @@ test("sets a cookie without changing its settings", async ({ site, popup }) => {
   await site.run((driver) =>
     driver.manage().addCookie({ name: "c", value: "old", domain: ".example.test", httpOnly: true, expiry: TOMORROW }),
   );
-  await popup.addKey({ storage: "cookies", key: "c", alias: "Cookie" });
+  await popup.addEntry({ storage: "cookies", key: "c", alias: "Cookie" });
   expect(await popup.view("Cookie")).toBe("old");
 
   await popup.setValue("Cookie", "new");
@@ -48,7 +48,7 @@ test("sets a cookie without changing its settings", async ({ site, popup }) => {
 
 test("keeps a cookie that is only for this host", async ({ site, popup }) => {
   await site.run((driver) => driver.executeScript(() => void (document.cookie = "c=old")));
-  await popup.addKey({ storage: "cookies", key: "c", alias: "Cookie" });
+  await popup.addEntry({ storage: "cookies", key: "c", alias: "Cookie" });
 
   await popup.setValue("Cookie", "new");
 
@@ -65,7 +65,7 @@ test("uses the cookie of the chosen domain", async ({ site, popup }) => {
       document.cookie = "c=parent; domain=example.test";
     }),
   );
-  await popup.addKey({ storage: "cookies", key: "c", domain: "example.test", alias: "Parent" });
+  await popup.addEntry({ storage: "cookies", key: "c", domain: "example.test", alias: "Parent" });
   expect(await popup.view("Parent")).toBe("parent");
 
   await popup.setValue("Parent", "new");
@@ -76,7 +76,7 @@ test("uses the cookie of the chosen domain", async ({ site, popup }) => {
 });
 
 test("creates a cookie that is missing", async ({ site, popup }) => {
-  await popup.addKey({ storage: "cookies", key: "c", alias: "Cookie" });
+  await popup.addEntry({ storage: "cookies", key: "c", alias: "Cookie" });
 
   await popup.setValue("Cookie", "created");
 
@@ -88,7 +88,7 @@ test("creates a cookie that is missing", async ({ site, popup }) => {
 
 test("refreshes and copies a value", async ({ site, popup }) => {
   await site.run((driver) => driver.executeScript(() => localStorage.setItem("l", "old")));
-  await popup.addKey({ storage: "localStorage", key: "l", alias: "Local" });
+  await popup.addEntry({ storage: "localStorage", key: "l", alias: "Local" });
   expect(await popup.view("Local")).toBe("old");
 
   await site.run((driver) => driver.executeScript(() => localStorage.setItem("l", "new")));
@@ -99,10 +99,10 @@ test("refreshes and copies a value", async ({ site, popup }) => {
   await popup.find("[id^=copyBtn][title=Copied]");
 });
 
-test("exports the keys and imports them again", async ({ site, popup, downloads, firefox }) => {
+test("exports the entries and imports them again", async ({ site, popup, downloads, firefox }) => {
   await site.run((driver) => driver.executeScript(() => localStorage.setItem("l", "value")));
-  await popup.addKey({ storage: "localStorage", key: "l", alias: "Local" });
-  await popup.addKey({ storage: "cookies", key: "c", domain: "example.test", alias: "Cookie" });
+  await popup.addEntry({ storage: "localStorage", key: "l", alias: "Local" });
+  await popup.addEntry({ storage: "cookies", key: "c", domain: "example.test", alias: "Cookie" });
 
   await popup.click("#menuBtn");
   await popup.click("#exportBtn");
@@ -115,10 +115,10 @@ test("exports the keys and imports them again", async ({ site, popup, downloads,
     ],
   });
 
-  await popup.deleteKey("Local");
+  await popup.removeEntry("Local");
   await expect.poll(() => popup.aliases()).toEqual(["Cookie"]);
   await popup.goTo("import.html");
-  await popup.fill("#keyFile", file);
+  await popup.fill("#entryFile", file);
   await expect.poll(async () => (await popup.find("#added")).getText()).toBe("1 entry was added.");
 
   await popup.openOn(site);

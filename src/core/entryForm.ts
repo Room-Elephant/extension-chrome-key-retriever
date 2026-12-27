@@ -1,8 +1,8 @@
 import { parseCookieDomain } from "./cookieDomain";
-import { NewKey, SavedKey, StorageType } from "./types";
+import { Entry, NewEntry, StorageType } from "./types";
 
 /** What is in the form, as the user typed it. */
-export interface KeyFields {
+export interface EntryFields {
   type: StorageType;
   key: string;
   subKey: string;
@@ -11,19 +11,19 @@ export interface KeyFields {
 }
 
 /** Only has the fields that aren't right. */
-export interface KeyErrors {
+export interface EntryErrors {
   key?: "missing";
   domain?: "invalid";
   alias?: "missing" | "taken";
 }
 
-const EMPTY_FIELDS: KeyFields = { type: StorageType.SESSION, key: "", subKey: "", domain: "", alias: "" };
+const EMPTY_FIELDS: EntryFields = { type: StorageType.SESSION, key: "", subKey: "", domain: "", alias: "" };
 
-function keyToFields({ type, key, subKey = "", domain = "", alias }: NewKey): KeyFields {
+function entryToFields({ type, key, subKey = "", domain = "", alias }: NewEntry): EntryFields {
   return { type, key, subKey, domain, alias };
 }
 
-function fieldsToKey({ type, key, subKey, domain, alias }: KeyFields): NewKey {
+function fieldsToEntry({ type, key, subKey, domain, alias }: EntryFields): NewEntry {
   return {
     type,
     key,
@@ -33,13 +33,13 @@ function fieldsToKey({ type, key, subKey, domain, alias }: KeyFields): NewKey {
   };
 }
 
-function findErrors({ type, key, domain, alias }: KeyFields, otherKeys: SavedKey[]): KeyErrors {
-  const errors: KeyErrors = {};
+function findErrors({ type, key, domain, alias }: EntryFields, otherEntries: Entry[]): EntryErrors {
+  const errors: EntryErrors = {};
   if (!key) errors.key = "missing";
   if (type === StorageType.COOKIE && domain.trim() && !parseCookieDomain(domain)) errors.domain = "invalid";
 
-  // Keys of the same storage type need different aliases, otherwise they look the same in the list.
-  const isTaken = otherKeys.some(
+  // Entries of the same storage type need different aliases, otherwise they look the same in the list.
+  const isTaken = otherEntries.some(
     (other) => other.type === type && normalizeAlias(other.alias) === normalizeAlias(alias),
   );
   if (!alias.trim()) errors.alias = "missing";
@@ -47,12 +47,12 @@ function findErrors({ type, key, domain, alias }: KeyFields, otherKeys: SavedKey
   return errors;
 }
 
-function nextId(keys: SavedKey[]): number {
-  return Math.max(0, ...keys.map(({ id }) => id)) + 1;
+function nextId(entries: Entry[]): number {
+  return Math.max(0, ...entries.map(({ id }) => id)) + 1;
 }
 
 function normalizeAlias(alias: string) {
   return alias.trim().toLowerCase();
 }
 
-export { EMPTY_FIELDS, fieldsToKey, findErrors, keyToFields, nextId };
+export { EMPTY_FIELDS, entryToFields, fieldsToEntry, findErrors, nextId };

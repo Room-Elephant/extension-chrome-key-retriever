@@ -17,7 +17,7 @@ for (const { type, domain } of [
   test(`setting a ${type} cookie replaces it`, async ({ context, site, popup }) => {
     await context.addCookies([{ name: "c", value: "old", domain, path: "/", expires: EXPIRES }]);
     await popup.openOn(site);
-    await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+    await popup.addEntry({ storage: "Cookies", key: "c", alias: "My cookie" });
     await expect(popup.value("My cookie")).toHaveValue("old");
 
     await popup.setValue("My cookie", "new");
@@ -28,7 +28,7 @@ for (const { type, domain } of [
 
 test("setting a missing cookie creates it", async ({ context, site, popup }) => {
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", alias: "My cookie" });
 
   await popup.setValue("My cookie", "created");
 
@@ -49,7 +49,7 @@ test("setting a cookie subkey keeps the other subkeys and the cookie's settings"
   };
   await context.addCookies([{ ...cookie, value: '{"token":"old","name":"keep"}' }]);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "user", subKey: "token", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "user", subKey: "token", alias: "My cookie" });
   await expect(popup.value("My cookie")).toHaveValue("old");
 
   await popup.setValue("My cookie", "new");
@@ -68,7 +68,7 @@ test("uses the cookie with the most specific path, and replaces only that one", 
   ]);
   await site.goto(`${SITE_URL}app/page`);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", alias: "My cookie" });
   await expect(popup.value("My cookie")).toHaveValue("only app");
 
   await popup.setValue("My cookie", "new");
@@ -81,7 +81,7 @@ test("uses the cookie with the most specific path, and replaces only that one", 
 test("a new cookie works on the whole site", async ({ context, site, popup }) => {
   await site.goto(`${SITE_URL}app/page`);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", alias: "My cookie" });
 
   await popup.setValue("My cookie", "created");
   await expect(popup.value("My cookie")).toBeDisabled();
@@ -99,8 +99,8 @@ test("a domain chooses between cookies with the same name", async ({ context, si
     { ...cookie, value: "current", domain: ".app.example.test" },
   ]);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", domain: "example.test", alias: "Parent" });
-  await popup.addKey({ storage: "Cookies", key: "c", domain: "https://APP.example.test/", alias: "Current" });
+  await popup.addEntry({ storage: "Cookies", key: "c", domain: "example.test", alias: "Parent" });
+  await popup.addEntry({ storage: "Cookies", key: "c", domain: "https://APP.example.test/", alias: "Current" });
   await expect(popup.value("Parent")).toHaveValue("parent");
   await expect(popup.value("Current")).toHaveValue("current");
 
@@ -114,7 +114,7 @@ test("a domain chooses between cookies with the same name", async ({ context, si
 
 test("setting a missing cookie creates it on the chosen domain", async ({ context, site, popup }) => {
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", domain: "example.test", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", domain: "example.test", alias: "My cookie" });
 
   await popup.setValue("My cookie", "created");
 
@@ -127,7 +127,7 @@ test("a cookie of a domain the page can't use is missing and can't be set", asyn
   const cookie = { name: "c", value: "other", domain: ".other.test", path: "/", expires: EXPIRES };
   await context.addCookies([cookie]);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", domain: "other.test", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", domain: "other.test", alias: "My cookie" });
 
   await popup.setValue("My cookie", "new");
 
@@ -164,7 +164,7 @@ test("uses the cookies of the address the website has moved to", async ({ contex
   ]);
   await site.goto(`${SITE_URL}one`);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", alias: "My cookie" });
   await expect(popup.value("My cookie")).toHaveValue("one");
 
   await site.evaluate(() => history.pushState(null, "", "/two"));
@@ -173,14 +173,14 @@ test("uses the cookies of the address the website has moved to", async ({ contex
   await expect(popup.value("My cookie")).toHaveValue("two");
 });
 
-test("the domain of a key can be changed", async ({ context, site, popup }) => {
+test("the domain of an entry can be changed", async ({ context, site, popup }) => {
   const cookie = { name: "c", path: "/", expires: EXPIRES };
   await context.addCookies([
     { ...cookie, value: "current", domain: "app.example.test" },
     { ...cookie, value: "parent", domain: ".example.test" },
   ]);
   await popup.openOn(site);
-  await popup.addKey({ storage: "Cookies", key: "c", domain: "app.example.test", alias: "My cookie" });
+  await popup.addEntry({ storage: "Cookies", key: "c", domain: "app.example.test", alias: "My cookie" });
   await expect(popup.value("My cookie")).toHaveValue("current");
 
   await popup.chooseAction("My cookie", "Edit entry");

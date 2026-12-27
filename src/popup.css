@@ -19,7 +19,7 @@ header {
 }
 
 section {
-  /* Reaches the side of the popup, so the scrollbar is next to the keys and not over their buttons. */
+  /* Reaches the side of the popup, so the scrollbar is next to the entries and not over their buttons. */
   margin-right: -1em;
   padding-right: 1em;
   max-height: 28em;
@@ -32,7 +32,7 @@ body:has(header .dropdown-menu.show) {
   min-height: 12em;
 }
 
-#key-form:not(:has(#cookies:checked)) #domainField {
+#entry-form:not(:has(#cookies:checked)) #domainField {
   display: none;
 }
 
