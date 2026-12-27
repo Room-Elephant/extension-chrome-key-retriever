@@ -1,0 +1,38 @@
+import type { BrowserContext } from "@playwright/test";
+import { expect, SITE_URL, test } from "./fixtures";
+
+const EXPIRES = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
+
+async function getCookies(context: BrowserContext) {
+  const cookies = await context.cookies(SITE_URL);
+  return cookies.map(({ name, value, domain, expires }) => ({ name, value, domain, expires: Math.floor(expires) }));
+}
+
+// Playwright marks a cookie shared with subdomains by a leading dot. Without the dot it is host-only.
+for (const { type, domain } of [
+  { type: "host-only", domain: "app.example.test" },
+  { type: "current domain", domain: ".app.example.test" },
+  { type: "parent domain", domain: ".example.test" },
+]) {
+  test(`setting a ${type} cookie replaces it`, async ({ context, site, popup }) => {
+    await context.addCookies([{ name: "c", value: "old", domain, path: "/", expires: EXPIRES }]);
+    await popup.openOn(site);
+    await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+    await expect(popup.value("My cookie")).toHaveText("old");
+
+    await popup.setValue("My cookie", "new");
+
+    await expect.poll(() => getCookies(context)).toEqual([{ name: "c", value: "new", domain, expires: EXPIRES }]);
+  });
+}
+
+test("setting a missing cookie creates it", async ({ context, site, popup }) => {
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+
+  await popup.setValue("My cookie", "created");
+
+  await expect
+    .poll(() => getCookies(context))
+    .toEqual([{ name: "c", value: "created", domain: ".app.example.test", expires: -1 }]);
+});
