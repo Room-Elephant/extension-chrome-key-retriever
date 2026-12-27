@@ -57,3 +57,34 @@ test("setting a cookie subkey keeps the other subkeys and the cookie's settings"
     .poll(async () => (await context.cookies(SITE_URL)).map((c) => ({ ...c, expires: Math.floor(c.expires) })))
     .toEqual([{ ...cookie, value: '{"token":"new","name":"keep"}', secure: false }]);
 });
+
+test("uses the cookie with the most specific path, and replaces only that one", async ({ context, site, popup }) => {
+  const cookie = { name: "c", domain: "app.example.test", expires: EXPIRES };
+  await context.addCookies([
+    { ...cookie, value: "whole site", path: "/" },
+    { ...cookie, value: "only app", path: "/app" },
+    { ...cookie, value: "elsewhere", path: "/other" },
+  ]);
+  await site.goto(`${SITE_URL}app/page`);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+  await expect(popup.value("My cookie")).toHaveValue("only app");
+
+  await popup.setValue("My cookie", "new");
+
+  await expect
+    .poll(async () => (await context.cookies()).map(({ path, value }) => `${path}: ${value}`).sort())
+    .toEqual(["/: whole site", "/app: new", "/other: elsewhere"]);
+});
+
+test("a new cookie works on the whole site", async ({ context, site, popup }) => {
+  await site.goto(`${SITE_URL}app/page`);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "c", alias: "My cookie" });
+
+  await popup.setValue("My cookie", "created");
+
+  await expect
+    .poll(async () => (await context.cookies()).map(({ path, value }) => ({ path, value })))
+    .toEqual([{ path: "/", value: "created" }]);
+});
