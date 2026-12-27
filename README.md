@@ -70,7 +70,10 @@ For any enhancement or issue you can open a new ticket [here](https://github.com
   </a>
   <a href="https://github.com/Marianarodrigues7" data-hovercard-type="user" data-hovercard-url="/users/Marianarodrigues7/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self">
     <img src="https://avatars.githubusercontent.com/u/29409357?s=64&amp;v=4" alt="@Marianarodrigues7" size="32" height="32" width="32" style=" border-radius: 50%;">
-  </a>  
+  </a>
+  <a href="https://github.com/rubenfranca" data-hovercard-type="user" data-hovercard-url="/users/rubenfranca/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self">
+    <img src="https://avatars.githubusercontent.com/u/22746695?s=64&amp;v=4" alt="@rubenfranca" size="32" height="32" width="32" style=" border-radius: 50%;">
+  </a>
 </div>
 <br/>
 

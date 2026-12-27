@@ -8,13 +8,13 @@ function appStore(onStoreUpdate: (items: StoredItem[]) => Promise<void>) {
     if (namespace !== "local") return;
     if (!changes?.storeItems) return;
 
-    storeItems = changes.storeItems.newValue;
-    onStoreUpdate(storeItems);
+    storeItems = changes.storeItems.newValue as Item[];
+    void onStoreUpdate(storeItems);
   });
 
   async function getItems() {
     try {
-      const storeResult = await chrome.storage.local.get(["storeItems"]);
+      const storeResult = await chrome.storage.local.get<{ storeItems?: Item[] }>(["storeItems"]);
       storeItems = storeResult["storeItems"] ?? [];
       return storeItems;
     } catch (e) {
@@ -50,7 +50,7 @@ function appStore(onStoreUpdate: (items: StoredItem[]) => Promise<void>) {
   }
 
   function getLastId() {
-    return [...storeItems].sort((a, b) => a.id - b.id).slice(-1)[0]?.id || 0;
+    return [...storeItems].sort((a, b) => a.id - b.id).at(-1)?.id || 0;
   }
 
   return {
