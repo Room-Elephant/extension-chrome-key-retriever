@@ -56,6 +56,8 @@ test("keeps its height when a menu opens", async ({ site, popup }) => {
   await popup.addKey({ storage: "Local storage", key: "user", alias: "Token" });
   const height = () => popup.page.evaluate(() => document.body.offsetHeight);
   const closed = await height();
+  // The browser makes the popup only as tall as its content.
+  await popup.page.setViewportSize({ width: 400, height: closed });
 
   for (const toggle of [popup.page.locator("#menuBtn"), popup.row("Token").locator("[data-bs-toggle=dropdown]")]) {
     await toggle.click();
@@ -66,4 +68,8 @@ test("keeps its height when a menu opens", async ({ site, popup }) => {
     await toggle.click();
     await expect(menu).toBeHidden();
   }
+
+  // The menu covers the button below the list, and not the other way around.
+  await popup.chooseAction("Token", "Remove entry");
+  await expect(popup.page.locator("#emptyPage")).toBeVisible();
 });

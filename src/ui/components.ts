@@ -49,6 +49,15 @@ function newContainer(classNames: string, ...children: (Node | string)[]) {
   return container;
 }
 
+// Opens over the rest of the popup, like the button below the list, instead of making the list taller.
+const MENU_POSITION = {
+  strategy: "fixed",
+  modifiers: [
+    { name: "preventOverflow", options: { padding: 6 } },
+    { name: "offset", options: { offset: [0, 2] } },
+  ],
+};
+
 /** A menu behind a "more" button. Each group of options is separated by a line. */
 function newDropdown(...groups: HTMLButtonElement[][]) {
   const toggle = newButton({
@@ -56,6 +65,7 @@ function newDropdown(...groups: HTMLButtonElement[][]) {
     icon: { classNames: "fa-solid fa-ellipsis-vertical fa-width-auto", color: "dark-gray" },
   });
   toggle.dataset.bsToggle = "dropdown";
+  toggle.dataset.bsPopperConfig = JSON.stringify(MENU_POSITION);
   toggle.setAttribute("aria-expanded", "false");
 
   const menu = document.createElement("ul");
