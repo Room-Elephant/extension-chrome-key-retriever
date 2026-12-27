@@ -243,25 +243,28 @@ test("shows all the spaces of a key", async ({ site, popup }) => {
   await expect.poll(() => options(popup.page).evaluate((option) => (option as HTMLElement).innerText)).toBe("a  b");
 });
 
-test("shows all the keys until the user types, also when there is a key already", async ({ site, popup }) => {
-  await site.evaluate(() => ["authToken", "theme"].forEach((key) => sessionStorage.setItem(key, "")));
+test("opening the list filters it by the text that the field already has", async ({ site, popup }) => {
+  await site.evaluate(() => {
+    for (const key of ["user", "username", "theme"]) localStorage.setItem(key, '{"count":1,"country":2,"name":3}');
+  });
   await popup.openOn(site);
-  await popup.addEntry({ storage: "Session storage", key: "authToken", alias: "My key" });
+  await popup.addEntry({ storage: "Local storage", key: "user", subKey: "count", alias: "My key" });
   await popup.chooseAction("My key", "Edit entry");
   const { page } = popup;
 
   await page.locator("#key").click();
-  await expect(options(page)).toHaveText(["authToken", "theme"]);
-  await options(page).last().click();
-  await expect(page.locator("#key")).toHaveValue("theme");
+  await expect(options(page)).toHaveText(["user", "username"]);
+  await page.locator("#key").press("Tab");
+  await expect(options(page)).toHaveText(["count", "country"]);
 
-  await page.locator("#key").click();
-  await expect(options(page)).toHaveCount(2);
-  await page.locator("#key").fill("auth");
-  await expect(options(page)).toHaveText(["authToken"]);
-  await page.locator("#key").press("Escape");
-  await page.locator("#key").press("ArrowDown");
-  await expect(options(page)).toHaveText(["authToken"]);
+  await page.locator("#subKey").fill("name");
+  await page.locator("#alias").focus();
+  await page.locator("#subKey").click();
+  await expect(page.locator("#subKey")).toBeFocused();
+  await expect(options(page)).toHaveCount(0);
+
+  await page.locator("#subKey").fill("");
+  await expect(options(page)).toHaveCount(3);
 });
 
 test("lists the sub-keys of the key, and any other can be typed", async ({ site, popup }) => {

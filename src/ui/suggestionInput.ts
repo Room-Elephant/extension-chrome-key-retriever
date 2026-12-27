@@ -17,18 +17,11 @@ function newSuggestionInput<T>({ id, listTitle, getLabel, onChoose }: Options<T>
   let suggestions: T[] = [];
   let matches: T[] = [];
   let isOpen = false;
-  let isTyping = false;
   let active = -1;
 
-  input.addEventListener("focus", () => {
-    isTyping = false;
-    open();
-  });
+  input.addEventListener("focus", open);
   input.addEventListener("click", open);
-  input.addEventListener("input", () => {
-    isTyping = true;
-    open();
-  });
+  input.addEventListener("input", open);
   input.addEventListener("blur", close);
   input.addEventListener("keydown", onKeyDown);
   // Otherwise a click takes the focus from the field, which closes the list before the click arrives.
@@ -61,7 +54,6 @@ function newSuggestionInput<T>({ id, listTitle, getLabel, onChoose }: Options<T>
   }
 
   function choose(suggestion: T) {
-    isTyping = false;
     close();
     onChoose(suggestion);
   }
@@ -98,9 +90,7 @@ function newSuggestionInput<T>({ id, listTitle, getLabel, onChoose }: Options<T>
   }
 
   function draw() {
-    // Before the user types, the field can have the text of an entry, which would hide the others.
-    const search = isTyping ? input.value : "";
-    const newMatches = isOpen ? filterSuggestions(suggestions, search, getLabel) : [];
+    const newMatches = isOpen ? filterSuggestions(suggestions, input.value, getLabel) : [];
     // A click is lost when its option is replaced before the mouse button is released.
     if (!haveSameLabels(matches, newMatches))
       list.replaceChildren(...newMatches.map((match, i) => newOption(match, i)));
