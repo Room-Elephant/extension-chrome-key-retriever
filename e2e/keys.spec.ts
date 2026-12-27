@@ -105,4 +105,8 @@ test("saves keys on pages the extension can't access", async ({ context, popup }
   await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
   await popup.addKey({ storage: "Session storage", key: "s", alias: "My session" });
   await expect(popup.row("My local")).toBeVisible();
+
+  await popup.setValue("My local", "can't be saved");
+  await expect(popup.row("My local").getByRole("button", { name: "Apply" })).toBeHidden();
+  await expect(popup.value("My local")).toHaveText("");
 });

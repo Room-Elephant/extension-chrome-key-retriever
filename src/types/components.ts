@@ -1,4 +1,4 @@
-import { Types } from "../types/constants";
+import { Type } from "../domain/types";
 import { Action } from "./action";
 import { Item } from "./item";
 import { Icon, Option } from "./options";
@@ -24,7 +24,7 @@ export interface Footer {
 }
 
 export interface NewItem {
-  storageType: Types;
+  storageType: Type;
   item: Item;
   actions: Action;
 }

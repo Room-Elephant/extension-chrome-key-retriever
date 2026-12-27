@@ -4,18 +4,18 @@ import { Icon, Option } from "../types/options";
 import { Action } from "../types/action";
 import { NewItem } from "../types/components";
 import { newListItem, newButton, newTextArea, newDropdown, newLabelWithBadge } from "./components";
-import { Types } from "../types/constants";
+import { Type } from "../domain/types";
 
 function newSessionItem(item: Item, actions: Action) {
-  return newItem({ storageType: Types.SESSION, item, actions });
+  return newItem({ storageType: Type.SESSION, item, actions });
 }
 
 function newLocalItem(item: Item, actions: Action) {
-  return newItem({ storageType: Types.LOCAL, item, actions });
+  return newItem({ storageType: Type.LOCAL, item, actions });
 }
 
 function newCookieItem(item: Item, actions: Action) {
-  return newItem({ storageType: Types.COOKIE, item, actions });
+  return newItem({ storageType: Type.COOKIE, item, actions });
 }
 
 function newItem({ storageType, item, actions }: NewItem) {
@@ -174,19 +174,19 @@ function hideApplyFooter(id: number) {
   textAreaFooter.classList.add("display-none");
 }
 
-function iconByStorageType(storageType: Types) {
+function iconByStorageType(storageType: Type) {
   switch (storageType) {
-    case Types.SESSION:
+    case Type.SESSION:
       return {
         classNames: "fa-sharp fa-regular fa-folder-open fa-lg me-2",
         style: "color: var(--yellow)",
       };
-    case Types.LOCAL:
+    case Type.LOCAL:
       return {
         classNames: "fa-solid fa-box-archive fa-lg me-2",
         style: "color: var(--brown)",
       };
-    case Types.COOKIE:
+    case Type.COOKIE:
       return {
         classNames: "fa-solid fa-cookie-bite fa-lg me-2",
         style: "color: var(--yellow);",

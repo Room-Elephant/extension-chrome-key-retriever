@@ -36,3 +36,24 @@ test("setting a missing cookie creates it", async ({ context, site, popup }) => 
     .poll(() => getCookies(context))
     .toEqual([{ name: "c", value: "created", domain: ".app.example.test", expires: -1 }]);
 });
+
+test("setting a cookie subkey keeps the other subkeys and the cookie's settings", async ({ context, site, popup }) => {
+  const cookie = {
+    name: "user",
+    domain: "app.example.test",
+    path: "/",
+    expires: EXPIRES,
+    httpOnly: true,
+    sameSite: "Strict" as const,
+  };
+  await context.addCookies([{ ...cookie, value: '{"token":"old","name":"keep"}' }]);
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Cookies", key: "user", subKey: "token", alias: "My cookie" });
+  await expect(popup.value("My cookie")).toHaveText("old");
+
+  await popup.setValue("My cookie", "new");
+
+  await expect
+    .poll(async () => (await context.cookies(SITE_URL)).map((c) => ({ ...c, expires: Math.floor(c.expires) })))
+    .toEqual([{ ...cookie, value: '{"token":"new","name":"keep"}', secure: false }]);
+});

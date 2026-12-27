@@ -1,4 +1,4 @@
-import { StoredItem } from "./storedItem";
+import { StoredItem } from "../domain/types";
 
 export interface Item extends StoredItem {
   icon: {
