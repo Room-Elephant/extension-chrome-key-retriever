@@ -1,6 +1,6 @@
 import { setVisible } from "./dom";
 import { Popup, Row } from "../core/popup";
-import { Type } from "../core/types";
+import { StorageType } from "../core/types";
 import {
   newButton,
   newContainer,
@@ -12,9 +12,9 @@ import {
 } from "./components";
 
 const STORAGE_ICONS = {
-  [Type.SESSION]: { classNames: "fa-sharp fa-regular fa-folder-open fa-lg me-2", color: "yellow" },
-  [Type.LOCAL]: { classNames: "fa-solid fa-box-archive fa-lg me-2", color: "brown" },
-  [Type.COOKIE]: { classNames: "fa-solid fa-cookie-bite fa-lg me-2", color: "yellow" },
+  [StorageType.SESSION]: { classNames: "fa-sharp fa-regular fa-folder-open fa-lg me-2", color: "yellow" },
+  [StorageType.LOCAL]: { classNames: "fa-solid fa-box-archive fa-lg me-2", color: "brown" },
+  [StorageType.COOKIE]: { classNames: "fa-solid fa-cookie-bite fa-lg me-2", color: "yellow" },
 };
 
 const COPY_ICON = { classNames: "fa-solid fa-copy fa-lg", color: "dark-gray" };

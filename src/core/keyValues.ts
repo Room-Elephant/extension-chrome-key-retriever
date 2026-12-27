@@ -1,9 +1,19 @@
-import { HostStorage, SaveResult, SavedKey, Type, KeyValue } from "./types";
+import { HostStorage, SavedKey, StorageType } from "./types";
 import { getSubKey, setSubKey } from "./subKey";
 
+export interface KeyValue {
+  id: number;
+  /** Not set when the key doesn't exist, or when the host's storage can't be read. */
+  value?: string;
+  unreadable?: boolean;
+}
+
+export type SaveResult = "saved" | "failed" | "invalid-json" | "no-subkeys";
+
+/** Reads and sets the values of the saved keys, or the part of the value that a subkey points to. */
 function keyValues(hostStorage: HostStorage) {
   async function get(items: SavedKey[]): Promise<KeyValue[]> {
-    const values = await Promise.all(Object.values(Type).map((type) => getValuesOfType(items, type)));
+    const values = await Promise.all(Object.values(StorageType).map((type) => getValuesOfType(items, type)));
     const valueById = new Map(values.flat().map((value) => [value.id, value]));
     return items.map(({ id }) => valueById.get(id) ?? { id });
   }
@@ -18,14 +28,15 @@ function keyValues(hostStorage: HostStorage) {
         if ("error" in result) return result.error;
         value = result.value;
       }
-      return (await hostStorage.setValue(type, item, value)) ? "saved" : "failed";
+      await hostStorage.setValue(type, item, value);
+      return "saved";
     } catch (e) {
       console.log(`🐶 ~ could not set ${type} value for key ${key}:`, e);
       return "failed";
     }
   }
 
-  async function getValuesOfType(allItems: SavedKey[], type: Type): Promise<KeyValue[]> {
+  async function getValuesOfType(allItems: SavedKey[], type: StorageType): Promise<KeyValue[]> {
     const items = allItems.filter((item) => item.type === type);
     if (!items.length) return [];
 

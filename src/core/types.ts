@@ -1,4 +1,4 @@
-export enum Type {
+export enum StorageType {
   LOCAL = "local",
   SESSION = "session",
   COOKIE = "cookie",
@@ -14,26 +14,17 @@ export interface HostKey {
 export interface SavedKey extends HostKey {
   id: number;
   subKey?: string;
-  type: Type;
+  type: StorageType;
   alias: string;
 }
 
 export type NewKey = Omit<SavedKey, "id">;
 
-export interface KeyValue {
-  id: number;
-  /** Not set when the key doesn't exist, or when the host's storage can't be read. */
-  value?: string;
-  unreadable?: boolean;
-}
-
-export type SaveResult = "saved" | "failed" | "invalid-json" | "no-subkeys";
-
-/** Reads and writes the raw values of the host. Both methods reject when the host can't be accessed. */
+/** Reads and writes the raw values of the host. Both methods reject when that isn't possible. */
 export interface HostStorage {
   /** Returns the values in the order of the keys, `undefined` for keys that don't exist. */
-  getValues(type: Type, keys: HostKey[]): Promise<(string | undefined)[]>;
-  setValue(type: Type, key: HostKey, value: string): Promise<boolean>;
+  getValues(type: StorageType, keys: HostKey[]): Promise<(string | undefined)[]>;
+  setValue(type: StorageType, key: HostKey, value: string): Promise<void>;
 }
 
 /** Keeps the user's keys. */

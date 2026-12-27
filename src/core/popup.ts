@@ -1,5 +1,5 @@
-import { KeyValues } from "./keyValues";
-import { SavedKeys, NewKey, SaveResult, SavedKey } from "./types";
+import { KeyValues, SaveResult } from "./keyValues";
+import { NewKey, SavedKey, SavedKeys } from "./types";
 
 export interface Row {
   item: SavedKey;

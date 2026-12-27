@@ -1,18 +1,18 @@
 import { HostKey } from "../core/types";
 
-async function getCookies(tab: chrome.tabs.Tab, keys: HostKey[]): Promise<(string | undefined)[]> {
-  const cookies = await getHostCookies(tab);
-  return keys.map((key) => findCookie(cookies, key)?.value);
+async function getValues(tab: chrome.tabs.Tab, keys: HostKey[]): Promise<(string | undefined)[]> {
+  const hostCookies = await getHostCookies(tab);
+  return keys.map((key) => findCookie(hostCookies, key)?.value);
 }
 
-async function setCookie(tab: chrome.tabs.Tab, key: HostKey, value: string): Promise<boolean> {
+async function setValue(tab: chrome.tabs.Tab, key: HostKey, value: string): Promise<void> {
   const existingCookie = findCookie(await getHostCookies(tab), key);
   const details = existingCookie
     ? cookieToDetails(existingCookie)
     : { name: key.key, domain: `.${key.domain ?? tabToUrl(tab).hostname}`, path: "/" };
 
   const cookie = await chrome.cookies.set({ ...details, url: tabToStringUrl(tab), value });
-  return !!cookie;
+  if (!cookie) throw new Error("The browser didn't accept the cookie");
 }
 
 /** The cookies the host can use. Cookies can share a name, the one with the most specific path comes first. */
@@ -41,4 +41,6 @@ function tabToUrl(tab: chrome.tabs.Tab) {
   return new URL(tab.url ?? "");
 }
 
-export { getCookies, setCookie };
+const cookies = { getValues, setValue };
+
+export default cookies;

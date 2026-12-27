@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import type { KeyValues } from "../src/core/keyValues";
+import type { KeyValue, KeyValues } from "../src/core/keyValues";
 import newPopup, { type PopupState } from "../src/core/popup";
-import { type SavedKey, Type, type KeyValue } from "../src/core/types";
+import { type SavedKey, StorageType } from "../src/core/types";
 
-const item = (id: number): SavedKey => ({ id, type: Type.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
+const item = (id: number): SavedKey => ({ id, type: StorageType.LOCAL, key: `key ${id}`, alias: `alias ${id}` });
 
 /** Starts the popup's logic without a browser. Each read of the values waits until the test answers it. */
 function startPopup(...keys: SavedKey[]) {
@@ -72,12 +72,12 @@ test("an alias is taken by a key of the same type, until that key is deleted", a
   const { popup, reads } = startPopup(item(1));
   await expect.poll(() => reads.length).toBe(1);
 
-  expect(popup.isAliasTaken({ type: Type.LOCAL, alias: " ALIAS 1 " })).toBe(true);
-  expect(popup.isAliasTaken({ type: Type.SESSION, alias: "alias 1" })).toBe(false);
-  expect(popup.isAliasTaken({ type: Type.LOCAL, alias: "alias 2" })).toBe(false);
+  expect(popup.isAliasTaken({ type: StorageType.LOCAL, alias: " ALIAS 1 " })).toBe(true);
+  expect(popup.isAliasTaken({ type: StorageType.SESSION, alias: "alias 1" })).toBe(false);
+  expect(popup.isAliasTaken({ type: StorageType.LOCAL, alias: "alias 2" })).toBe(false);
 
   void popup.deleteKey(1);
-  await expect.poll(() => popup.isAliasTaken({ type: Type.LOCAL, alias: "alias 1" })).toBe(false);
+  await expect.poll(() => popup.isAliasTaken({ type: StorageType.LOCAL, alias: "alias 1" })).toBe(false);
 });
 
 test("keeps the open form and the draft when another window changes the keys", async () => {
