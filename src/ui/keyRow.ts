@@ -20,8 +20,9 @@ const STORAGE_ICONS = {
 const COPY = { icon: { classNames: "fa-solid fa-copy fa-lg", color: "dark-gray" }, title: "Copy value" };
 const COPIED = { icon: { classNames: "fa-solid fa-check fa-lg", color: "green" }, title: "Copied" };
 
-const VIEW = { icon: { classNames: "fa-solid fa-eye fa-lg", color: "dark-gray" }, title: "View value" };
-const HIDE = { icon: { classNames: "fa-solid fa-eye-slash fa-lg", color: "dark-gray" }, title: "Hide value" };
+// `fa-fw` gives both icons the same width, so the buttons don't move.
+const VIEW = { icon: { classNames: "fa-solid fa-eye fa-fw fa-lg", color: "dark-gray" }, title: "View value" };
+const HIDE = { icon: { classNames: "fa-solid fa-eye-slash fa-fw fa-lg", color: "dark-gray" }, title: "Hide value" };
 
 const ERRORS = {
   failed: "Couldn't save the value on this page.",

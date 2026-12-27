@@ -297,6 +297,27 @@ test("shows the saved value, also in other keys that contain it", async ({ site,
   await expect(popup.value("Whole key")).toHaveValue('{"token":"new"}');
 });
 
+test("the buttons don't move when a value is shown or copied", async ({ site, popup }) => {
+  await site.evaluate(() => localStorage.setItem("l", "local value"));
+  await popup.openOn(site);
+  await popup.addKey({ storage: "Local storage", key: "l", alias: "My local" });
+  await expect(popup.value("My local")).toHaveValue("local value");
+  const positions = () =>
+    popup
+      .row("My local")
+      .locator("[id^=copyBtn], [id^=viewBtn]")
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().x));
+  const before = await positions();
+
+  await popup.toggleValue("My local", "View value");
+  await expect(popup.value("My local")).toBeVisible();
+  expect(await positions()).toEqual(before);
+
+  await popup.row("My local").getByRole("button", { name: "Copy value" }).click();
+  await expect(popup.row("My local").locator(".fa-check")).toBeVisible();
+  expect(await positions()).toEqual(before);
+});
+
 test("can't hide a value while it is being edited", async ({ site, popup }) => {
   await site.evaluate(() => localStorage.setItem("l", "local value"));
   await popup.openOn(site);
