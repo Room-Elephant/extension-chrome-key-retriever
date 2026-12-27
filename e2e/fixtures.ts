@@ -1,4 +1,4 @@
-import { chromium, expect, test as base, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import path from "node:path";
 
 export const SITE_URL = "http://app.example.test/";
@@ -74,9 +74,8 @@ async function getExtensionId(context: BrowserContext): Promise<string> {
 
 export const test = base.extend<{ context: BrowserContext; site: Page; popup: Popup }>({
   // Extensions only load in a persistent context. An empty path gives each test its own new profile.
-  // eslint-disable-next-line no-empty-pattern
-  context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext("", {
+  context: async ({ playwright }, use) => {
+    const context = await playwright.chromium.launchPersistentContext("", {
       channel: "chromium",
       args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`],
     });
