@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Key Retriever",
+  "name": "Key Retriever: localStorage & cookie viewer",
   "version": "0.0.0",
   "action": {
     "default_icon": {
@@ -11,7 +11,7 @@
     "default_title": "Key Retriever",
     "default_popup": "popup.html"
   },
-  "description": "You choose what to watch of your session, local or cookie storage. Copy or modify the value of your keys or sub keys!",
+  "description": "View, copy and edit the localStorage, sessionStorage and cookie values you choose, without opening the dev console.",
   "icons": {
     "16": "images/icon16.png",
     "32": "images/icon32.png",
