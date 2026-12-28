@@ -15,7 +15,7 @@ Tired of digging through the dev console for the same keys every day? Add your k
 
 ![The Key Retriever popup with a list of tokens, each with buttons to copy and view its value](./docs/KeyRetriever-preview.png)
 
-🎨 See more images [here](docs/).
+🎨 See more images [here](https://roomelephant.com/projects/key-retriever/).
 
 It works with 🗂️ session storage, 📦 local storage and 🍪 cookies, including HTTP-only cookies.
 
