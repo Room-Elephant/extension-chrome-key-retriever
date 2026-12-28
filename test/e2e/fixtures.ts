@@ -78,7 +78,7 @@ async function getExtensionId(context: BrowserContext): Promise<string> {
   const id = await page.evaluate(async () => {
     // @ts-expect-error developerPrivate only exists on chrome://extensions
     const extensions: { id: string; name: string }[] = await chrome.developerPrivate.getExtensionsInfo();
-    return extensions.find(({ name }) => name === "Key Retriever")?.id;
+    return extensions.find(({ name }) => name.startsWith("Key Retriever"))?.id;
   });
   await page.close();
   if (!id) throw new Error(`Extension not loaded from ${EXTENSION_PATH}. Run "npm run buildChrome" first.`);
